@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Data.Entity.ModelConfiguration.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
 using FinanceLoader.Core.Entities;
@@ -23,27 +22,36 @@ namespace FinanceLoader.Core
             return FinanceLoaderDbContext.Create();
         }
 
+        // PROCESS
+        // 1. Load the data
+        // 2. Ensure there are no duplicates against source
+        // 3. Load the data into SQL
+        // 4. Add tags with rules
+        public async Task LoadAndInsertData(Stream stream)
+        {
+            var data = await ReadData(stream);
+            var accountData = LoadData(data);
+            accountData = RemoveDuplicates(accountData);
+
+            await InsertData(accountData);
+        }
+
         public async Task<string[][]> ReadData(Stream stream)
         {
             List<string[]> result = new List<string[]>();
 
-            using(TextReader reader = new StreamReader(stream))
+            using (TextReader reader = new StreamReader(stream))
             {
-                for(string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
+                for (string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
                 {
 
-                    result.Add(line.Split(',').Select(x=> x.Trim().Trim('\"')).ToArray());
+                    result.Add(line.Split(',').Select(x => x.Trim().Trim('\"')).ToArray());
                 }
             }
 
             return result.ToArray();
         }
 
-        // PROCESS
-        // 1. Load the data
-        // 2. Ensure there are no duplicates against source
-        // 3. Load the data into SQL
-        // 4. Add tags with rules
         public AccountData[] LoadData(string[][] data)
         {
             return _parser.LoadAccountData(data);
@@ -64,7 +72,7 @@ namespace FinanceLoader.Core
             return data.Where(item => !previousAccountData.Contains(item, new AccountData.DuplicateComparer())).ToArray();
         }
 
-        public void InsertData(AccountData[] data)
+        public async Task<int> InsertData(AccountData[] data)
         {
             FinanceLoaderDbContext context = CreateContext();
             
@@ -72,7 +80,17 @@ namespace FinanceLoader.Core
             var sources = context.AccountDataSources.ToDictionary(s=>s.Source, s=>s);
 
             // associate existing sources
-            // insert!
+            foreach (var row in data)
+            {
+                AccountDataSource source;
+                if (sources.TryGetValue(row.Source.Source, out source))
+                    row.Source = source;
+            }
+
+            // insert
+            context.AccountData.AddRange(data);
+
+            return await context.SaveChangesAsync();
         }
     }
 }

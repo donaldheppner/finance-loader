@@ -4,6 +4,8 @@ namespace FinanceLoader.Core.Parser
 {
     public interface IParser
     {
+        string Source { get; }
+
         bool MatchFormat(string[][] data);
 
         /// <summary>

@@ -39,6 +39,8 @@ namespace FinanceLoader.Core.Parser
             return matchedSource;
         }
 
+        public string Source => "Aggregate";
+
         public bool MatchFormat(string[][] data)
         {
             return FindSource(data) != null;

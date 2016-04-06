@@ -8,6 +8,21 @@ namespace FinanceLoader.Core.Entities
     [Table("AccountData")]
     public class AccountData
     {
+        public AccountData()
+        {
+        }
+
+        protected AccountData(AccountData data)
+        {
+            Id = data.Id;
+            TransactionDate = data.TransactionDate;
+            Description = data.Description;
+            Debit = data.Debit;
+            Credit = data.Credit;
+            Balance = data.Balance;
+            Source = data.Source;
+        }
+
         [Key]
         public int Id { get; set; }
 

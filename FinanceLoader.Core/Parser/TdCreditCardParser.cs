@@ -10,7 +10,7 @@ namespace FinanceLoader.Core.Parser
     // 09/28/2015,COSTCO.COM  *ONLINE      800-955-22,960.74,,2524.36
     class TdCreditCardParser : IParser
     {
-        private const string Source = "TD Credit Card";
+        public string Source => "TD Credit Card";
 
         public bool MatchFormat(string[][] data)
         {

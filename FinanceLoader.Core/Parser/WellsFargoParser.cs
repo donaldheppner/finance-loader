@@ -8,7 +8,7 @@ namespace FinanceLoader.Core.Parser
 {
     class WellsFargoParser : IParser
     {
-        private const string Source = "Wells Fargo";
+        public string Source => "Wells Fargo";
 
         // data sample
         // "04/01/2016","-1.00","*","","SAVE AS YOU GO TRANSFER DEBIT TO XXXXXXXXXXX5542"

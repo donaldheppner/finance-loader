@@ -59,6 +59,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Parser.feature</DependentUpon>
     </Compile>
+    <Compile Include="StepDefinition1.cs" />
     <Compile Include="UnitTest1.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

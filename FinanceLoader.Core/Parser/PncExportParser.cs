@@ -8,7 +8,7 @@ namespace FinanceLoader.Core.Parser
 {
     class PncExportParser : IParser
     {
-        private const string Source = "PNC";
+        public string Source => "PNC";
 
         // sample data
         // Date,Description,Withdrawals,Deposits,Balance

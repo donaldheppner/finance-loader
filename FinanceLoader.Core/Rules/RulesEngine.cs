@@ -10,6 +10,13 @@
 
         private static class Categories
         {
+            public const string Memberships = "Memberships";
+            public const string PersonalCare = "PersonalCare";
+            public const string NaturalGas = "NaturalGas";
+            public const string Rent = "Rent";
+            public const string Restaurants = "Restaurants";
+            public const string School = "School";
+            public const string Transfer = "Transfer";
             public const string Auto = "Auto";
             public const string Booze = "Booze";
             public const string Cable = "Cable";
@@ -23,9 +30,14 @@
             public const string HardGoods = "Hard Goods";
             public const string Income = "Income";
             public const string Insurance = "Insurance";
+            public const string Lunch = "Lunch";
+            public const string Transportation = "Transportation";
+            public const string Travel = "Travel";
+            public const string Medical = "Medical";
+            public const string Water = "Water";
         }
 
-        private AccountRule[] Rules =
+        private IAccountRule[] Rules =
         {
             // auto
             new AccountRule(@"VOLKSWAGEN", Categories.Auto),
@@ -78,6 +90,7 @@
 
             // golf
             new AccountRule(@"GOLF CLUB", Categories.Golf),
+            new AccountRule(@"GLF", Categories.Golf),
 
             // groceries
             new AccountRule { Description = @"COSTCO", Debit = new ValueRule(max: 700), Actions = { new CategorizeAction(Categories.Groceries)} },
@@ -98,7 +111,7 @@
             new AccountRule(@"ANN TAYLOR", Categories.HardGoods),
             new AccountRule(@"BANANA REPUBLIC", Categories.HardGoods),
             new AccountRule(@"BARNES.*NOBLE", Categories.HardGoods),
-            new AccountRule(@"BED BATH & BEYOND", Categories.HardGoods),            
+            new AccountRule(@"BED BATH & BEYOND", Categories.HardGoods),
             new AccountRule(@"BEST BUY", Categories.HardGoods),
             new AccountRule(@"BEALLS", Categories.HardGoods),
             new AccountRule(@"CELLULAR", Categories.HardGoods),
@@ -133,9 +146,93 @@
 
             // income
             new AccountRule(@"INFUSION", Categories.Income),
+            new AccountRule(@"INTEREST", Categories.Income),
 
             // insurance
             new AccountRule(@"STATE FARM", Categories.Insurance),
+
+            // lunch
+            new AccountRule(@"BOJANGLES", Categories.Lunch),
+            new AccountRule(@"CHARGRILL", Categories.Lunch),
+            new AccountRule(@"CHICKFILA", Categories.Lunch),
+            new AccountRule(@"CHIPOTLE", Categories.Lunch),
+            new AccountRule(@"JIMMY JOHNS", Categories.Lunch),
+            new AccountRule(@"METLIFE CAFE", Categories.Lunch),
+            new AccountRule(@"MOONLIGHT PIZZA", Categories.Lunch),
+            new AccountRule(@"METLIFE CAFE", Categories.Lunch),
+            new AccountRule(@"NOODLES", Categories.Lunch),
+            new AccountRule(@"RAMS HEAD DININ", Categories.Lunch),
+
+            // medical
+            new AccountRule(@"DOCTORS EXPRESS", Categories.Medical),
+
+            // memberships
+            new AccountRule(@"WEE PLAY", Categories.Memberships),
+            new AccountRule(@"CARE.COM", Categories.Memberships),
+            new AccountRule(@"ANNUAL FEE", Categories.Memberships),
+
+            // personal care
+            new AccountRule(@"SALON", Categories.PersonalCare),
+
+            // natural gas
+            new AccountRule(@"PSNC", Categories.NaturalGas, Tags.Utilities),
+
+            // rent
+            new AccountRule(@"SCHAMBS", Categories.Rent),
+            new AccountRule { Description = @"CHECK", Debit = new ValueRule(value: 1595m), Actions = { new CategorizeAction(Categories.Rent)} },
+
+            // restaurants
+            new AccountRule(@"CHILIS", Categories.Restaurants),
+            new AccountRule(@"BRAVOS", Categories.Restaurants),
+            new AccountRule(@"CITY BARBEQUE", Categories.Restaurants),
+            new AccountRule(@"PIZZA HUT", Categories.Restaurants),
+            new AccountRule(@"BURGERFI", Categories.Restaurants),
+            new AccountRule(@"FIREHOUSE SUBS", Categories.Restaurants),
+            new AccountRule(@"AROMA INDIAN", Categories.Restaurants),
+            new AccountRule(@"BIRYANI", Categories.Restaurants),
+            new AccountRule(@"WILD WING", Categories.Restaurants),
+            new AccountRule(@"UMSTEAD", Categories.Restaurants),
+            new AccountRule(@"STARBUCKS", Categories.Restaurants),
+            new AccountRule(@"EMPANADAS", Categories.Restaurants),
+            new AccountRule(@"DELI", Categories.Restaurants),
+            new AccountRule(@"MELLOW MUSHROOM", Categories.Restaurants),
+            new AccountRule(@"MOREHEAD", Categories.Restaurants),
+            new AccountRule(@"PG WERTH", Categories.Restaurants),
+            new AccountRule(@"GRILL", Categories.Restaurants),
+            new AccountRule(@"SHRIMP & CO", Categories.Restaurants),
+            new AccountRule(@"THE PRETZEL", Categories.Restaurants),
+            new AccountRule(@"FLYING BISCUIT", Categories.Restaurants),
+            new AccountRule(@"MCDONALD", Categories.Restaurants),
+            new AccountRule(@"CAROLINA ALE", Categories.Restaurants),
+            new AccountRule(@"SUBWAY", Categories.Restaurants),
+            new AccountRule(@"REGGIOS", Categories.Restaurants),
+            new AccountRule(@"CRACKER BARREL", Categories.Restaurants),
+
+            // school
+            new AccountRule { Description = @"CHECK", Debit = new ValueRule(value: 455), Actions = { new CategorizeAction(Categories.School)} },
+            new AccountRule { Description = @"CHECK", Debit = new ValueRule(value: 1155), Actions = { new CategorizeAction(Categories.School)} },
+
+            // transfer
+            new AccountRule(@"TRANSFER", Categories.Transfer),
+            new AccountRule(@"TRNSFR", Categories.Transfer),
+            new AccountRule(@"PAYMENT", Categories.Transfer),
+            new AccountRule(@"FED WIRE OUT", Categories.Transfer),
+            new AccountRule(@"SECUREDCAR", Categories.Transfer),
+            //new AccountCheckTransferRule(), 
+
+            // travel
+            new AccountRule(@"UNITED", Categories.Travel),
+            new AccountRule(@"EXPEDIA", Categories.Travel),
+            new AccountRule(@"DELTA", Categories.Travel),
+            new AccountRule(@"RAMADA INN", Categories.Travel),
+            new AccountRule(@"GATE", Categories.Travel),
+
+            // transportation
+            new AccountRule(@"UBER", Categories.Transportation),
+            new AccountRule(@"PARKI", Categories.Transportation),
+
+            // water
+            new AccountRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities),
         };
 
     }

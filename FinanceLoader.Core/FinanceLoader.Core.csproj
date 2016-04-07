@@ -64,9 +64,11 @@
     <Compile Include="Parser\TdCreditCardParser.cs" />
     <Compile Include="Parser\WellsFargoParser.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Rules\AccountCheckTransferRule.cs" />
     <Compile Include="Rules\AccountRule.cs" />
     <Compile Include="Rules\CashbackAction.cs" />
     <Compile Include="Rules\CategorizeAction.cs" />
+    <Compile Include="Rules\IAccountRule.cs" />
     <Compile Include="Rules\IAction.cs" />
     <Compile Include="Rules\RulesEngine.cs" />
     <Compile Include="Rules\TagAction.cs" />

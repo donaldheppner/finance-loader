@@ -5,7 +5,7 @@ using FinanceLoader.Core.Results;
 
 namespace FinanceLoader.Core.Rules
 {
-    class AccountRule
+    class AccountRule : IAccountRule
     {
         public AccountRule()
         {

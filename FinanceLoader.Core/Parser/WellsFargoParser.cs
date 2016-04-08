@@ -6,7 +6,7 @@ using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Parser
 {
-    class WellsFargoParser : IParser
+    public class WellsFargoParser : IParser
     {
         public string Source => "Wells Fargo";
 

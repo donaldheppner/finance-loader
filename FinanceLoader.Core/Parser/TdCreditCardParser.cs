@@ -8,7 +8,7 @@ namespace FinanceLoader.Core.Parser
 {
     // sample data
     // 09/28/2015,COSTCO.COM  *ONLINE      800-955-22,960.74,,2524.36
-    class TdCreditCardParser : IParser
+    public class TdCreditCardParser : IParser
     {
         public string Source => "TD Credit Card";
 

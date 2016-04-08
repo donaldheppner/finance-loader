@@ -4,6 +4,10 @@ namespace FinanceLoader.Core.Rules
 {
     internal interface IAccountRule
     {
-        void Exeucte(int index, CategorizedAccountData[] data);
+        int Precedence { get; }
+
+        bool IsMatch(int index, CategorizedAccountData[] data);
+
+        bool Exeucte(int index, CategorizedAccountData[] data);
     }
 }

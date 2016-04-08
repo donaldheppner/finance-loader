@@ -6,7 +6,7 @@ using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Parser
 {
-    class PncExportParser : IParser
+    public class PncExportParser : IParser
     {
         public string Source => "PNC";
 
@@ -19,7 +19,7 @@ namespace FinanceLoader.Core.Parser
 
             if (data.Length > 0)
             {
-                result = data[0].Equals("Date,Description,Withdrawals,Deposits,Balance");
+                result = string.Join(",", data[0]).Equals("Date,Description,Withdrawals,Deposits,Balance");
             }
             else result = false;
 

@@ -1,6 +1,12 @@
-﻿namespace FinanceLoader.Core.Rules
+﻿using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using FinanceLoader.Core.Entities;
+using FinanceLoader.Core.Results;
+
+namespace FinanceLoader.Core.Rules
 {
-    class RulesEngine
+    public class RulesEngine
     {
         private static class Tags
         {
@@ -37,7 +43,7 @@
             public const string Water = "Water";
         }
 
-        private IAccountRule[] Rules =
+        private readonly IAccountRule[] _rules =
         {
             // auto
             new AccountRule(@"VOLKSWAGEN", Categories.Auto),
@@ -146,7 +152,7 @@
 
             // income
             new AccountRule(@"INFUSION", Categories.Income),
-            new AccountRule(@"INTEREST", Categories.Income),
+            new AccountRule(@"INTEREST", Categories.Income) { Precedence = 2 },
 
             // insurance
             new AccountRule(@"STATE FARM", Categories.Insurance),
@@ -235,5 +241,36 @@
             new AccountRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities),
         };
 
+        public CategorizedAccountData[] Execute(AccountData[] data)
+        {
+            var result = data.Select(d => new CategorizedAccountData(d)).ToArray();
+
+            for (int i = 0; i < result.Length; i++)
+            {
+                var matchedRules = new List<IAccountRule>();
+                int matches = 0;
+                foreach (var rule in _rules)
+                {
+                    if (rule.IsMatch(i, result))
+                    {
+                        matchedRules.Add(rule);
+                        matches++;
+                    }
+                }
+
+                // execute only rules with the lowest precedence
+                int minPrecedence = matchedRules.Min(r => r.Precedence);
+                int matchedPrecedence = 0;
+                foreach (var rule in matchedRules.Where(r => r.Precedence == minPrecedence))
+                {
+                    rule.Exeucte(i, result);
+                    matchedPrecedence++;
+                }
+
+                Trace.TraceInformation("Matched: " + matches + " rules, executing: " + matchedPrecedence + " to data: " + result[i]);
+            }
+
+            return result;
+        }
     }
 }

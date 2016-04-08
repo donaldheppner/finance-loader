@@ -9,7 +9,19 @@ namespace FinanceLoader.Core.Rules
 {
     class AccountCheckTransferRule : IAccountRule
     {
-        public void Exeucte(int index, CategorizedAccountData[] data)
+        public AccountCheckTransferRule()
+        {
+            Precedence = 1;
+        }
+
+        public int Precedence { get; set; }
+
+        public bool Exeucte(int index, CategorizedAccountData[] data)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsMatch(int index, CategorizedAccountData[] data)
         {
             throw new NotImplementedException();
         }

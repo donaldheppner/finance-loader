@@ -2,6 +2,8 @@
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
 using System.Threading.Tasks;
 using FinanceLoader.Core.Entities;
 using FinanceLoader.Core.Parser;
@@ -44,8 +46,46 @@ namespace FinanceLoader.Core
             {
                 for (string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
                 {
+                    var parsedLine = new List<string>();
+                    bool inQuote = false;
 
-                    result.Add(line.Split(',').Select(x => x.Trim().Trim('\"')).ToArray());
+                    var value = new StringBuilder();
+                    foreach (char c in line)
+                    {
+                        switch (c)
+                        {
+                            case '"':
+                                if (!inQuote)
+                                {
+                                    inQuote = true;
+                                    if (value.Length > 0) value.Append(c);  // double-double-quotes escape double-quotes
+                                }
+                                else
+                                {
+                                    inQuote = false;
+                                }
+                                break;
+                            case ',':
+                                if (inQuote)
+                                {
+                                    value.Append(c);
+                                }
+                                else
+                                {
+                                    parsedLine.Add(value.ToString());
+                                    value.Clear();
+                                }
+                                break;
+                            default:
+                                value.Append(c);
+                                break;
+                        }
+                    }
+
+                    // last value
+                    if(value.Length > 0) parsedLine.Add(value.ToString());
+                    result.Add(parsedLine.ToArray());
+                    //result.Add(line.Split(',').Select(x => x.Trim().Trim('\"')).ToArray());
                 }
             }
 

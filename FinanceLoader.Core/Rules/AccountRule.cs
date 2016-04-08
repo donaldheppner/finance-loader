@@ -10,9 +10,10 @@ namespace FinanceLoader.Core.Rules
         public AccountRule()
         {
             Actions = new List<IAction>();
+            Precedence = 1; // default
         }
 
-        public AccountRule(string description, params IAction[] actions)
+        public AccountRule(string description, params IAction[] actions) : this()
         {
             Description = description;
             Actions = actions;
@@ -36,26 +37,42 @@ namespace FinanceLoader.Core.Rules
         public ValueRule Balance { get; set; }
 
         public IList<IAction> Actions { get; }
+        public int Precedence { get; set; }
 
-        public void Exeucte(int index, CategorizedAccountData[] data)
+        public bool Exeucte(int index, CategorizedAccountData[] data)
         {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            if (index < 0 || index > data.Length) throw new ArgumentOutOfRangeException(nameof(index));
+            if (data.Length == 0) throw new ArgumentException("Argument is empty collection", nameof(data));
+
+            bool result = false;
+
             var element = data[index];
-            if (!element.IsDeleted && IsMatch(element))
+            if (!element.IsDeleted && IsMatch(index, data))
             {
+                result = true;
                 foreach (var action in Actions)
                 {
                     action.ApplyAction(index, data);
                 }
             }
+
+            return result;
         }
 
-        private bool IsMatch(CategorizedAccountData element)
+        public bool IsMatch(int index, CategorizedAccountData[] data)
         {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            if (index < 0 || index > data.Length) throw new ArgumentOutOfRangeException(nameof(index));
+            if (data.Length == 0) throw new ArgumentException("Argument is empty collection", nameof(data));
+
+            var element = data[index];
             bool result = string.IsNullOrEmpty(Description) ||
                           Regex.IsMatch(element.Description, Description, RegexOptions.IgnoreCase);
 
-            result = string.IsNullOrEmpty(DescriptionNotMatch) ||
-                          !Regex.IsMatch(element.Description, DescriptionNotMatch, RegexOptions.IgnoreCase);
+            result = result &&
+                     (string.IsNullOrEmpty(DescriptionNotMatch) ||
+                     !Regex.IsMatch(element.Description, DescriptionNotMatch, RegexOptions.IgnoreCase));
 
             result = result &&
                      (string.IsNullOrEmpty(Source) ||

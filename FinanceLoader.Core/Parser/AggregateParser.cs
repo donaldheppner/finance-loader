@@ -4,7 +4,7 @@ using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Parser
 {
-    class AggregateParser : IParser
+    public class AggregateParser : IParser
     {
         // ReSharper disable once InconsistentNaming
         private static readonly Lazy<AggregateParser> _instance = new Lazy<AggregateParser>(() => new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));

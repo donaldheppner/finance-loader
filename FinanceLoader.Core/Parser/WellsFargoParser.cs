@@ -34,6 +34,7 @@ namespace FinanceLoader.Core.Parser
 
             foreach (var row in data)
             {
+                if (row.Length == 0) continue;
                 var transactionDate = DateTime.ParseExact(row[0], @"MM/dd/yyyy", CultureInfo.InvariantCulture);
                 var amount = decimal.Parse(row[1]);
                 var description = row[4];
@@ -45,7 +46,7 @@ namespace FinanceLoader.Core.Parser
                     Credit = amount >= 0 ? amount : 0,
                     Balance = 0,
                     Description = description,
-                    Source = new AccountDataSource { Source = Source }
+                    Source = new AccountSource { Source = Source }
                 };
 
                 result.Add(dataRow);

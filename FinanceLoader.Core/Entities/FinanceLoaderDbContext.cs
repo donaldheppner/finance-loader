@@ -1,4 +1,5 @@
 ﻿using System.Data.Entity;
+using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Entities
 {
@@ -19,7 +20,8 @@ namespace FinanceLoader.Core.Entities
         }
 
         public DbSet<AccountData> AccountData { get; set; }
-        public DbSet<AccountDataSource> AccountDataSources { get; set; }
+        public DbSet<AccountSource> AccountSources { get; set; }
+        public DbSet<AccountTag> AccountTags { get; set; }
 
     }
 }

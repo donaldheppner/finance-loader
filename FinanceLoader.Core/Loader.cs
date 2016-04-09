@@ -2,7 +2,6 @@
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using FinanceLoader.Core.Entities;
@@ -46,6 +45,9 @@ namespace FinanceLoader.Core
             {
                 for (string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
                 {
+                    line = line.Trim();
+                    if (string.IsNullOrEmpty(line)) continue;
+
                     var parsedLine = new List<string>();
                     bool inQuote = false;
 
@@ -117,12 +119,12 @@ namespace FinanceLoader.Core
             FinanceLoaderDbContext context = CreateContext();
             
             // load all the sources
-            var sources = context.AccountDataSources.ToDictionary(s=>s.Source, s=>s);
+            var sources = context.AccountSources.ToDictionary(s=>s.Source, s=>s);
 
             // associate existing sources
             foreach (var row in data)
             {
-                AccountDataSource source;
+                AccountSource source;
                 if (sources.TryGetValue(row.Source.Source, out source))
                     row.Source = source;
             }

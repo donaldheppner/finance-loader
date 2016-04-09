@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using FinanceLoader.Core.Results;
+using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -16,12 +16,12 @@ namespace FinanceLoader.Core.Rules
 
         public int Precedence { get; set; }
 
-        public bool Exeucte(int index, CategorizedAccountData[] data)
+        public bool Exeucte(int index, AccountData[] data)
         {
             throw new NotImplementedException();
         }
 
-        public bool IsMatch(int index, CategorizedAccountData[] data)
+        public bool IsMatch(int index, AccountData[] data)
         {
             throw new NotImplementedException();
         }

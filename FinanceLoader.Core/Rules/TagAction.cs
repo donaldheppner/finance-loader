@@ -1,4 +1,4 @@
-﻿using FinanceLoader.Core.Results;
+﻿using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -11,11 +11,11 @@ namespace FinanceLoader.Core.Rules
             _tags = tags;
         }
 
-        public void ApplyAction(int index, CategorizedAccountData[] data)
+        public void ApplyAction(int index, AccountData[] data)
         {
             foreach (var tag in _tags)
             {
-                data[index].Tags.Add(tag);
+                data[index].Tags.Add(new AccountTag { Tag = tag });
             }
         }
     }

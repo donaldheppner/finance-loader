@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using FinanceLoader.Core.Results;
+using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -39,7 +39,7 @@ namespace FinanceLoader.Core.Rules
         public IList<IAction> Actions { get; }
         public int Precedence { get; set; }
 
-        public bool Exeucte(int index, CategorizedAccountData[] data)
+        public bool Exeucte(int index, AccountData[] data)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (index < 0 || index > data.Length) throw new ArgumentOutOfRangeException(nameof(index));
@@ -60,7 +60,7 @@ namespace FinanceLoader.Core.Rules
             return result;
         }
 
-        public bool IsMatch(int index, CategorizedAccountData[] data)
+        public bool IsMatch(int index, AccountData[] data)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (index < 0 || index > data.Length) throw new ArgumentOutOfRangeException(nameof(index));

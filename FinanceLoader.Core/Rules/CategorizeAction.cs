@@ -1,4 +1,4 @@
-﻿using FinanceLoader.Core.Results;
+﻿using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -11,7 +11,7 @@ namespace FinanceLoader.Core.Rules
             _category = category;
         }
 
-        public void ApplyAction(int index, CategorizedAccountData[] data)
+        public void ApplyAction(int index, AccountData[] data)
         {
             data[index].Category = _category;
         }

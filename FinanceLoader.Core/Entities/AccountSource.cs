@@ -2,8 +2,8 @@
 
 namespace FinanceLoader.Core.Entities
 {
-    [Table("AccountDataSource")]
-    public class AccountDataSource
+    [Table("AccountSource")]
+    public class AccountSource
     {
         public int Id { get; set; }
         public string Source { get; set; }

@@ -1,9 +1,9 @@
-﻿using FinanceLoader.Core.Results;
+﻿using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
     interface IAction
     {
-        void ApplyAction(int index, CategorizedAccountData[] data);
+        void ApplyAction(int index, AccountData[] data);
     }
 }

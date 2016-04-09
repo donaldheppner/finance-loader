@@ -48,7 +48,7 @@ namespace FinanceLoader.Core.Parser
                     Credit = credit,
                     Balance = balance,
                     Description = description,
-                    Source = new AccountDataSource { Source = Source }
+                    Source = new AccountSource { Source = Source }
                 };
 
                 result.Add(dataRow);

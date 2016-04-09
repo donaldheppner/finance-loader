@@ -2,7 +2,6 @@
 using System.Diagnostics;
 using System.Linq;
 using FinanceLoader.Core.Entities;
-using FinanceLoader.Core.Results;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -76,8 +75,7 @@ namespace FinanceLoader.Core.Rules
             new AccountRule(@"ETIX", Categories.Entertainment),
             new AccountRule(@"CINEMA", Categories.Entertainment),
             new AccountRule(@"CORN MAIZE", Categories.Entertainment),
-            new AccountRule(@"PARKS", Categories.Entertainment),
-            new AccountRule(@"TOWN OF CARY-PARK", Categories.Entertainment),    // may be confused with parking
+            new AccountRule(@"TOWN OF CARY-PARK", Categories.Entertainment) {Precedence = 2},    // may be confused with parking
             new AccountRule(@"PARKS", Categories.Entertainment),
             new AccountRule(@"TRIANGLE ROCK CLUB", Categories.Entertainment, Tags.Recurring),
             new AccountRule(@"AQUARI", Categories.Entertainment),
@@ -99,7 +97,7 @@ namespace FinanceLoader.Core.Rules
             new AccountRule(@"GLF", Categories.Golf),
 
             // groceries
-            new AccountRule { Description = @"COSTCO", Debit = new ValueRule(max: 700), Actions = { new CategorizeAction(Categories.Groceries)} },
+            new AccountRule { Description = @"COSTCO", Debit = new ValueRule(max: 700), Actions = { new CategorizeAction(Categories.Groceries)}, Precedence = 2 },
             new AccountRule(@"FOOD LION", Categories.Groceries),
             new AccountRule(@"HARRIS TEETER", Categories.Groceries),
             new AccountRule(@"WALGREENS", Categories.Groceries),
@@ -163,7 +161,6 @@ namespace FinanceLoader.Core.Rules
             new AccountRule(@"CHICKFILA", Categories.Lunch),
             new AccountRule(@"CHIPOTLE", Categories.Lunch),
             new AccountRule(@"JIMMY JOHNS", Categories.Lunch),
-            new AccountRule(@"METLIFE CAFE", Categories.Lunch),
             new AccountRule(@"MOONLIGHT PIZZA", Categories.Lunch),
             new AccountRule(@"METLIFE CAFE", Categories.Lunch),
             new AccountRule(@"NOODLES", Categories.Lunch),
@@ -204,7 +201,7 @@ namespace FinanceLoader.Core.Rules
             new AccountRule(@"MELLOW MUSHROOM", Categories.Restaurants),
             new AccountRule(@"MOREHEAD", Categories.Restaurants),
             new AccountRule(@"PG WERTH", Categories.Restaurants),
-            new AccountRule(@"GRILL", Categories.Restaurants),
+            new AccountRule(@"GRILL", Categories.Restaurants) { Precedence = 2 },
             new AccountRule(@"SHRIMP & CO", Categories.Restaurants),
             new AccountRule(@"THE PRETZEL", Categories.Restaurants),
             new AccountRule(@"FLYING BISCUIT", Categories.Restaurants),
@@ -221,7 +218,7 @@ namespace FinanceLoader.Core.Rules
             // transfer
             new AccountRule(@"TRANSFER", Categories.Transfer),
             new AccountRule(@"TRNSFR", Categories.Transfer),
-            new AccountRule(@"PAYMENT", Categories.Transfer),
+            new AccountRule(@"PAYMENT", Categories.Transfer) { Precedence = 2 },
             new AccountRule(@"FED WIRE OUT", Categories.Transfer),
             new AccountRule(@"SECUREDCAR", Categories.Transfer),
             //new AccountCheckTransferRule(), 
@@ -238,39 +235,45 @@ namespace FinanceLoader.Core.Rules
             new AccountRule(@"PARKI", Categories.Transportation),
 
             // water
-            new AccountRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities),
+            new AccountRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities) { Precedence = 3 },
         };
 
-        public CategorizedAccountData[] Execute(AccountData[] data)
+        public AccountData[] Execute(AccountData[] data)
         {
-            var result = data.Select(d => new CategorizedAccountData(d)).ToArray();
-
-            for (int i = 0; i < result.Length; i++)
+            for (int i = 0; i < data.Length; i++)
             {
                 var matchedRules = new List<IAccountRule>();
                 int matches = 0;
                 foreach (var rule in _rules)
                 {
-                    if (rule.IsMatch(i, result))
+                    if (rule.IsMatch(i, data))
                     {
                         matchedRules.Add(rule);
                         matches++;
                     }
                 }
 
-                // execute only rules with the lowest precedence
-                int minPrecedence = matchedRules.Min(r => r.Precedence);
-                int matchedPrecedence = 0;
-                foreach (var rule in matchedRules.Where(r => r.Precedence == minPrecedence))
+                if (matchedRules.Count != 0)
                 {
-                    rule.Exeucte(i, result);
-                    matchedPrecedence++;
-                }
+                    // execute only rules with the lowest precedence
+                    int minPrecedence = matchedRules.Min(r => r.Precedence);
+                    int matchedPrecedence = 0;
+                    foreach (var rule in matchedRules.Where(r => r.Precedence == minPrecedence))
+                    {
+                        rule.Exeucte(i, data);
+                        matchedPrecedence++;
+                    }
 
-                Trace.TraceInformation("Matched: " + matches + " rules, executing: " + matchedPrecedence + " to data: " + result[i]);
+                    Trace.TraceInformation("Matched: " + matches + " rules, executing: " + matchedPrecedence +
+                                           " to data: " + data[i]);
+                }
+                else
+                {
+                    Trace.TraceInformation("No rules matched data: " + data[i]);
+                }
             }
 
-            return result;
+            return data;
         }
     }
 }

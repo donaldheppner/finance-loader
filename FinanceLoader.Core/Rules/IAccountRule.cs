@@ -1,4 +1,4 @@
-﻿using FinanceLoader.Core.Results;
+﻿using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -6,8 +6,8 @@ namespace FinanceLoader.Core.Rules
     {
         int Precedence { get; }
 
-        bool IsMatch(int index, CategorizedAccountData[] data);
+        bool IsMatch(int index, AccountData[] data);
 
-        bool Exeucte(int index, CategorizedAccountData[] data);
+        bool Exeucte(int index, AccountData[] data);
     }
 }

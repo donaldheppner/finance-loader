@@ -94,6 +94,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="ClearData.sql" />
+    <Content Include="DropTables.sql" />
     <Content Include="finance.mdf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -101,6 +102,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       <DependentUpon>finance.mdf</DependentUpon>
     </Content>
+    <Content Include="ViewQuery.sql" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.5.2">

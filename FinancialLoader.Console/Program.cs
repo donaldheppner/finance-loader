@@ -17,17 +17,26 @@ namespace FinancialLoader.Console
 
             using (Stream reader = new FileStream(args[0], FileMode.Open))
             {
-                //Data Source = (LocalDB)\MSSQLLocalDB; AttachDbFilename = C:\Projects\FinanceLoader\FinancialLoader.Console\finance.mdf; Integrated Security = True
-
                 // initialize connection string
-                var connectionString = new SqlConnectionStringBuilder
+
+                //Data Source = (LocalDB)\MSSQLLocalDB; AttachDbFilename = C:\Projects\FinanceLoader\FinancialLoader.Console\finance.mdf; Integrated Security = True
+                var fileConnectionString = new SqlConnectionStringBuilder
                 {
                     DataSource = @"(LocalDB)\MSSQLLocalDB",
                     IntegratedSecurity = true,
                     AttachDBFilename = @"C:\Projects\FinanceLoader\FinancialLoader.Console\finance.mdf"//@"|DataDirectory|\" + "finance.mdf"
                 }.ToString();
 
-                FinanceLoaderDbContext.ConnectionString = connectionString;
+                //Data Source=QUICKSILVER;Initial Catalog=finance;Integrated Security=True
+                var databaseConnectionString = new SqlConnectionStringBuilder
+                {
+                    DataSource = "QUICKSILVER",
+                    IntegratedSecurity = true,
+                    InitialCatalog = "finance"
+                }.ToString();
+
+
+                FinanceLoaderDbContext.ConnectionString = databaseConnectionString;
 
                 Loader loader = new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
                 // read data
@@ -45,15 +54,17 @@ namespace FinancialLoader.Console
                 Trace.TraceInformation("Inserted: " + recordsInserted + " records");
 
                 // run the rules engine
-                var context = FinanceLoaderDbContext.Create();
-                var transactions = context.Transactions.ToArray();
+                using (var context = FinanceLoaderDbContext.Create())
+                {
+                    var transactions = context.Transactions.ToArray();
 
-                var engine = new RulesEngine();
-                engine.Execute(transactions);
+                    var engine = new RulesEngine();
+                    engine.Execute(transactions);
 
-                loader.ReconcileReferences(transactions, context);
+                    loader.ReconcileReferences(transactions, context);
 
-                context.SaveChangesAsync().Wait();
+                    context.SaveChangesAsync().Wait();
+                }
                 //Trace.WriteLine(categorizedData);
             }
         }

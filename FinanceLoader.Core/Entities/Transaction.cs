@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Newtonsoft.Json;
 
 namespace FinanceLoader.Core.Entities
 {
@@ -14,22 +15,38 @@ namespace FinanceLoader.Core.Entities
         }
 
         [Key]
+        [JsonIgnore]
         public int TransactionId { get; set; }
 
         [Column(TypeName = "Date")]
+        [JsonProperty("transactionDate")]
         public DateTime TransactionDate { get; set; }
+
+        [JsonProperty("description")]
         public string Description { get; set; }
+
+        [JsonProperty("debit")]
         public decimal Debit { get; set; }
+
+        [JsonProperty("credit")]
         public decimal Credit { get; set; }
+
+        [JsonProperty("balance")]
         public decimal Balance { get; set; }
 
+        [JsonProperty("source")]
         public Source Source { get; set; }
 
+        [JsonProperty("category")]
         public Category Category { get; set; }
+
+        [JsonProperty("categoryOverride")]
         public Category CategoryOverride { get; set; }
 
+        [JsonProperty("tags")]
         public ICollection<Tag> Tags { get; set; }
 
+        [JsonProperty("isDeleted")]
         public bool IsDeleted { get; set; }
 
         public override string ToString()

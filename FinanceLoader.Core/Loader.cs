@@ -115,14 +115,15 @@ namespace FinanceLoader.Core
 
         public async Task<int> InsertData(Transaction[] data)
         {
-            FinanceLoaderDbContext context = CreateContext();
+            using (var context = CreateContext())
+            {
+                ReconcileReferences(data, context);
 
-            ReconcileReferences(data, context);
+                // insert
+                context.Transactions.AddRange(data);
 
-            // insert
-            context.Transactions.AddRange(data);
-
-            return await context.SaveChangesAsync();
+                return await context.SaveChangesAsync();
+            }
         }
 
         public void ReconcileReferences(Transaction[] data, FinanceLoaderDbContext context = null)

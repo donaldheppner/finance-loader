@@ -46,7 +46,7 @@ namespace FinanceLoader.Core
                 for (string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
                 {
                     line = line.Trim();
-                    if (string.IsNullOrEmpty(line)) continue;
+                    if (string.IsNullOrEmpty(line)) continue;   // skip empty lines
 
                     var parsedLine = new List<string>();
                     bool inQuote = false;
@@ -85,54 +85,116 @@ namespace FinanceLoader.Core
                     }
 
                     // last value
-                    if(value.Length > 0) parsedLine.Add(value.ToString());
+                    if (value.Length > 0) parsedLine.Add(value.ToString());
                     result.Add(parsedLine.ToArray());
-                    //result.Add(line.Split(',').Select(x => x.Trim().Trim('\"')).ToArray());
                 }
             }
 
             return result.ToArray();
         }
 
-        public AccountData[] LoadData(string[][] data)
+        public Transaction[] LoadData(string[][] data)
         {
             return _parser.LoadAccountData(data);
         }
 
-        public AccountData[] RemoveDuplicates(AccountData[] data)
+        public Transaction[] RemoveDuplicates(Transaction[] data)
         {
             // assume all data comes from the same source
-            string source = data[0].Source.Source;
+            string source = data[0].Source.Name;
 
             // get the earliest date from the source data
             DateTime earliestDate = data.Min(d => d.TransactionDate);
 
             // pull the records for that source who date matches or comes later than the earliest date in the data
-            var previousAccountData = CreateContext().AccountData.Where(a => a.TransactionDate >= earliestDate && a.Source.Source == source).ToArray();
+            var previousAccountData = CreateContext().Transactions.Where(a => a.TransactionDate >= earliestDate && a.Source.Name == source).ToArray();
 
             // filter the data (O(n^2))
-            return data.Where(item => !previousAccountData.Contains(item, new AccountData.DuplicateComparer())).ToArray();
+            return data.Where(item => !previousAccountData.Contains(item, new Transaction.DuplicateComparer())).ToArray();
         }
 
-        public async Task<int> InsertData(AccountData[] data)
+        public async Task<int> InsertData(Transaction[] data)
         {
             FinanceLoaderDbContext context = CreateContext();
-            
+
+            ReconcileReferences(data, context);
+
+            // insert
+            context.Transactions.AddRange(data);
+
+            return await context.SaveChangesAsync();
+        }
+
+        public void ReconcileReferences(Transaction[] data, FinanceLoaderDbContext context = null)
+        {
+            if (context == null) context = CreateContext();
+
+            // load all the existing categories
+            var categorties = context.Categories.ToDictionary(c => c.Name, c => c);
+
+            // associate existing categories
+            foreach (var row in data)
+            {
+                if (row.Category != null)
+                {
+                    Category category;
+                    if (categorties.TryGetValue(row.Category.Name, out category))
+                    {
+                        row.Category = category;
+                    }
+                    else
+                    {
+                        // new category
+                        categorties.Add(row.Category.Name, row.Category);
+                    }
+                }
+            }
+
+
             // load all the sources
-            var sources = context.AccountSources.ToDictionary(s=>s.Source, s=>s);
+            var sources = context.Sources.ToDictionary(s => s.Name, s => s);
 
             // associate existing sources
             foreach (var row in data)
             {
-                AccountSource source;
-                if (sources.TryGetValue(row.Source.Source, out source))
+                Source source;
+                if (sources.TryGetValue(row.Source.Name, out source))
+                {
                     row.Source = source;
+                }
+                else
+                {
+                    // new source
+                    sources.Add(row.Source.Name, row.Source);
+                }
             }
 
-            // insert
-            context.AccountData.AddRange(data);
+            // load all the tags
+            var tags = context.Tags.ToDictionary(t => t.Name, t => t);
 
-            return await context.SaveChangesAsync();
+            // associate existing tags
+            foreach (var row in data)
+            {
+                if (row.Tags.Count > 0)
+                {
+                    var tagsToInsert = new List<Tag>();
+                    foreach (var tag in row.Tags)
+                    {
+                        Tag tagToInsert;
+                        if (!tags.TryGetValue(tag.Name, out tagToInsert))
+                        {
+                            tagToInsert = tag; // this will create a new tag
+                            tags.Add(tag.Name, tag); // and this will ensure that tag is used going forward
+                        }
+
+                        tagsToInsert.Add(tagToInsert);
+                    }
+
+                    // replace tags with context-connected ones
+                    row.Tags.Clear();
+                    tagsToInsert.ForEach(t => row.Tags.Add(t));
+                }
+            }
         }
     }
 }

@@ -26,9 +26,9 @@ namespace FinanceLoader.Core.Parser
             return result;
         }
 
-        public AccountData[] LoadAccountData(string[][] data)
+        public Transaction[] LoadAccountData(string[][] data)
         {
-            var result = new List<AccountData>();
+            var result = new List<Transaction>();
 
             foreach (var row in data.Skip(1))       // skips the header row
             {
@@ -44,14 +44,14 @@ namespace FinanceLoader.Core.Parser
                 var balanceString = row[4].TrimStart('$');
                 var balance = decimal.Parse(balanceString);
 
-                AccountData dataRow = new AccountData
+                Transaction dataRow = new Transaction
                 {
                     TransactionDate = transactionDate,
                     Debit = debit,
                     Credit = credit,
                     Balance = balance,
                     Description = description,
-                    Source = new AccountSource {  Source = Source }
+                    Source = new Source {  Name = Source }
                 };
 
                 result.Add(dataRow);

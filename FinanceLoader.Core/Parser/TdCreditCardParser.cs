@@ -29,9 +29,9 @@ namespace FinanceLoader.Core.Parser
             return result;
         }
 
-        public AccountData[] LoadAccountData(string[][] data)
+        public Transaction[] LoadAccountData(string[][] data)
         {
-            var result = new List<AccountData>();
+            var result = new List<Transaction>();
 
             foreach (var row in data) 
             {
@@ -41,14 +41,14 @@ namespace FinanceLoader.Core.Parser
                 var credit = string.IsNullOrEmpty(row[3]) ? 0 : decimal.Parse(row[3]);
                 var balance = decimal.Parse(row[4]);
 
-                AccountData dataRow = new AccountData
+                Transaction dataRow = new Transaction
                 {
                     TransactionDate = transactionDate,
                     Debit = debit,
                     Credit = credit,
                     Balance = balance,
                     Description = description,
-                    Source = new AccountSource { Source = Source }
+                    Source = new Source { Name = Source }
                 };
 
                 result.Add(dataRow);

@@ -53,9 +53,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Entities\AccountData.cs" />
-    <Compile Include="Entities\AccountSource.cs" />
-    <Compile Include="Entities\AccountTag.cs" />
+    <Compile Include="Entities\Transaction.cs" />
+    <Compile Include="Entities\Source.cs" />
+    <Compile Include="Entities\Tag.cs" />
+    <Compile Include="Entities\Category.cs" />
     <Compile Include="Entities\FinanceLoaderDbContext.cs" />
     <Compile Include="Loader.cs" />
     <Compile Include="Parser\AggregateParser.cs" />

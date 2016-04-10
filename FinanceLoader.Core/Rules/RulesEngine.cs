@@ -238,7 +238,7 @@ namespace FinanceLoader.Core.Rules
             new AccountRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities) { Precedence = 3 },
         };
 
-        public AccountData[] Execute(AccountData[] data)
+        public Transaction[] Execute(Transaction[] data)
         {
             for (int i = 0; i < data.Length; i++)
             {

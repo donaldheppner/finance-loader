@@ -46,9 +46,9 @@ namespace FinanceLoader.Core.Parser
             return FindSource(data) != null;
         }
 
-        public AccountData[] LoadAccountData(string[][] data)
+        public Transaction[] LoadAccountData(string[][] data)
         {
-            AccountData[] result;
+            Transaction[] result;
 
             IParser matchedSource = FindSource(data);
             if (matchedSource != null)

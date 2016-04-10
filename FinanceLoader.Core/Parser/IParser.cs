@@ -14,6 +14,6 @@ namespace FinanceLoader.Core.Parser
         /// <param name="data"></param>
         /// <returns></returns>
         /// <exception cref="System.FormatException">Data elements don't match expected format.</exception>
-        AccountData[] LoadAccountData(string[][] data);
+        Transaction[] LoadAccountData(string[][] data);
     }
 }

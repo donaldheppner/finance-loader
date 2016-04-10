@@ -1,7 +1,10 @@
-﻿using System.Diagnostics;
+﻿ using System.Data.SqlClient;
+ using System.Diagnostics;
 using System.IO;
-using FinanceLoader.Core;
-using FinanceLoader.Core.Parser;
+ using System.Linq;
+ using FinanceLoader.Core;
+ using FinanceLoader.Core.Entities;
+ using FinanceLoader.Core.Parser;
 using FinanceLoader.Core.Rules;
 
 namespace FinancialLoader.Console
@@ -14,14 +17,44 @@ namespace FinancialLoader.Console
 
             using (Stream reader = new FileStream(args[0], FileMode.Open))
             {
+                //Data Source = (LocalDB)\MSSQLLocalDB; AttachDbFilename = C:\Projects\FinanceLoader\FinancialLoader.Console\finance.mdf; Integrated Security = True
+
+                // initialize connection string
+                var connectionString = new SqlConnectionStringBuilder
+                {
+                    DataSource = @"(LocalDB)\MSSQLLocalDB",
+                    IntegratedSecurity = true,
+                    AttachDBFilename = @"C:\Projects\FinanceLoader\FinancialLoader.Console\finance.mdf"//@"|DataDirectory|\" + "finance.mdf"
+                }.ToString();
+
+                FinanceLoaderDbContext.ConnectionString = connectionString;
+
                 Loader loader = new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
-                var loadedData = loader.ReadData(reader).Result;
-                var accountData = loader.LoadData(loadedData);
+                // read data
+                var streamData = loader.ReadData(reader).Result;
+
+                // load data
+                var streamTransactions = loader.LoadData(streamData);
+
+                // remove duplicates (based on what was previously loaded in the database)
+                var cleanedTransactions = loader.RemoveDuplicates(streamTransactions);
+
+                // insert data
+                int recordsInserted = loader.InsertData(cleanedTransactions).Result;
+
+                Trace.TraceInformation("Inserted: " + recordsInserted + " records");
+
+                // run the rules engine
+                var context = FinanceLoaderDbContext.Create();
+                var transactions = context.Transactions.ToArray();
 
                 var engine = new RulesEngine();
-                var categorizedData = engine.Execute(accountData);
+                engine.Execute(transactions);
 
-                Trace.WriteLine(categorizedData);
+                loader.ReconcileReferences(transactions, context);
+
+                context.SaveChangesAsync().Wait();
+                //Trace.WriteLine(categorizedData);
             }
         }
     }

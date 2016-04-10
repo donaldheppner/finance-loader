@@ -5,16 +5,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinanceLoader.Core.Entities
 {
-    [Table("AccountData")]
-    public class AccountData
+    [Table("Transaction")]
+    public class Transaction
     {
-        public AccountData()
+        public Transaction()
         {
-            Tags = new List<AccountTag>();
+            Tags = new List<Tag>();
         }
 
         [Key]
-        public int Id { get; set; }
+        public int TransactionId { get; set; }
 
         [Column(TypeName = "Date")]
         public DateTime TransactionDate { get; set; }
@@ -23,18 +23,26 @@ namespace FinanceLoader.Core.Entities
         public decimal Credit { get; set; }
         public decimal Balance { get; set; }
 
-        public AccountSource Source { get; set; }
+        public Source Source { get; set; }
 
-        public string Category { get; set; }
-        public string CategoryOverride { get; set; }
+        public Category Category { get; set; }
+        public Category CategoryOverride { get; set; }
 
-        public IList<AccountTag> Tags { get; set; }
+        public ICollection<Tag> Tags { get; set; }
 
         public bool IsDeleted { get; set; }
 
-        public class DuplicateComparer : IEqualityComparer<AccountData>
+        public override string ToString()
         {
-            public bool Equals(AccountData x, AccountData y)
+            return $"{TransactionDate.ToString("yyyy-MM-dd")}: {Description}: {(Debit > 0 ? -Debit : Credit)}";
+        }
+
+        /// <summary>
+        /// Compares loaded values to identify duplicate records
+        /// </summary>
+        public class DuplicateComparer : IEqualityComparer<Transaction>
+        {
+            public bool Equals(Transaction x, Transaction y)
             {
                 return
                     x.TransactionDate == y.TransactionDate &&
@@ -44,7 +52,7 @@ namespace FinanceLoader.Core.Entities
                     x.Credit == y.Credit;
             }
 
-            public int GetHashCode(AccountData data)
+            public int GetHashCode(Transaction data)
             {
                 return new
                 {

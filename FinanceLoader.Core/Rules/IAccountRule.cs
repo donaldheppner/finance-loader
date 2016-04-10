@@ -6,8 +6,8 @@ namespace FinanceLoader.Core.Rules
     {
         int Precedence { get; }
 
-        bool IsMatch(int index, AccountData[] data);
+        bool IsMatch(int index, Transaction[] data);
 
-        bool Exeucte(int index, AccountData[] data);
+        bool Exeucte(int index, Transaction[] data);
     }
 }

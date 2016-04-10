@@ -11,11 +11,11 @@ namespace FinanceLoader.Core.Rules
             _tags = tags;
         }
 
-        public void ApplyAction(int index, AccountData[] data)
+        public void ApplyAction(int index, Transaction[] data)
         {
             foreach (var tag in _tags)
             {
-                data[index].Tags.Add(new AccountTag { Tag = tag });
+                data[index].Tags.Add(new Tag { Name = tag });
             }
         }
     }

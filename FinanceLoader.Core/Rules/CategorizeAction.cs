@@ -11,9 +11,9 @@ namespace FinanceLoader.Core.Rules
             _category = category;
         }
 
-        public void ApplyAction(int index, AccountData[] data)
+        public void ApplyAction(int index, Transaction[] data)
         {
-            data[index].Category = _category;
+            data[index].Category = new Category { Name = _category };
         }
     }
 }

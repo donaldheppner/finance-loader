@@ -16,12 +16,12 @@ namespace FinanceLoader.Core.Rules
 
         public int Precedence { get; set; }
 
-        public bool Exeucte(int index, AccountData[] data)
+        public bool Exeucte(int index, Transaction[] data)
         {
             throw new NotImplementedException();
         }
 
-        public bool IsMatch(int index, AccountData[] data)
+        public bool IsMatch(int index, Transaction[] data)
         {
             throw new NotImplementedException();
         }

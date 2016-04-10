@@ -39,7 +39,7 @@ namespace FinanceLoader.Core.Rules
         public IList<IAction> Actions { get; }
         public int Precedence { get; set; }
 
-        public bool Exeucte(int index, AccountData[] data)
+        public bool Exeucte(int index, Transaction[] data)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (index < 0 || index > data.Length) throw new ArgumentOutOfRangeException(nameof(index));
@@ -60,7 +60,7 @@ namespace FinanceLoader.Core.Rules
             return result;
         }
 
-        public bool IsMatch(int index, AccountData[] data)
+        public bool IsMatch(int index, Transaction[] data)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
             if (index < 0 || index > data.Length) throw new ArgumentOutOfRangeException(nameof(index));
@@ -76,7 +76,7 @@ namespace FinanceLoader.Core.Rules
 
             result = result &&
                      (string.IsNullOrEmpty(Source) ||
-                      string.Equals(element.Source.Source, Source, StringComparison.InvariantCultureIgnoreCase));
+                      string.Equals(element.Source.Name, Source, StringComparison.InvariantCultureIgnoreCase));
 
             result = result &&
                      (Debit == null || Debit.IsMatch(element.Debit)) &&

@@ -74,6 +74,7 @@
     <Compile Include="Rules\RulesEngine.cs" />
     <Compile Include="Rules\TagAction.cs" />
     <Compile Include="Rules\ValueRule.cs" />
+    <Compile Include="Saver.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

@@ -47,9 +47,9 @@ namespace FinanceLoader.Core.Rules
             // auto
             new TransactionRule(@"VOLKSWAGEN", Categories.Auto),
             new TransactionRule(@"VW CREDIT", Categories.Auto, Tags.Recurring),
+            new TransactionRule(@"FORD CREDIT", Categories.Auto, Tags.Recurring),
 
             new TransactionRule(@"CROSSROA", Categories.Auto),
-            new TransactionRule(@"CROSSROA", Categories.Auto, Tags.Recurring),
 
             new TransactionRule(@"AUTOPARK HONDA", Categories.Auto),
 

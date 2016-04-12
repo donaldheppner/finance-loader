@@ -1,0 +1,41 @@
+{
+	"categories": [{
+		"name": "Auto",
+		"rules": [{
+			"description": "VOLKSWAGEN"
+		},
+		{
+			"description": "VW CREDIT",
+			"tags": "Recurring"
+		},
+		{
+			"description": "FORD CREDIT",
+			"tags": "Recurring"
+		},
+		{
+			"description": "CROSSROA"
+		},
+		{
+			"description": "AUTOPARK HONDA"
+		}]
+	},
+	{
+		"name": "Booze",
+		"rules": [{
+			"description": "ABC"
+		}]
+	},
+	{
+		"name": "Cable",
+		"rules": [{
+			"description": "TIME WARNER CABLE",
+			"tags": "Utilities"
+		}]
+	},
+	{
+		"name": "Cash",
+		"rules": [{
+			"description": "ATM WITHDRAWAL"
+		}]
+	}]
+}

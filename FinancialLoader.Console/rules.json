@@ -37,5 +37,250 @@
 		"rules": [{
 			"description": "ATM WITHDRAWAL"
 		}]
-	}]
+	},
+	{
+		"name": "Cell",
+		"rules": [{
+			"description": "TMOBILE"
+		}]
+	},
+	{
+		"name": "Entertainment",
+		"rules": [{
+			"description": "MUSEUM"
+		},
+		{
+			"description": "ETIX"
+		},
+		{
+			"description": "CINEMA"
+		},
+		{
+			"description": "CORN MAIZE"
+		},
+		{
+			"description": "TOWN OF CARY-PARK",
+			"precedence": 2
+		},
+		{
+			"description": "PARKS"
+		},
+		{
+			"description": "TRIANGLE ROCK CLUB",
+			"tags": "Recurring"
+		},
+		{
+			"description": "AQUARI"
+		}]
+	},
+	{
+		"name": "Gas",
+		"rules": [{
+			"description": "CIRCLE K"
+		},
+		{
+			"description": "SHELL SERVICE"
+		},
+		{
+			"description": "SHELL OIL"
+		},
+		{
+			"description": "WILCO"
+		},
+		{
+			"description": "CRUIZERS"
+		},
+		{
+			"description": "SPEEDWAY"
+		},
+		{
+			"description": "SHEETZ"
+		},
+		{
+			"description": "EXXONMOBILE"
+		},
+		{
+			"description": "COSTCO GAS"
+		},
+		{
+			"description": "KANGAROO EXPRESS"
+		}]
+	},
+	{
+		"name": "Golf",
+		"rules": [{
+			"description": "GOLF CLUB"
+		},
+		{
+			"description": "GLF"
+		}]
+	},
+	{
+		"name": "Groceries",
+		"rules": [{
+			"description": "COSTCO",
+			"debit": {
+				"max": 700
+			},
+			"precedence": 2
+		},
+		{
+			"description": "FOOD LION"
+		},
+		{
+			"description": "HARRIS TEETER"
+		},
+		{
+			"description": "WALGREENS"
+		},
+		{
+			"description": "TRADER JOE"
+		},
+		{
+			"description": "EARTH FARE"
+		},
+		{
+			"description": "KROGER"
+		},
+		{
+			"description": "RITE.?AID"
+		},
+		{
+			"description": "WAL.?MART"
+		},
+		{
+			"description": "WM SUPER.?CENTER"
+		},
+		{
+			"description": "VEND"
+		},
+		{
+			"description": "MINI./MART"
+		}]
+	},
+	{
+		"name": "Hard Goods",
+		"rules": [{
+			"description": "AMAZON"
+		},
+		{
+			"description": "ANN TAYLOR"
+		},
+		{
+			"description": "BANANA REPUBLIC"
+		},
+		{
+			"description": "BARNES.*NOBLE"
+		},
+		{
+			"description": "BED BATH & BEYOND"
+		},
+		{
+			"description": "BEST BUY"
+		},
+		{
+			"description": "BEALLS"
+		},
+		{
+			"description": "CELLULAR"
+		},
+		{
+			"description": "CHILDRENS PLACE"
+		},
+		{
+			"description": "COSTCO",
+			"debit": {
+				"min": 700.01
+			},
+			"precedence": 2
+		},
+		{
+			"description": "CRAZY 8"
+		},
+		{
+			"description": "DOLLAR"
+		},
+		{
+			"description": "DOLRTREE"
+		},
+		{
+			"description": "FAMOUS FOOTWEAR"
+		},
+		{
+			"description": "GAP"
+		},
+		{
+			"description": "GYMBOREE"
+		},
+		{
+			"description": "HOME DEPOT"
+		},
+		{
+			"description": "JC.?PENNY"
+		},
+		{
+			"description": "LEVIS"
+		},
+		{
+			"description": "LOWES"
+		},
+		{
+			"description": "MARSHALLS"
+		},
+		{
+			"description": "MONOPRICE"
+		},
+		{
+			"description": "ONCE UPON A CHILD"
+		},
+		{
+			"description": "OUTFITTERS"
+		},
+		{
+			"description": "PERFECT PIECE"
+		},
+		{
+			"description": "QUICKGIFTS"
+		},
+		{
+			"description": "RUE21"
+		},
+		{
+			"description": "SHOE"
+		},
+		{
+			"description": "STAPLES"
+		},
+		{
+			"description": "STEIN MART"
+		},
+		{
+			"description": "TARGET"
+		},
+		{
+			"description": "TOYS.?R.?US"
+		},
+		{
+			"description": "THE LIMITED"
+		},
+		{
+			"description": "THE PURPLE POLKA DOT"
+		},
+		{
+			"description": "THIRTY-ONE"
+		},
+		{
+			"description": "UPPABABY"
+		}]
+	},
+	{
+		"name": "Golf",
+		"rules": [{
+			"description": "GOLF CLUB"
+		},
+		{
+			"description": "GLF"
+		}]
+	}	
+	]
 }

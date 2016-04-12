@@ -1,8 +1,6 @@
-﻿using Newtonsoft.Json;
-
-namespace FinanceLoader.Core.Rules
+﻿namespace FinanceLoader.Core.Rules
 {
-    public class ValueRule
+    internal class ValueRule
     {
 
         public ValueRule(decimal? min = null, decimal? max = null, decimal? value = null)

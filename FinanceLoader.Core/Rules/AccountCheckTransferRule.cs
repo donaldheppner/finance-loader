@@ -1,13 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
-    class CheckTransferTransactionRule : ITransactionRule
+    internal class CheckTransferTransactionRule : ITransactionRule
     {
         public CheckTransferTransactionRule()
         {

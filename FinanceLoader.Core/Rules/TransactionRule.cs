@@ -2,12 +2,10 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using FinanceLoader.Core.Entities;
-using Newtonsoft.Json;
-using System.ComponentModel;
 
 namespace FinanceLoader.Core.Rules
 {
-    public class TransactionRule : ITransactionRule
+    internal class TransactionRule : ITransactionRule
     {
         public TransactionRule()
         {

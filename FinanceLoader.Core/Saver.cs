@@ -22,7 +22,7 @@ namespace FinanceLoader.Core
 
             foreach (var transaction in transactions)
             {
-                writer.WriteLine("{0:yyyy-MM-dd},{1},{2:N2},{3:N2},{4:N2},{5},{6},{7},{8},{9}",
+                writer.WriteLine("{0:yyyy-MM-dd},{1},{2:F2},{3:F2},{4:F2},{5},{6},{7},{8},{9}",
                     transaction.TransactionDate,
                     WrapAndEscape(transaction.Description),
                     transaction.Debit,

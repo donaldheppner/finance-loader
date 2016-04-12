@@ -2,7 +2,7 @@
 
 namespace FinanceLoader.Core.Rules
 {
-    interface IAction
+    public interface IAction
     {
         void ApplyAction(int index, Transaction[] data);
     }

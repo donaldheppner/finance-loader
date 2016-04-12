@@ -9,7 +9,8 @@ namespace FinanceLoader.Core
         private static string WrapAndEscape(string value)
         {
             value = value.Replace("\"", "\"\"");
-            if (value.Contains("\"") || value.Contains(",")) value = $"\"{value}\"";
+            //if (value.Contains("\"") || value.Contains(","))
+                value = $"\"{value}\"";
 
             return value;
         }

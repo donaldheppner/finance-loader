@@ -7,9 +7,9 @@ using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
-    class AccountCheckTransferRule : IAccountRule
+    class CheckTransferTransactionRule : ITransactionRule
     {
-        public AccountCheckTransferRule()
+        public CheckTransferTransactionRule()
         {
             Precedence = 1;
         }

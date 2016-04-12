@@ -42,207 +42,207 @@ namespace FinanceLoader.Core.Rules
             public const string Water = "Water";
         }
 
-        private readonly IAccountRule[] _rules =
+        private readonly ITransactionRule[] _rules =
         {
             // auto
-            new AccountRule(@"VOLKSWAGEN", Categories.Auto),
-            new AccountRule(@"VW CREDIT", Categories.Auto, Tags.Recurring),
+            new TransactionRule(@"VOLKSWAGEN", Categories.Auto),
+            new TransactionRule(@"VW CREDIT", Categories.Auto, Tags.Recurring),
 
-            new AccountRule(@"CROSSROA", Categories.Auto),
-            new AccountRule(@"CROSSROA", Categories.Auto, Tags.Recurring),
+            new TransactionRule(@"CROSSROA", Categories.Auto),
+            new TransactionRule(@"CROSSROA", Categories.Auto, Tags.Recurring),
 
-            new AccountRule(@"AUTOPARK HONDA", Categories.Auto),
+            new TransactionRule(@"AUTOPARK HONDA", Categories.Auto),
 
             // booze
-            new AccountRule(@"ABC", Categories.Booze),
+            new TransactionRule(@"ABC", Categories.Booze),
 
             // cable
-            new AccountRule(@"TIME WARNER CABLE", Categories.Cable,
+            new TransactionRule(@"TIME WARNER CABLE", Categories.Cable,
                 Tags.Utilities, Tags.Recurring),
 
             // cash
-            new AccountRule(@"ATM WITHDRAWAL", Categories.Cash),
+            new TransactionRule(@"ATM WITHDRAWAL", Categories.Cash),
 
             // cell
-            new AccountRule(@"TMOBILE", Categories.Cell,
+            new TransactionRule(@"TMOBILE", Categories.Cell,
                 Tags.Utilities, Tags.Recurring),
 
             // electricity
-            new AccountRule(@"PROGRESS", Categories.Electricity, Tags.Utilities),
+            new TransactionRule(@"PROGRESS", Categories.Electricity, Tags.Utilities),
 
             // entertainment
-            new AccountRule(@"MUSEUM", Categories.Entertainment),
-            new AccountRule(@"ETIX", Categories.Entertainment),
-            new AccountRule(@"CINEMA", Categories.Entertainment),
-            new AccountRule(@"CORN MAIZE", Categories.Entertainment),
-            new AccountRule(@"TOWN OF CARY-PARK", Categories.Entertainment) {Precedence = 2},    // may be confused with parking
-            new AccountRule(@"PARKS", Categories.Entertainment),
-            new AccountRule(@"TRIANGLE ROCK CLUB", Categories.Entertainment, Tags.Recurring),
-            new AccountRule(@"AQUARI", Categories.Entertainment),
+            new TransactionRule(@"MUSEUM", Categories.Entertainment),
+            new TransactionRule(@"ETIX", Categories.Entertainment),
+            new TransactionRule(@"CINEMA", Categories.Entertainment),
+            new TransactionRule(@"CORN MAIZE", Categories.Entertainment),
+            new TransactionRule(@"TOWN OF CARY-PARK", Categories.Entertainment) {Precedence = 2},    // may be confused with parking
+            new TransactionRule(@"PARKS", Categories.Entertainment),
+            new TransactionRule(@"TRIANGLE ROCK CLUB", Categories.Entertainment, Tags.Recurring),
+            new TransactionRule(@"AQUARI", Categories.Entertainment),
 
             // gas
-            new AccountRule(@"CIRCLE K", Categories.Gas),
-            new AccountRule(@"SHELL SERVICE", Categories.Gas),
-            new AccountRule(@"SHELL OIL", Categories.Gas),
-            new AccountRule(@"WILCO", Categories.Gas),
-            new AccountRule(@"CRUIZERS", Categories.Gas),
-            new AccountRule(@"SPEEDWAY", Categories.Gas),
-            new AccountRule(@"SHEETZ", Categories.Gas),
-            new AccountRule(@"EXXONMOBILE", Categories.Gas),
-            new AccountRule(@"COSTCO GAS", Categories.Gas),
-            new AccountRule(@"KANGAROO EXPRESS", Categories.Gas),
+            new TransactionRule(@"CIRCLE K", Categories.Gas),
+            new TransactionRule(@"SHELL SERVICE", Categories.Gas),
+            new TransactionRule(@"SHELL OIL", Categories.Gas),
+            new TransactionRule(@"WILCO", Categories.Gas),
+            new TransactionRule(@"CRUIZERS", Categories.Gas),
+            new TransactionRule(@"SPEEDWAY", Categories.Gas),
+            new TransactionRule(@"SHEETZ", Categories.Gas),
+            new TransactionRule(@"EXXONMOBILE", Categories.Gas),
+            new TransactionRule(@"COSTCO GAS", Categories.Gas),
+            new TransactionRule(@"KANGAROO EXPRESS", Categories.Gas),
 
             // golf
-            new AccountRule(@"GOLF CLUB", Categories.Golf),
-            new AccountRule(@"GLF", Categories.Golf),
+            new TransactionRule(@"GOLF CLUB", Categories.Golf),
+            new TransactionRule(@"GLF", Categories.Golf),
 
             // groceries
-            new AccountRule { Description = @"COSTCO", Debit = new ValueRule(max: 700), Actions = { new CategorizeAction(Categories.Groceries)}, Precedence = 2 },
-            new AccountRule(@"FOOD LION", Categories.Groceries),
-            new AccountRule(@"HARRIS TEETER", Categories.Groceries),
-            new AccountRule(@"WALGREENS", Categories.Groceries),
-            new AccountRule(@"TRADER JOE", Categories.Groceries),
-            new AccountRule(@"EARTH FARE", Categories.Groceries),
-            new AccountRule(@"KROGER", Categories.Groceries),
-            new AccountRule(@"RITE.?AID", Categories.Groceries),
-            new AccountRule(@"WAL.?MART", Categories.Groceries),
-            new AccountRule(@"WM SUPER.?CENTER", Categories.Groceries),
-            new AccountRule(@"VEND", Categories.Groceries), // assume vending?
-            new AccountRule(@"MINI./MART", Categories.Groceries),
+            new TransactionRule { Description = @"COSTCO", Debit = new ValueRule(max: 700), Actions = { new CategorizeAction(Categories.Groceries)}, Precedence = 2 },
+            new TransactionRule(@"FOOD LION", Categories.Groceries),
+            new TransactionRule(@"HARRIS TEETER", Categories.Groceries),
+            new TransactionRule(@"WALGREENS", Categories.Groceries),
+            new TransactionRule(@"TRADER JOE", Categories.Groceries),
+            new TransactionRule(@"EARTH FARE", Categories.Groceries),
+            new TransactionRule(@"KROGER", Categories.Groceries),
+            new TransactionRule(@"RITE.?AID", Categories.Groceries),
+            new TransactionRule(@"WAL.?MART", Categories.Groceries),
+            new TransactionRule(@"WM SUPER.?CENTER", Categories.Groceries),
+            new TransactionRule(@"VEND", Categories.Groceries), // assume vending?
+            new TransactionRule(@"MINI./MART", Categories.Groceries),
 
             // hard goods
-            new AccountRule(@"AMAZON", Categories.HardGoods),
-            new AccountRule(@"ANN TAYLOR", Categories.HardGoods),
-            new AccountRule(@"BANANA REPUBLIC", Categories.HardGoods),
-            new AccountRule(@"BARNES.*NOBLE", Categories.HardGoods),
-            new AccountRule(@"BED BATH & BEYOND", Categories.HardGoods),
-            new AccountRule(@"BEST BUY", Categories.HardGoods),
-            new AccountRule(@"BEALLS", Categories.HardGoods),
-            new AccountRule(@"CELLULAR", Categories.HardGoods),
-            new AccountRule(@"CHILDRENS PLACE", Categories.HardGoods),
-            new AccountRule { Description = @"COSTCO", Debit = new ValueRule(min: 700.01m), Actions = { new CategorizeAction(Categories.HardGoods)} },
-            new AccountRule(@"CRAZY 8", Categories.HardGoods),
-            new AccountRule(@"DOLLAR", Categories.HardGoods),
-            new AccountRule(@"DOLRTREE", Categories.HardGoods),
-            new AccountRule(@"FAMOUS FOOTWEAR", Categories.HardGoods),
-            new AccountRule(@"GAP", Categories.HardGoods),
-            new AccountRule(@"GYMBOREE", Categories.HardGoods),
-            new AccountRule(@"HOME DEPOT", Categories.HardGoods),
-            new AccountRule(@"JC.?PENNY", Categories.HardGoods),
-            new AccountRule(@"LEVIS", Categories.HardGoods),
-            new AccountRule(@"LOWES", Categories.HardGoods),
-            new AccountRule(@"MARSHALLS", Categories.HardGoods),
-            new AccountRule(@"MONOPRICE", Categories.HardGoods),
-            new AccountRule(@"ONCE UPON A CHILD", Categories.HardGoods),
-            new AccountRule(@"OUTFITTERS", Categories.HardGoods),
-            new AccountRule(@"PERFECT PIECE", Categories.HardGoods),
-            new AccountRule(@"QUICKGIFTS", Categories.HardGoods),
-            new AccountRule(@"RUE21", Categories.HardGoods),
-            new AccountRule(@"SHOE", Categories.HardGoods),
-            new AccountRule(@"STAPLES", Categories.HardGoods),
-            new AccountRule(@"STEIN MART", Categories.HardGoods),
-            new AccountRule(@"TARGET", Categories.HardGoods),
-            new AccountRule(@"TOYS.?R.?US", Categories.HardGoods),
-            new AccountRule(@"THE LIMITED", Categories.HardGoods),
-            new AccountRule(@"THE PURPLE POLKA DOT", Categories.HardGoods),
-            new AccountRule(@"THIRTY-ONE", Categories.HardGoods),
-            new AccountRule(@"UPPABABY", Categories.HardGoods),
+            new TransactionRule(@"AMAZON", Categories.HardGoods),
+            new TransactionRule(@"ANN TAYLOR", Categories.HardGoods),
+            new TransactionRule(@"BANANA REPUBLIC", Categories.HardGoods),
+            new TransactionRule(@"BARNES.*NOBLE", Categories.HardGoods),
+            new TransactionRule(@"BED BATH & BEYOND", Categories.HardGoods),
+            new TransactionRule(@"BEST BUY", Categories.HardGoods),
+            new TransactionRule(@"BEALLS", Categories.HardGoods),
+            new TransactionRule(@"CELLULAR", Categories.HardGoods),
+            new TransactionRule(@"CHILDRENS PLACE", Categories.HardGoods),
+            new TransactionRule { Description = @"COSTCO", Debit = new ValueRule(min: 700.01m), Actions = { new CategorizeAction(Categories.HardGoods)} },
+            new TransactionRule(@"CRAZY 8", Categories.HardGoods),
+            new TransactionRule(@"DOLLAR", Categories.HardGoods),
+            new TransactionRule(@"DOLRTREE", Categories.HardGoods),
+            new TransactionRule(@"FAMOUS FOOTWEAR", Categories.HardGoods),
+            new TransactionRule(@"GAP", Categories.HardGoods),
+            new TransactionRule(@"GYMBOREE", Categories.HardGoods),
+            new TransactionRule(@"HOME DEPOT", Categories.HardGoods),
+            new TransactionRule(@"JC.?PENNY", Categories.HardGoods),
+            new TransactionRule(@"LEVIS", Categories.HardGoods),
+            new TransactionRule(@"LOWES", Categories.HardGoods),
+            new TransactionRule(@"MARSHALLS", Categories.HardGoods),
+            new TransactionRule(@"MONOPRICE", Categories.HardGoods),
+            new TransactionRule(@"ONCE UPON A CHILD", Categories.HardGoods),
+            new TransactionRule(@"OUTFITTERS", Categories.HardGoods),
+            new TransactionRule(@"PERFECT PIECE", Categories.HardGoods),
+            new TransactionRule(@"QUICKGIFTS", Categories.HardGoods),
+            new TransactionRule(@"RUE21", Categories.HardGoods),
+            new TransactionRule(@"SHOE", Categories.HardGoods),
+            new TransactionRule(@"STAPLES", Categories.HardGoods),
+            new TransactionRule(@"STEIN MART", Categories.HardGoods),
+            new TransactionRule(@"TARGET", Categories.HardGoods),
+            new TransactionRule(@"TOYS.?R.?US", Categories.HardGoods),
+            new TransactionRule(@"THE LIMITED", Categories.HardGoods),
+            new TransactionRule(@"THE PURPLE POLKA DOT", Categories.HardGoods),
+            new TransactionRule(@"THIRTY-ONE", Categories.HardGoods),
+            new TransactionRule(@"UPPABABY", Categories.HardGoods),
 
             // income
-            new AccountRule(@"INFUSION", Categories.Income),
-            new AccountRule(@"INTEREST", Categories.Income) { Precedence = 2 },
+            new TransactionRule(@"INFUSION", Categories.Income),
+            new TransactionRule(@"INTEREST", Categories.Income) { Precedence = 2 },
 
             // insurance
-            new AccountRule(@"STATE FARM", Categories.Insurance),
+            new TransactionRule(@"STATE FARM", Categories.Insurance),
 
             // lunch
-            new AccountRule(@"BOJANGLES", Categories.Lunch),
-            new AccountRule(@"CHARGRILL", Categories.Lunch),
-            new AccountRule(@"CHICKFILA", Categories.Lunch),
-            new AccountRule(@"CHIPOTLE", Categories.Lunch),
-            new AccountRule(@"JIMMY JOHNS", Categories.Lunch),
-            new AccountRule(@"MOONLIGHT PIZZA", Categories.Lunch),
-            new AccountRule(@"METLIFE CAFE", Categories.Lunch),
-            new AccountRule(@"NOODLES", Categories.Lunch),
-            new AccountRule(@"RAMS HEAD DININ", Categories.Lunch),
+            new TransactionRule(@"BOJANGLES", Categories.Lunch),
+            new TransactionRule(@"CHARGRILL", Categories.Lunch),
+            new TransactionRule(@"CHICKFILA", Categories.Lunch),
+            new TransactionRule(@"CHIPOTLE", Categories.Lunch),
+            new TransactionRule(@"JIMMY JOHNS", Categories.Lunch),
+            new TransactionRule(@"MOONLIGHT PIZZA", Categories.Lunch),
+            new TransactionRule(@"METLIFE CAFE", Categories.Lunch),
+            new TransactionRule(@"NOODLES", Categories.Lunch),
+            new TransactionRule(@"RAMS HEAD DININ", Categories.Lunch),
 
             // medical
-            new AccountRule(@"DOCTORS EXPRESS", Categories.Medical),
+            new TransactionRule(@"DOCTORS EXPRESS", Categories.Medical),
 
             // memberships
-            new AccountRule(@"WEE PLAY", Categories.Memberships),
-            new AccountRule(@"CARE.COM", Categories.Memberships),
-            new AccountRule(@"ANNUAL FEE", Categories.Memberships),
+            new TransactionRule(@"WEE PLAY", Categories.Memberships),
+            new TransactionRule(@"CARE.COM", Categories.Memberships),
+            new TransactionRule(@"ANNUAL FEE", Categories.Memberships),
 
             // personal care
-            new AccountRule(@"SALON", Categories.PersonalCare),
+            new TransactionRule(@"SALON", Categories.PersonalCare),
 
             // natural gas
-            new AccountRule(@"PSNC", Categories.NaturalGas, Tags.Utilities),
+            new TransactionRule(@"PSNC", Categories.NaturalGas, Tags.Utilities),
 
             // rent
-            new AccountRule(@"SCHAMBS", Categories.Rent),
-            new AccountRule { Description = @"CHECK", Debit = new ValueRule(value: 1595m), Actions = { new CategorizeAction(Categories.Rent)} },
+            new TransactionRule(@"SCHAMBS", Categories.Rent),
+            new TransactionRule { Description = @"CHECK", Debit = new ValueRule(value: 1595m), Actions = { new CategorizeAction(Categories.Rent)} },
 
             // restaurants
-            new AccountRule(@"CHILIS", Categories.Restaurants),
-            new AccountRule(@"BRAVOS", Categories.Restaurants),
-            new AccountRule(@"CITY BARBEQUE", Categories.Restaurants),
-            new AccountRule(@"PIZZA HUT", Categories.Restaurants),
-            new AccountRule(@"BURGERFI", Categories.Restaurants),
-            new AccountRule(@"FIREHOUSE SUBS", Categories.Restaurants),
-            new AccountRule(@"AROMA INDIAN", Categories.Restaurants),
-            new AccountRule(@"BIRYANI", Categories.Restaurants),
-            new AccountRule(@"WILD WING", Categories.Restaurants),
-            new AccountRule(@"UMSTEAD", Categories.Restaurants),
-            new AccountRule(@"STARBUCKS", Categories.Restaurants),
-            new AccountRule(@"EMPANADAS", Categories.Restaurants),
-            new AccountRule(@"DELI", Categories.Restaurants),
-            new AccountRule(@"MELLOW MUSHROOM", Categories.Restaurants),
-            new AccountRule(@"MOREHEAD", Categories.Restaurants),
-            new AccountRule(@"PG WERTH", Categories.Restaurants),
-            new AccountRule(@"GRILL", Categories.Restaurants) { Precedence = 2 },
-            new AccountRule(@"SHRIMP & CO", Categories.Restaurants),
-            new AccountRule(@"THE PRETZEL", Categories.Restaurants),
-            new AccountRule(@"FLYING BISCUIT", Categories.Restaurants),
-            new AccountRule(@"MCDONALD", Categories.Restaurants),
-            new AccountRule(@"CAROLINA ALE", Categories.Restaurants),
-            new AccountRule(@"SUBWAY", Categories.Restaurants),
-            new AccountRule(@"REGGIOS", Categories.Restaurants),
-            new AccountRule(@"CRACKER BARREL", Categories.Restaurants),
+            new TransactionRule(@"CHILIS", Categories.Restaurants),
+            new TransactionRule(@"BRAVOS", Categories.Restaurants),
+            new TransactionRule(@"CITY BARBEQUE", Categories.Restaurants),
+            new TransactionRule(@"PIZZA HUT", Categories.Restaurants),
+            new TransactionRule(@"BURGERFI", Categories.Restaurants),
+            new TransactionRule(@"FIREHOUSE SUBS", Categories.Restaurants),
+            new TransactionRule(@"AROMA INDIAN", Categories.Restaurants),
+            new TransactionRule(@"BIRYANI", Categories.Restaurants),
+            new TransactionRule(@"WILD WING", Categories.Restaurants),
+            new TransactionRule(@"UMSTEAD", Categories.Restaurants),
+            new TransactionRule(@"STARBUCKS", Categories.Restaurants),
+            new TransactionRule(@"EMPANADAS", Categories.Restaurants),
+            new TransactionRule(@"DELI", Categories.Restaurants),
+            new TransactionRule(@"MELLOW MUSHROOM", Categories.Restaurants),
+            new TransactionRule(@"MOREHEAD", Categories.Restaurants),
+            new TransactionRule(@"PG WERTH", Categories.Restaurants),
+            new TransactionRule(@"GRILL", Categories.Restaurants) { Precedence = 2 },
+            new TransactionRule(@"SHRIMP & CO", Categories.Restaurants),
+            new TransactionRule(@"THE PRETZEL", Categories.Restaurants),
+            new TransactionRule(@"FLYING BISCUIT", Categories.Restaurants),
+            new TransactionRule(@"MCDONALD", Categories.Restaurants),
+            new TransactionRule(@"CAROLINA ALE", Categories.Restaurants),
+            new TransactionRule(@"SUBWAY", Categories.Restaurants),
+            new TransactionRule(@"REGGIOS", Categories.Restaurants),
+            new TransactionRule(@"CRACKER BARREL", Categories.Restaurants),
 
             // school
-            new AccountRule { Description = @"CHECK", Debit = new ValueRule(value: 455), Actions = { new CategorizeAction(Categories.School)} },
-            new AccountRule { Description = @"CHECK", Debit = new ValueRule(value: 1155), Actions = { new CategorizeAction(Categories.School)} },
+            new TransactionRule { Description = @"CHECK", Debit = new ValueRule(value: 455), Actions = { new CategorizeAction(Categories.School)} },
+            new TransactionRule { Description = @"CHECK", Debit = new ValueRule(value: 1155), Actions = { new CategorizeAction(Categories.School)} },
 
             // transfer
-            new AccountRule(@"TRANSFER", Categories.Transfer),
-            new AccountRule(@"TRNSFR", Categories.Transfer),
-            new AccountRule(@"PAYMENT", Categories.Transfer) { Precedence = 2 },
-            new AccountRule(@"FED WIRE OUT", Categories.Transfer),
-            new AccountRule(@"SECUREDCAR", Categories.Transfer),
+            new TransactionRule(@"TRANSFER", Categories.Transfer),
+            new TransactionRule(@"TRNSFR", Categories.Transfer),
+            new TransactionRule(@"PAYMENT", Categories.Transfer) { Precedence = 2 },
+            new TransactionRule(@"FED WIRE OUT", Categories.Transfer),
+            new TransactionRule(@"SECUREDCAR", Categories.Transfer),
             //new AccountCheckTransferRule(), 
 
             // travel
-            new AccountRule(@"UNITED", Categories.Travel),
-            new AccountRule(@"EXPEDIA", Categories.Travel),
-            new AccountRule(@"DELTA", Categories.Travel),
-            new AccountRule(@"RAMADA INN", Categories.Travel),
-            new AccountRule(@"GATE", Categories.Travel),
+            new TransactionRule(@"UNITED", Categories.Travel),
+            new TransactionRule(@"EXPEDIA", Categories.Travel),
+            new TransactionRule(@"DELTA", Categories.Travel),
+            new TransactionRule(@"RAMADA INN", Categories.Travel),
+            new TransactionRule(@"GATE", Categories.Travel),
 
             // transportation
-            new AccountRule(@"UBER", Categories.Transportation),
-            new AccountRule(@"PARKI", Categories.Transportation),
+            new TransactionRule(@"UBER", Categories.Transportation),
+            new TransactionRule(@"PARKI", Categories.Transportation),
 
             // water
-            new AccountRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities) { Precedence = 3 },
+            new TransactionRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities) { Precedence = 3 },
         };
 
         public Transaction[] Execute(Transaction[] data)
         {
             for (int i = 0; i < data.Length; i++)
             {
-                var matchedRules = new List<IAccountRule>();
+                var matchedRules = new List<ITransactionRule>();
                 int matches = 0;
                 foreach (var rule in _rules)
                 {

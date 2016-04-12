@@ -2,24 +2,26 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using FinanceLoader.Core.Entities;
+using Newtonsoft.Json;
+using System.ComponentModel;
 
 namespace FinanceLoader.Core.Rules
 {
-    class AccountRule : IAccountRule
+    public class TransactionRule : ITransactionRule
     {
-        public AccountRule()
+        public TransactionRule()
         {
             Actions = new List<IAction>();
             Precedence = 1; // default
         }
 
-        public AccountRule(string description, params IAction[] actions) : this()
+        public TransactionRule(string description, params IAction[] actions) : this()
         {
             Description = description;
             Actions = actions;
         }
 
-        public AccountRule(string description, params string[] categoryAndTags) : this()
+        public TransactionRule(string description, params string[] categoryAndTags) : this()
         {
             Description = description;
             for (var i = 0; i < categoryAndTags.Length; i++)
@@ -35,9 +37,10 @@ namespace FinanceLoader.Core.Rules
         public ValueRule Debit { get; set; }
         public ValueRule Credit { get; set; }
         public ValueRule Balance { get; set; }
+        public int Precedence { get; set; }
 
         public IList<IAction> Actions { get; }
-        public int Precedence { get; set; }
+
 
         public bool Exeucte(int index, Transaction[] data)
         {

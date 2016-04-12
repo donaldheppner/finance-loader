@@ -12,13 +12,8 @@ namespace FinanceLoader.Core.Rules
             Value = value;
         }
 
-        [JsonProperty(PropertyName = "min")]
         public decimal? Min { get; set; }
-
-        [JsonProperty(PropertyName = "max")]
         public decimal? Max { get; set; }
-
-        [JsonProperty(PropertyName = "value")]
         public decimal? Value { get; set; }
 
         public bool IsMatch(decimal value)

@@ -80,6 +80,7 @@
     <None Include="PNC accountActivityExport.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="rules.json" />
     <None Include="TD accountactivity.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

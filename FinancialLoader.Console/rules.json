@@ -274,13 +274,240 @@
 		}]
 	},
 	{
-		"name": "Golf",
+		"name": "Income",
 		"rules": [{
-			"description": "GOLF CLUB"
+			"description": "INFUSION"
 		},
 		{
-			"description": "GLF"
+			"description": "INTEREST",
+			"precedence": 2
 		}]
-	}	
-	]
+	},
+	{
+		"name": "Insurance",
+		"rules": [{
+			"description": "STATE FARM"
+		}]
+	},
+	{
+		"name": "Lunch",
+		"rules": [{
+			"description": "BOJANGLES"
+		},
+		{
+			"description": "CHARGRILL"
+		},
+		{
+			"description": "CHICKFILA"
+		},
+		{
+			"description": "CHIPOTLE"
+		},
+		{
+			"description": "JIMMY JOHNS"
+		},
+		{
+			"description": "MOONLIGHT PIZZA"
+		},
+		{
+			"description": "METLIFE CAFE"
+		},
+		{
+			"description": "NOODLES"
+		},
+		{
+			"description": "RAMS HEAD DININ"
+		}]
+	},
+	{
+		"name": "Medical",
+		"rules": [{
+			"description": "DOCTORS EXPRESS"
+		}]
+	},
+	{
+		"name": "Memberships",
+		"rules": [{
+			"description": "WEE PLAY"
+		},
+		{
+			"description": "CARE.COM"
+		},
+		{
+			"description": "ANNUAL FEE"
+		}]
+	},
+	{
+		"name": "Personal Care",
+		"rules": [{
+			"description": "SALON"
+		}]
+	},
+	{
+		"name": "Natural Gas",
+		"rules": [{
+			"description": "PSNC"
+		}]
+	},
+	{
+		"name": "Rent",
+		"rules": [{
+			"description": "SCHAMBS"
+		},
+		{
+			"description": "CHECK",
+			"debit": {
+				"value": 1595
+			},
+			"precedence": 2
+		}]
+	},
+	{
+		"name": "Restaurants",
+		"rules": [{
+			"description": "CHILIS"
+		},
+		{
+			"description": "BRAVOS"
+		},
+		{
+			"description": "CITY BARBEQUE"
+		},
+		{
+			"description": "PIZZA HUT"
+		},
+		{
+			"description": "BURGERFI"
+		},
+		{
+			"description": "FIREHOUSE SUBS"
+		},
+		{
+			"description": "AROMA INDIAN"
+		},
+		{
+			"description": "BIRYANI"
+		},
+		{
+			"description": "WILD WING"
+		},
+		{
+			"description": "UMSTEAD"
+		},
+		{
+			"description": "STARBUCKS"
+		},
+		{
+			"description": "EMPANADAS"
+		},
+		{
+			"description": "DELI"
+		},
+		{
+			"description": "MELLOW MUSHROOM"
+		},
+		{
+			"description": "MOREHEAD"
+		},
+		{
+			"description": "PG WERTH"
+		},
+		{
+			"description": "GRILL",
+			"precedence": 2
+		},
+		{
+			"description": "SHRIMP & CO"
+		},
+		{
+			"description": "THE PRETZEL"
+		},
+		{
+			"description": "FLYING BISCUIT"
+		},
+		{
+			"description": "MCDONALD"
+		},
+		{
+			"description": "CAROLINA ALE"
+		},
+		{
+			"description": "SUBWAY"
+		},
+		{
+			"description": "REGGIOS"
+		},
+		{
+			"description": "CRACKER BARREL"
+		}]
+	},
+	{
+		"name": "School",
+		"rules": [{
+			"description": "CHECK",
+			"debit": {
+				"value": 455
+			}
+		},
+		{
+			"description": "CHECK",
+			"debit": {
+				"value": 1155
+			}
+		}]
+	},
+	{
+		"name": "Transfer",
+		"rules": [{
+			"description": "TRANSFER"
+		},
+		{
+			"description": "TRNSFR"
+		},
+		{
+			"description": "PAYMENT",
+			"precedence": 2
+		},
+		{
+			"description": "FED WIRE OUT"
+		},
+		{
+			"description": "SECUREDCAR"
+		}]
+	},
+	{
+		"name": "Travel",
+		"rules": [{
+			"description": "UNITED"
+		},
+		{
+			"description": "EXPEDIA"
+		},
+		{
+			"description": "DELTA"
+		},
+		{
+			"description": "RAMADA INN"
+		},
+		{
+			"description": "GATE"
+		}]
+	},
+	{
+		"name": "Transportation",
+		"rules": [{
+			"description": "UBER"
+		},
+		{
+			"description": "PARKI"
+		}]
+	},
+	{
+		"name": "Water",
+		"rules": [{
+			"description": "TOWN.?OF.?CARY",
+			"precedence": 3,
+			"tags": "Utilities"
+		}]
+	}
 }

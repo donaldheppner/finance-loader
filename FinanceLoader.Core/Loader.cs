@@ -45,19 +45,26 @@ namespace FinanceLoader.Core
             return _parser.LoadAccountData(data);
         }
 
-        public Transaction[] RemoveDuplicates(Transaction[] data)
+        // returns new transactions that don't exist in the collection of previous ones
+        public Transaction[] RemoveDuplicates(IEnumerable<Transaction> previousTransactions, Transaction[] newTransactions)
         {
             // assume all data comes from the same source
-            string source = data[0].Source.Name;
+            string source = newTransactions.First().Source.Name;
 
             // get the earliest date from the source data
-            DateTime earliestDate = data.Min(d => d.TransactionDate);
+            DateTime earliestDate = newTransactions.Min(d => d.TransactionDate);
 
             // pull the records for that source who date matches or comes later than the earliest date in the data
-            var previousAccountData = CreateContext().Transactions.Where(a => a.TransactionDate >= earliestDate && a.Source.Name == source).ToArray();
+            var previousRelevantTransactions =
+                previousTransactions.Where(a => a.TransactionDate >= earliestDate && a.Source.Name == source);
 
             // filter the data (O(n^2))
-            return data.Where(item => !previousAccountData.Contains(item, new Transaction.DuplicateComparer())).ToArray();
+            return newTransactions.Where(item => !previousRelevantTransactions.Contains(item, new Transaction.DuplicateComparer())).ToArray();
+        }
+
+        public Transaction[] RemoveDuplicates(Transaction[] data)
+        {
+            return RemoveDuplicates(CreateContext().Transactions, data);
         }
 
         public async Task<int> InsertData(Transaction[] data)

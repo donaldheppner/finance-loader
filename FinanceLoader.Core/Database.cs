@@ -21,7 +21,10 @@ namespace FinanceLoader.Core
 
         public static void Save(Transaction[] transactions, Stream stream)
         {
-            Save(transactions, new StreamWriter(stream));
+            using (var writer = new StreamWriter(stream))
+            {
+                Save(transactions, writer);
+            }
         }
 
         public static void Save(Transaction[] transactions, TextWriter writer)

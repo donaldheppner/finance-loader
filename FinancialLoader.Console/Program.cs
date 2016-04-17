@@ -186,12 +186,12 @@ namespace FinancialLoader.Console
             if (databaseFile == null && outputFile == null) throw new InvalidOperationException("At least one of database or output must be specified");
 
             // load transactions (if any)
-            var existingTransactions = new List<Transaction>();
+            var databaseTransactions = new List<Transaction>();
             if (databaseFile != null)
             {
                 using (var stream = new FileStream(databaseFile, FileMode.Open))
                 {
-                    existingTransactions.AddRange(Database.Load(stream).Result);
+                    databaseTransactions.AddRange(Database.Load(stream).Result);
                 }
             }
 
@@ -204,24 +204,27 @@ namespace FinancialLoader.Console
 
             // load new transactions and appends them to the list of existing transactions
             Loader loader = new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
+            Transaction[] newTransactions;
             using (var stream = new FileStream(fileToAdd, FileMode.Open))
             {
-                existingTransactions.AddRange(loader.LoadData(stream).Result);
+                newTransactions = loader.LoadData(stream).Result;
             }
 
             // remove duplicates
-            var existingTransactionsArray = existingTransactions.ToArray();
-            loader.RemoveDuplicates(existingTransactionsArray);
+            newTransactions = loader.RemoveDuplicates(databaseTransactions, newTransactions);
+            databaseTransactions.AddRange(newTransactions);
+
+            var allTransactions = databaseTransactions.ToArray();
 
             // run the rules
-            new RulesEngine(rules).Execute(existingTransactionsArray);
+            new RulesEngine(rules).Execute(allTransactions);
 
             // save the results (to output, should be output and/or database)
             if (outputFile != null)
             {
                 using (var stream = new FileStream(outputFile, FileMode.Create))
                 {
-                    Database.Save(existingTransactionsArray, stream);
+                    Database.Save(allTransactions, stream);
                 }
             }
 

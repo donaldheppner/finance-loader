@@ -17,7 +17,7 @@ namespace FinanceLoader.Core
                 for (string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
                 {
                     line = line.Trim();
-                    if (String.IsNullOrEmpty(line)) continue;   // skip empty lines
+                    if (string.IsNullOrEmpty(line)) continue;   // skip empty lines
 
                     var parsedLine = new List<string>();
                     bool inQuote = false;
@@ -56,7 +56,7 @@ namespace FinanceLoader.Core
                     }
 
                     // last value
-                    if (value.Length > 0) parsedLine.Add(value.ToString());
+                    parsedLine.Add(value.ToString());
                     result.Add(parsedLine.ToArray());
                 }
             }

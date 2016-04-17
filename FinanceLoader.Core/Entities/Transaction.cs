@@ -44,7 +44,7 @@ namespace FinanceLoader.Core.Entities
         public Category CategoryOverride { get; set; }
 
         [JsonProperty("tags")]
-        public ICollection<Tag> Tags { get; set; }
+        public IList<Tag> Tags { get; set; }
 
         [JsonProperty("isDeleted")]
         public bool IsDeleted { get; set; }

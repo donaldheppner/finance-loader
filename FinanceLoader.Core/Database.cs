@@ -13,8 +13,10 @@ namespace FinanceLoader.Core
         private static string WrapAndEscape(string value)
         {
             value = value.Replace("\"", "\"\"");
-            //if (value.Contains("\"") || value.Contains(","))
+            if (value.Contains("\"") || value.Contains(","))
+            {
                 value = $"\"{value}\"";
+            }
 
             return value;
         }
@@ -59,19 +61,22 @@ namespace FinanceLoader.Core
             {
                 var row = streamData[i];
                 // "Date,Description,Debit,Credit,Balance,Source,IsDeleted,Category,CategoryOverride,Tags"
-                result.Add(new Transaction
+
+                var transaction = new Transaction
                 {
                     TransactionDate = DateTime.ParseExact(row[0], "yyyy-MM-dd", CultureInfo.InvariantCulture),
                     Description = row[1],
-                    Debit = decimal.Parse(row[2]),
-                    Credit = decimal.Parse(row[3]),
-                    Balance = decimal.Parse(row[4]),
+                    Debit = string.IsNullOrEmpty(row[2]) ? 0 : decimal.Parse(row[2]),
+                    Credit = string.IsNullOrEmpty(row[3]) ? 0 : decimal.Parse(row[3]),
+                    Balance = string.IsNullOrEmpty(row[4]) ? 0 : decimal.Parse(row[4]),
                     Source = new Source { Name = row[5] },
                     IsDeleted = bool.Parse(row[6]),
                     Category = new Category { Name = row[7] },
                     CategoryOverride = new Category { Name = row[8] },
-                    Tags = row[9].Split(',').Select(t=>new Tag() { Name = t }).ToArray()
-                });
+                    Tags = string.IsNullOrEmpty(row[9]) ? new List<Tag>() : row[9].Split(',').Select(t => new Tag { Name = t }).ToList()
+                };
+
+                result.Add(transaction);
             }
 
             return result.ToArray();

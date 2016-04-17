@@ -1,10 +1,20 @@
 ﻿using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
 
 namespace FinanceLoader.Core.Rules.Serialization
 {
-    class RuleLoader
+    public static class RuleLoader
     {
-        ITransactionRule[] LoadRules(RulesValue rules)
+        public static ITransactionRule[] LoadRules(Stream stream)
+        {
+            var ruleValues =
+                JsonSerializer.Create().Deserialize<RulesValue>(new JsonTextReader(new StreamReader(stream)));
+
+            return LoadRules(ruleValues);
+        }
+
+        private static ITransactionRule[] LoadRules(RulesValue rules)
         {
             var result = new List<ITransactionRule>();
 
@@ -38,7 +48,7 @@ namespace FinanceLoader.Core.Rules.Serialization
             return result.ToArray();
         }
 
-        ValueRule LoadValueRule(ValueRuleValue value)
+        private static ValueRule LoadValueRule(ValueRuleValue value)
         {
             ValueRule result;
 

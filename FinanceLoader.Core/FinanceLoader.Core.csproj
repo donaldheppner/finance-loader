@@ -53,6 +53,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CsvUtil.cs" />
     <Compile Include="Entities\Transaction.cs" />
     <Compile Include="Entities\Source.cs" />
     <Compile Include="Entities\Tag.cs" />
@@ -79,7 +80,7 @@
     <Compile Include="Rules\Serialization\CategoryValue.cs" />
     <Compile Include="Rules\TagAction.cs" />
     <Compile Include="Rules\ValueRule.cs" />
-    <Compile Include="Saver.cs" />
+    <Compile Include="Database.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

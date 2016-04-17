@@ -42,7 +42,7 @@ namespace FinanceLoader.Core.Rules
             public const string Water = "Water";
         }
 
-        private readonly ITransactionRule[] _rules =
+        private static readonly ITransactionRule[] HardCodedRules =
         {
             // auto
             new TransactionRule(@"VOLKSWAGEN", Categories.Auto),
@@ -237,6 +237,17 @@ namespace FinanceLoader.Core.Rules
             // water
             new TransactionRule(@"TOWN.?OF.?CARY", Categories.Water, Tags.Utilities) { Precedence = 3 },
         };
+
+        private readonly ITransactionRule[] _rules;
+
+        public RulesEngine(ITransactionRule[] rules)
+        {
+            _rules = rules;
+        }
+
+        public RulesEngine() : this(HardCodedRules)
+        {
+        }
 
         public Transaction[] Execute(Transaction[] data)
         {

@@ -64,7 +64,6 @@ namespace FinanceLoader.Core.Entities
                 return
                     x.TransactionDate == y.TransactionDate &&
                     x.Description == y.Description &&
-                    x.Balance == y.Balance &&
                     x.Debit == y.Debit &&
                     x.Credit == y.Credit;
             }
@@ -75,7 +74,6 @@ namespace FinanceLoader.Core.Entities
                 {
                     data.TransactionDate,
                     data.Description,
-                    data.Balance,
                     data.Debit,
                     data.Credit
                 }.GetHashCode();

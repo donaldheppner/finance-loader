@@ -2,7 +2,7 @@
 
 namespace FinanceLoader.Core.Rules
 {
-    internal interface ITransactionRule
+    public interface ITransactionRule
     {
         int Precedence { get; }
 

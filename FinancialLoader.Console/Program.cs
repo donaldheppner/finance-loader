@@ -1,7 +1,10 @@
-﻿using System.Data.SqlClient;
+﻿using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Resources;
 using FinanceLoader.Core;
 using FinanceLoader.Core.Entities;
 using FinanceLoader.Core.Parser;
@@ -22,7 +25,7 @@ namespace FinancialLoader.Console
             using (Stream reader = new FileStream(file, FileMode.Open))
             {
                 // read data
-                streamData = loader.ReadData(reader).Result;
+                streamData = CsvUtil.ReadData(reader).Result;
             }
 
             // load data
@@ -37,7 +40,7 @@ namespace FinancialLoader.Console
             {
                 using(TextWriter writer = new StreamWriter(writerStream))
                 {
-                    new Saver().Save(transactions, writer);
+                    Database.Save(transactions, writer);
                 }
             }
         }
@@ -69,7 +72,7 @@ namespace FinancialLoader.Console
 
                 Loader loader = new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
                 // read data
-                var streamData = loader.ReadData(reader).Result;
+                var streamData = CsvUtil.ReadData(reader).Result;
 
                 // load data
                 var streamTransactions = loader.LoadData(streamData);
@@ -133,14 +136,99 @@ namespace FinancialLoader.Console
             Trace.WriteLine(builder);
         }
 
+        /// <summary>
+        /// -d database file
+        /// -r rules file
+        /// -a file to add
+        /// -o output
+        /// </summary>
+        /// <param name="args"></param>
         static void Main(string[] args)
         {
             Trace.WriteLine("args: " + string.Join(", ", args));
+
+            string databaseFile = null;
+            string rulesFile = null;
+            string fileToAdd = null;
+            string outputFile = null;
+
+            for (int i = 0; i < args.Length; i += 2)
+            {
+                string currentSwitch = args[i];
+                if(!(args.Length > i + 1)) throw new InvalidOperationException("No file specified for switch: " + currentSwitch);
+                string currentFile = args[i + 1];
+
+                switch (currentSwitch)
+                {
+                    case "-d":
+                        databaseFile = currentFile;
+                        break;
+                    case "-r":
+                        rulesFile = currentFile;
+                        break;
+                    case "-a":
+                        fileToAdd = currentFile;
+                        break;
+                    case "-o":
+                        outputFile = currentFile;
+                        break;
+                    default:
+                        throw new InvalidOperationException("Malformed parameters: " + string.Join(" ", args));
+                }
+            }
+
+            // handle input problems
+            if (databaseFile == null) System.Console.WriteLine("No database file specified");
+            if (rulesFile == null) throw new InvalidOperationException("Missing rules file");
+            if (fileToAdd == null) throw new InvalidOperationException("Missing file to add to the database");
+            if (outputFile == null) System.Console.WriteLine("No output file specified");
+
+            if (databaseFile == null && outputFile == null) throw new InvalidOperationException("At least one of database or output must be specified");
+
+            // load transactions (if any)
+            var existingTransactions = new List<Transaction>();
+            if (databaseFile != null)
+            {
+                using (var stream = new FileStream(databaseFile, FileMode.Open))
+                {
+                    existingTransactions.AddRange(Database.Load(stream).Result);
+                }
+            }
+
+            // load rules
+            ITransactionRule[] rules;
+            using (var stream = new FileStream(rulesFile, FileMode.Open))
+            {
+                rules = RuleLoader.LoadRules(stream);
+            }
+
+            // load new transactions and appends them to the list of existing transactions
+            Loader loader = new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
+            using (var stream = new FileStream(fileToAdd, FileMode.Open))
+            {
+                existingTransactions.AddRange(loader.LoadData(stream).Result);
+            }
+
+            // remove duplicates
+            var existingTransactionsArray = existingTransactions.ToArray();
+            loader.RemoveDuplicates(existingTransactionsArray);
+
+            // run the rules
+            new RulesEngine(rules).Execute(existingTransactionsArray);
+
+            // save the results (to output, should be output and/or database)
+            if (outputFile != null)
+            {
+                using (var stream = new FileStream(outputFile, FileMode.Create))
+                {
+                    Database.Save(existingTransactionsArray, stream);
+                }
+            }
+
+
             //LoaderRoundTrip(args[0]);
-
-            WriteARule();
-
-            LoaderToArchive(args[0]);
+            //WriteARule();
+            //LoaderToArchive(args[0]);
         }
     }
 }

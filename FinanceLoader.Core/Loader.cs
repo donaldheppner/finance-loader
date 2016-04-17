@@ -2,7 +2,6 @@
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using FinanceLoader.Core.Entities;
 using FinanceLoader.Core.Parser;
@@ -30,67 +29,15 @@ namespace FinanceLoader.Core
         // 4. Add tags with rules
         public async Task LoadAndInsertData(Stream stream)
         {
-            var data = await ReadData(stream);
-            var accountData = LoadData(data);
-            accountData = RemoveDuplicates(accountData);
-
-            await InsertData(accountData);
+            await InsertData(await LoadData(stream));
         }
 
-        public async Task<string[][]> ReadData(Stream stream)
+        public async Task<Transaction[]> LoadData(Stream stream)
         {
-            List<string[]> result = new List<string[]>();
+            var data = await CsvUtil.ReadData(stream);
+            var result = LoadData(data);
 
-            using (TextReader reader = new StreamReader(stream))
-            {
-                for (string line = await reader.ReadLineAsync(); line != null; line = await reader.ReadLineAsync())
-                {
-                    line = line.Trim();
-                    if (string.IsNullOrEmpty(line)) continue;   // skip empty lines
-
-                    var parsedLine = new List<string>();
-                    bool inQuote = false;
-
-                    var value = new StringBuilder();
-                    foreach (char c in line)
-                    {
-                        switch (c)
-                        {
-                            case '"':
-                                if (!inQuote)
-                                {
-                                    inQuote = true;
-                                    if (value.Length > 0) value.Append(c);  // double-double-quotes escape double-quotes
-                                }
-                                else
-                                {
-                                    inQuote = false;
-                                }
-                                break;
-                            case ',':
-                                if (inQuote)
-                                {
-                                    value.Append(c);
-                                }
-                                else
-                                {
-                                    parsedLine.Add(value.ToString());
-                                    value.Clear();
-                                }
-                                break;
-                            default:
-                                value.Append(c);
-                                break;
-                        }
-                    }
-
-                    // last value
-                    if (value.Length > 0) parsedLine.Add(value.ToString());
-                    result.Add(parsedLine.ToArray());
-                }
-            }
-
-            return result.ToArray();
+            return result;
         }
 
         public Transaction[] LoadData(string[][] data)

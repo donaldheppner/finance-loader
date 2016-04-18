@@ -1,513 +1,647 @@
 {
-	"categories": [{
-		"name": "Auto",
-		"rules": [{
-			"description": "VOLKSWAGEN"
-		},
-		{
-			"description": "VW CREDIT",
-			"tags": "Recurring"
-		},
-		{
-			"description": "FORD CREDIT",
-			"tags": "Recurring"
-		},
-		{
-			"description": "CROSSROA"
-		},
-		{
-			"description": "AUTOPARK HONDA"
-		}]
-	},
-	{
-		"name": "Booze",
-		"rules": [{
-			"description": "ABC"
-		}]
-	},
-	{
-		"name": "Cable",
-		"rules": [{
-			"description": "TIME WARNER CABLE",
-			"tags": "Utilities"
-		}]
-	},
-	{
-		"name": "Cash",
-		"rules": [{
-			"description": "ATM WITHDRAWAL"
-		}]
-	},
-	{
-		"name": "Cell",
-		"rules": [{
-			"description": "TMOBILE"
-		}]
-	},
-	{
-		"name": "Entertainment",
-		"rules": [{
-			"description": "MUSEUM"
-		},
-		{
-			"description": "ETIX"
-		},
-		{
-			"description": "CINEMA"
-		},
-		{
-			"description": "CORN MAIZE"
-		},
-		{
-			"description": "TOWN OF CARY-PARK",
-			"precedence": 2
-		},
-		{
-			"description": "PARKS"
-		},
-		{
-			"description": "TRIANGLE ROCK CLUB",
-			"tags": "Recurring"
-		},
-		{
-			"description": "AQUARI"
-		}]
-	},
-	{
-		"name": "Gas",
-		"rules": [{
-			"description": "CIRCLE K"
-		},
-		{
-			"description": "SHELL SERVICE"
-		},
-		{
-			"description": "SHELL OIL"
-		},
-		{
-			"description": "WILCO"
-		},
-		{
-			"description": "CRUIZERS"
-		},
-		{
-			"description": "SPEEDWAY"
-		},
-		{
-			"description": "SHEETZ"
-		},
-		{
-			"description": "EXXONMOBILE"
-		},
-		{
-			"description": "COSTCO GAS"
-		},
-		{
-			"description": "KANGAROO EXPRESS"
-		}]
-	},
-	{
-		"name": "Golf",
-		"rules": [{
-			"description": "GOLF CLUB"
-		},
-		{
-			"description": "GLF"
-		}]
-	},
-	{
-		"name": "Groceries",
-		"rules": [{
-			"description": "COSTCO",
-			"debit": {
-				"max": 700
-			},
-			"precedence": 2
-		},
-		{
-			"description": "FOOD LION"
-		},
-		{
-			"description": "HARRIS TEETER"
-		},
-		{
-			"description": "WALGREENS"
-		},
-		{
-			"description": "TRADER JOE"
-		},
-		{
-			"description": "EARTH FARE"
-		},
-		{
-			"description": "KROGER"
-		},
-		{
-			"description": "RITE.?AID"
-		},
-		{
-			"description": "WAL.?MART"
-		},
-		{
-			"description": "WM SUPER.?CENTER"
-		},
-		{
-			"description": "VEND"
-		},
-		{
-			"description": "MINI./MART"
-		}]
-	},
-	{
-		"name": "Hard Goods",
-		"rules": [{
-			"description": "AMAZON"
-		},
-		{
-			"description": "ANN TAYLOR"
-		},
-		{
-			"description": "BANANA REPUBLIC"
-		},
-		{
-			"description": "BARNES.*NOBLE"
-		},
-		{
-			"description": "BED BATH & BEYOND"
-		},
-		{
-			"description": "BEST BUY"
-		},
-		{
-			"description": "BEALLS"
-		},
-		{
-			"description": "CELLULAR"
-		},
-		{
-			"description": "CHILDRENS PLACE"
-		},
-		{
-			"description": "COSTCO",
-			"debit": {
-				"min": 700.01
-			},
-			"precedence": 2
-		},
-		{
-			"description": "CRAZY 8"
-		},
-		{
-			"description": "DOLLAR"
-		},
-		{
-			"description": "DOLRTREE"
-		},
-		{
-			"description": "FAMOUS FOOTWEAR"
-		},
-		{
-			"description": "GAP"
-		},
-		{
-			"description": "GYMBOREE"
-		},
-		{
-			"description": "HOME DEPOT"
-		},
-		{
-			"description": "JC.?PENNY"
-		},
-		{
-			"description": "LEVIS"
-		},
-		{
-			"description": "LOWES"
-		},
-		{
-			"description": "MARSHALLS"
-		},
-		{
-			"description": "MONOPRICE"
-		},
-		{
-			"description": "ONCE UPON A CHILD"
-		},
-		{
-			"description": "OUTFITTERS"
-		},
-		{
-			"description": "PERFECT PIECE"
-		},
-		{
-			"description": "QUICKGIFTS"
-		},
-		{
-			"description": "RUE21"
-		},
-		{
-			"description": "SHOE"
-		},
-		{
-			"description": "STAPLES"
-		},
-		{
-			"description": "STEIN MART"
-		},
-		{
-			"description": "TARGET"
-		},
-		{
-			"description": "TOYS.?R.?US"
-		},
-		{
-			"description": "THE LIMITED"
-		},
-		{
-			"description": "THE PURPLE POLKA DOT"
-		},
-		{
-			"description": "THIRTY-ONE"
-		},
-		{
-			"description": "UPPABABY"
-		}]
-	},
-	{
-		"name": "Income",
-		"rules": [{
-			"description": "INFUSION"
-		},
-		{
-			"description": "INTEREST",
-			"precedence": 2
-		}]
-	},
-	{
-		"name": "Insurance",
-		"rules": [{
-			"description": "STATE FARM"
-		}]
-	},
-	{
-		"name": "Lunch",
-		"rules": [{
-			"description": "BOJANGLES"
-		},
-		{
-			"description": "CHARGRILL"
-		},
-		{
-			"description": "CHICKFILA"
-		},
-		{
-			"description": "CHIPOTLE"
-		},
-		{
-			"description": "JIMMY JOHNS"
-		},
-		{
-			"description": "MOONLIGHT PIZZA"
-		},
-		{
-			"description": "METLIFE CAFE"
-		},
-		{
-			"description": "NOODLES"
-		},
-		{
-			"description": "RAMS HEAD DININ"
-		}]
-	},
-	{
-		"name": "Medical",
-		"rules": [{
-			"description": "DOCTORS EXPRESS"
-		}]
-	},
-	{
-		"name": "Memberships",
-		"rules": [{
-			"description": "WEE PLAY"
-		},
-		{
-			"description": "CARE.COM"
-		},
-		{
-			"description": "ANNUAL FEE"
-		}]
-	},
-	{
-		"name": "Personal Care",
-		"rules": [{
-			"description": "SALON"
-		}]
-	},
-	{
-		"name": "Natural Gas",
-		"rules": [{
-			"description": "PSNC"
-		}]
-	},
-	{
-		"name": "Rent",
-		"rules": [{
-			"description": "SCHAMBS"
-		},
-		{
-			"description": "CHECK",
-			"debit": {
-				"value": 1595
-			},
-			"precedence": 2
-		}]
-	},
-	{
-		"name": "Restaurants",
-		"rules": [{
-			"description": "CHILIS"
-		},
-		{
-			"description": "BRAVOS"
-		},
-		{
-			"description": "CITY BARBEQUE"
-		},
-		{
-			"description": "PIZZA HUT"
-		},
-		{
-			"description": "BURGERFI"
-		},
-		{
-			"description": "FIREHOUSE SUBS"
-		},
-		{
-			"description": "AROMA INDIAN"
-		},
-		{
-			"description": "BIRYANI"
-		},
-		{
-			"description": "WILD WING"
-		},
-		{
-			"description": "UMSTEAD"
-		},
-		{
-			"description": "STARBUCKS"
-		},
-		{
-			"description": "EMPANADAS"
-		},
-		{
-			"description": "DELI"
-		},
-		{
-			"description": "MELLOW MUSHROOM"
-		},
-		{
-			"description": "MOREHEAD"
-		},
-		{
-			"description": "PG WERTH"
-		},
-		{
-			"description": "GRILL",
-			"precedence": 2
-		},
-		{
-			"description": "SHRIMP & CO"
-		},
-		{
-			"description": "THE PRETZEL"
-		},
-		{
-			"description": "FLYING BISCUIT"
-		},
-		{
-			"description": "MCDONALD"
-		},
-		{
-			"description": "CAROLINA ALE"
-		},
-		{
-			"description": "SUBWAY"
-		},
-		{
-			"description": "REGGIOS"
-		},
-		{
-			"description": "CRACKER BARREL"
-		}]
-	},
-	{
-		"name": "School",
-		"rules": [{
-			"description": "CHECK",
-			"debit": {
-				"value": 455
-			}
-		},
-		{
-			"description": "CHECK",
-			"debit": {
-				"value": 1155
-			}
-		}]
-	},
-	{
-		"name": "Transfer",
-		"rules": [{
-			"description": "TRANSFER"
-		},
-		{
-			"description": "TRNSFR"
-		},
-		{
-			"description": "PAYMENT",
-			"precedence": 2
-		},
-		{
-			"description": "FED WIRE OUT"
-		},
-		{
-			"description": "SECUREDCAR"
-		}]
-	},
-	{
-		"name": "Travel",
-		"rules": [{
-			"description": "UNITED"
-		},
-		{
-			"description": "EXPEDIA"
-		},
-		{
-			"description": "DELTA"
-		},
-		{
-			"description": "RAMADA INN"
-		},
-		{
-			"description": "GATE"
-		}]
-	},
-	{
-		"name": "Transportation",
-		"rules": [{
-			"description": "UBER"
-		},
-		{
-			"description": "PARKI"
-		}]
-	},
-	{
-		"name": "Water",
-		"rules": [{
-			"description": "TOWN.?OF.?CARY",
-			"precedence": 3,
-			"tags": "Utilities"
-		}]
-	}]
+  "categories": [
+    {
+      "name": "Auto",
+      "rules": [
+        {
+          "description": "VOLKSWAGEN"
+        },
+        {
+          "description": "VW CREDIT",
+          "tags": "Recurring"
+        },
+        {
+          "description": "FORD CREDIT",
+          "tags": "Recurring"
+        },
+        {
+          "description": "CROSSROA"
+        },
+        {
+          "description": "AUTOPARK HONDA"
+        },
+        {
+          "description": "DMV VEHICLE"
+        }
+      ]
+    },
+    {
+      "name": "Booze",
+      "rules": [
+        {
+          "description": "ABC"
+        }
+      ]
+    },
+    {
+      "name": "Cable",
+      "rules": [
+        {
+          "description": "TIME WARNER CABLE",
+          "tags": "Utilities"
+        }
+      ]
+    },
+    {
+      "name": "Cash",
+      "rules": [
+        {
+          "description": "ATM WITHDRAWAL"
+        }
+      ]
+    },
+    {
+      "name": "Cell",
+      "rules": [
+        {
+          "description": "T.?MOBILE"
+        }
+      ]
+    },
+    {
+      "name": "Entertainment",
+      "rules": [
+        {
+          "description": "MUSEUM"
+        },
+        {
+          "description": "ETIX"
+        },
+        {
+          "description": "CINEMA"
+        },
+        {
+          "description": "CORN MAIZE"
+        },
+        {
+          "description": "TOWN OF CARY-PARK",
+          "precedence": 2
+        },
+        {
+          "description": "PARKS"
+        },
+        {
+          "description": "TRIANGLE ROCK CLUB",
+          "tags": "Recurring"
+        },
+        {
+          "description": "AQUARI"
+        },
+        {
+          "description": "DEFY.?GRAVITY"
+        }
+      ]
+    },
+    {
+      "name": "Electricity",
+      "rules": [
+        {
+          "description": "PROGRESS"
+        }
+      ]
+    },
+    {
+      "name": "Gas",
+      "rules": [
+        {
+          "description": "CIRCLE K"
+        },
+        {
+          "description": "SHELL SERVICE"
+        },
+        {
+          "description": "SHELL OIL"
+        },
+        {
+          "description": "WILCO"
+        },
+        {
+          "description": "CRUIZERS"
+        },
+        {
+          "description": "SPEEDWAY"
+        },
+        {
+          "description": "SHEETZ"
+        },
+        {
+          "description": "EXXONMOBIL"
+        },
+        {
+          "description": "COSTCO GAS"
+        },
+        {
+          "description": "KANGAROO EXPRESS"
+        }
+      ]
+    },
+    {
+      "name": "Golf",
+      "rules": [
+        {
+          "description": "GOLF CLUB"
+        },
+        {
+          "description": "GLF"
+        }
+      ]
+    },
+    {
+      "name": "Gifts",
+      "rules": [
+        {
+          "description": "VIDERI"
+        },
+        {
+          "description": "HICKORY FARM"
+        },
+        {
+          "description": "VISTA.?PRINT"
+        },
+        {
+          "description": "BEYOUTIFUL"
+        }
+      ]
+    },
+    {
+      "name": "Groceries",
+      "rules": [
+        {
+          "description": "COSTCO",
+          "debit": {
+            "max": 700
+          },
+          "precedence": 2
+        },
+        {
+          "description": "FOOD LION"
+        },
+        {
+          "description": "HARRIS TEETER"
+        },
+        {
+          "description": "WALGREENS"
+        },
+        {
+          "description": "TRADER JOE"
+        },
+        {
+          "description": "EARTH FARE"
+        },
+        {
+          "description": "KROGER"
+        },
+        {
+          "description": "RITE.?AID"
+        },
+        {
+          "description": "WAL.?MART"
+        },
+        {
+          "description": "WM SUPER.?CENTER"
+        },
+        {
+          "description": "VEND"
+        },
+        {
+          "description": "MINI./MART"
+        },
+        {
+          "description": "WHOLEFDS"
+        }
+      ]
+    },
+    {
+      "name": "Hard Goods",
+      "rules": [
+        {
+          "description": "AMAZON"
+        },
+        {
+          "description": "ANN TAYLOR"
+        },
+        {
+          "description": "BANANA REPUBLIC"
+        },
+        {
+          "description": "BARNES.*NOBLE"
+        },
+        {
+          "description": "BED.?BATH.?&?.?BEYOND"
+        },
+        {
+          "description": "BEST BUY"
+        },
+        {
+          "description": "BEALLS"
+        },
+        {
+          "description": "CELLULAR"
+        },
+        {
+          "description": "CHILDRENS PLACE"
+        },
+        {
+          "description": "COSTCO",
+          "debit": {
+            "min": 700.01
+          },
+          "precedence": 2
+        },
+        {
+          "description": "CRAZY 8"
+        },
+        {
+          "description": "DOLLAR"
+        },
+        {
+          "description": "DOLRTREE"
+        },
+        {
+          "description": "FAMOUS FOOTWEAR"
+        },
+        {
+          "description": "GAP"
+        },
+        {
+          "description": "GYMBOREE"
+        },
+        {
+          "description": "HOME DEPOT"
+        },
+        {
+          "description": "JC.?PENNY"
+        },
+        {
+          "description": "LEVIS"
+        },
+        {
+          "description": "LOWES"
+        },
+        {
+          "description": "MARSHALLS"
+        },
+        {
+          "description": "MONOPRICE"
+        },
+        {
+          "description": "OLD.?NAVY"
+        },
+        {
+          "description": "ONCE UPON A CHILD"
+        },
+        {
+          "description": "OUTFITTERS"
+        },
+        {
+          "description": "PERFECT PIECE"
+        },
+        {
+          "description": "QUICKGIFTS"
+        },
+        {
+          "description": "RUE21"
+        },
+        {
+          "description": "SHOE"
+        },
+        {
+          "description": "STAPLES"
+        },
+        {
+          "description": "STONES"
+        },
+        {
+          "description": "STEIN MART"
+        },
+        {
+          "description": "TARGET"
+        },
+        {
+          "description": "TOYS.?R.?US"
+        },
+        {
+          "description": "THE LIMITED"
+        },
+        {
+          "description": "THE PURPLE POLKA DOT"
+        },
+        {
+          "description": "THIRTY-ONE"
+        },
+        {
+          "description": "UPPABABY"
+        },
+        {
+          "description": "RUGSUSA"
+        }
+      ]
+    },
+    {
+      "name": "Income",
+      "rules": [
+        {
+          "description": "INFUSION"
+        },
+        {
+          "description": "INTEREST",
+          "precedence": 2
+        }
+      ]
+    },
+    {
+      "name": "Insurance",
+      "rules": [
+        {
+          "description": "STATE FARM"
+        }
+      ]
+    },
+    {
+      "name": "Lunch",
+      "rules": [
+        {
+          "description": "BOJANGLES"
+        },
+        {
+          "description": "CHARGRILL"
+        },
+        {
+          "description": "CHICKFILA"
+        },
+        {
+          "description": "CHIPOTLE"
+        },
+        {
+          "description": "JIMMY JOHNS"
+        },
+        {
+          "description": "MOONLIGHT PIZZA"
+        },
+        {
+          "description": "METLIFE CAFE"
+        },
+        {
+          "description": "NOODLES"
+        },
+        {
+          "description": "RAMS HEAD DININ"
+        },
+        {
+          "description": "SUSHI"
+        }
+      ]
+    },
+    {
+      "name": "Medical",
+      "rules": [
+        {
+          "description": "DOCTORS EXPRESS"
+        }
+      ]
+    },
+    {
+      "name": "Memberships",
+      "rules": [
+        {
+          "description": "WEE PLAY"
+        },
+        {
+          "description": "CARE.COM"
+        },
+        {
+          "description": "ANNUAL FEE"
+        },
+        {
+          "description": "PLURALSIGHT"
+        }
+      ]
+    },
+    {
+      "name": "Personal Care",
+      "rules": [
+        {
+          "description": "SALON"
+        }
+      ]
+    },
+    {
+      "name": "Natural Gas",
+      "rules": [
+        {
+          "description": "PSNC"
+        }
+      ]
+    },
+    {
+      "name": "Rent",
+      "rules": [
+        {
+          "description": "SCHAMBS"
+        },
+        {
+          "description": "CHECK",
+          "debit": {
+            "value": 1595
+          }
+        },
+        {
+          "description": "CHECK",
+          "debit": {
+            "value": 771
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restaurants",
+      "rules": [
+        {
+          "description": "CHILIS"
+        },
+        {
+          "description": "BRAVOS"
+        },
+        {
+          "description": "CITY BARBEQUE"
+        },
+        {
+          "description": "PIZZA HUT"
+        },
+        {
+          "description": "BURGERFI"
+        },
+        {
+          "description": "FIREHOUSE SUBS"
+        },
+        {
+          "description": "AROMA INDIAN"
+        },
+        {
+          "description": "BIRYANI"
+        },
+        {
+          "description": "WILD WING"
+        },
+        {
+          "description": "UMSTEAD"
+        },
+        {
+          "description": "STARBUCKS"
+        },
+        {
+          "description": "EMPANADAS"
+        },
+        {
+          "description": "DELI"
+        },
+        {
+          "description": "MELLOW MUSHROOM"
+        },
+        {
+          "description": "MOREHEAD"
+        },
+        {
+          "description": "PG WERTH"
+        },
+        {
+          "description": "GRILL",
+          "precedence": 2
+        },
+        {
+          "description": "SHRIMP & CO"
+        },
+        {
+          "description": "THE PRETZEL"
+        },
+        {
+          "description": "FLYING BISCUIT"
+        },
+        {
+          "description": "MCDONALD"
+        },
+        {
+          "description": "CAROLINA ALE"
+        },
+        {
+          "description": "SUBWAY"
+        },
+        {
+          "description": "REGGIO"
+        },
+        {
+          "description": "CRACKER BARREL"
+        },
+        {
+          "description": "HIBERNIAN"
+        },
+        {
+          "description": "CAFE",
+          "precedence": 2
+        },
+        {
+          "description": "DOMINO"
+        }
+      ]
+    },
+    {
+      "name": "School",
+      "rules": [
+        {
+          "description": "CHECK",
+          "debit": {
+            "value": 455
+          }
+        },
+        {
+          "description": "CHECK",
+          "debit": {
+            "value": 1155
+          }
+        },
+        {
+          "description": "GYMNASTIC"
+        }
+      ]
+    },
+    {
+      "name": "Transfer",
+      "rules": [
+        {
+          "description": "TRANSFER"
+        },
+        {
+          "description": "TRNSFR"
+        },
+        {
+          "description": "PAYMENT",
+          "precedence": 3
+        },
+        {
+          "description": "FED WIRE OUT"
+        },
+        {
+          "description": "SECUREDCAR"
+        },
+        {
+          "description": "DEPOSIT"
+        },
+        {
+          "description": "WIRE",
+          "precedence": 2
+        },
+        {
+          "description": "CHECK",
+          "debit": {
+            "min": 2000
+          }
+        }
+      ]
+    },
+    {
+      "name": "Travel",
+      "rules": [
+        {
+          "description": "UNITED"
+        },
+        {
+          "description": "EXPEDIA"
+        },
+        {
+          "description": "DELTA"
+        },
+        {
+          "description": "RAMADA INN"
+        },
+        {
+          "description": "GATE"
+        },
+        {
+          "description": "NEW YORK",
+          "tags":  "Infusion Expenses"
+        }
+      ]
+    },
+    {
+      "name": "Transportation",
+      "rules": [
+        {
+          "description": "UBER"
+        },
+        {
+          "description": "PARKI"
+        }
+      ]
+    },
+    {
+      "name": "Water",
+      "rules": [
+        {
+          "description": "TOWN.?OF.?CARY",
+          "precedence": 3,
+          "tags": "Utilities"
+        }
+      ]
+    }
+  ]
 }

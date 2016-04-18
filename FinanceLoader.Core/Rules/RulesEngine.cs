@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using FinanceLoader.Core.Entities;
@@ -239,25 +240,37 @@ namespace FinanceLoader.Core.Rules
         };
 
         private readonly ITransactionRule[] _rules;
+        private readonly Transaction[] _data;
 
-        public RulesEngine(ITransactionRule[] rules)
+        private readonly List<Transaction> _noRulesMatched;
+        private readonly List<Tuple<Transaction, List<ITransactionRule>>>  _multipleRulesMatched;
+
+        public RulesEngine(ITransactionRule[] rules, Transaction[] data)
         {
             _rules = rules;
+            _data = data;
+
+            _noRulesMatched = new List<Transaction>();
+            _multipleRulesMatched = new List<Tuple<Transaction, List<ITransactionRule>>>();
         }
 
-        public RulesEngine() : this(HardCodedRules)
+        public RulesEngine(Transaction[] data) : this(HardCodedRules, data)
         {
         }
 
-        public Transaction[] Execute(Transaction[] data)
+        public List<Transaction> NoRulesMatched => _noRulesMatched;
+
+        public List<Tuple<Transaction, List<ITransactionRule>>> MultipleRulesMatched => _multipleRulesMatched;
+
+        public Transaction[] Execute()
         {
-            for (int i = 0; i < data.Length; i++)
+            for (int i = 0; i < _data.Length; i++)
             {
                 var matchedRules = new List<ITransactionRule>();
                 int matches = 0;
                 foreach (var rule in _rules)
                 {
-                    if (rule.IsMatch(i, data))
+                    if (rule.IsMatch(i, _data))
                     {
                         matchedRules.Add(rule);
                         matches++;
@@ -268,23 +281,28 @@ namespace FinanceLoader.Core.Rules
                 {
                     // execute only rules with the lowest precedence
                     int minPrecedence = matchedRules.Min(r => r.Precedence);
-                    int matchedPrecedence = 0;
-                    foreach (var rule in matchedRules.Where(r => r.Precedence == minPrecedence))
+                    List<ITransactionRule> matchedFinalRules = matchedRules.Where(r => r.Precedence == minPrecedence).ToList();
+                    foreach (var rule in matchedFinalRules)
                     {
-                        rule.Exeucte(i, data);
-                        matchedPrecedence++;
+                        rule.Exeucte(i, _data);
                     }
 
-                    Trace.TraceInformation("Matched: " + matches + " rules, executing: " + matchedPrecedence +
-                                           " to data: " + data[i]);
+                    Trace.TraceInformation("Matched: " + matches + " rules, executing: " + matchedFinalRules.Count +
+                                           " to data: " + _data[i]);
+
+                    if (matchedFinalRules.Count > 1)
+                    {
+                        _multipleRulesMatched.Add(new Tuple<Transaction, List<ITransactionRule>>(_data[i],matchedFinalRules));
+                    }
                 }
                 else
                 {
-                    Trace.TraceInformation("No rules matched data: " + data[i]);
+                    Trace.TraceInformation("No rules matched data: " + _data[i]);
+                    _noRulesMatched.Add(_data[i]);
                 }
             }
 
-            return data;
+            return _data;
         }
     }
 }

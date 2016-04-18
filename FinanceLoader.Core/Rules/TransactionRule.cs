@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Text.RegularExpressions;
 using FinanceLoader.Core.Entities;
 
@@ -24,7 +25,7 @@ namespace FinanceLoader.Core.Rules
             Description = description;
             for (var i = 0; i < categoryAndTags.Length; i++)
             {
-                if(i == 0) Actions.Add(new CategorizeAction(categoryAndTags[i]));
+                if (i == 0) Actions.Add(new CategorizeAction(categoryAndTags[i]));
                 else Actions.Add(new TagAction(categoryAndTags[i]));
             }
         }
@@ -85,6 +86,20 @@ namespace FinanceLoader.Core.Rules
                      (Balance == null || Balance.IsMatch(element.Balance));
 
             return result;
+        }
+
+        public override string ToString()
+        {
+            var result = new StringBuilder();
+
+            if (!string.IsNullOrEmpty(Description)) result.AppendFormat("Description: {0}", Description);
+            if (!string.IsNullOrEmpty(DescriptionNotMatch)) result.AppendFormat("Not description: {0}", DescriptionNotMatch);
+            if (!string.IsNullOrEmpty(Source)) result.AppendFormat("Source: {0}", Source);
+            if (Debit != null) result.AppendFormat("Debit: {0}", Debit);
+            if (Credit != null) result.AppendFormat("Credit: {0}", Credit);
+            if (Balance != null) result.AppendFormat("Balance: {0}", Balance);
+
+            return result.ToString();
         }
     }
 }

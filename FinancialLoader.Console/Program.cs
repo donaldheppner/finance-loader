@@ -12,6 +12,7 @@ using FinanceLoader.Core.Rules;
 using FinanceLoader.Core.Rules.Serialization;
 using Newtonsoft.Json;
 using System.Text;
+using static System.Console;
 
 namespace FinancialLoader.Console
 {
@@ -32,13 +33,13 @@ namespace FinancialLoader.Console
             var transactions = loader.LoadData(streamData);
 
             // run the rules engine
-            var engine = new RulesEngine();
-            engine.Execute(transactions);
+            var engine = new RulesEngine(transactions);
+            engine.Execute();
 
             // save data
-            using(Stream writerStream = new FileStream("archive.csv", FileMode.Create))
+            using (Stream writerStream = new FileStream("archive.csv", FileMode.Create))
             {
-                using(TextWriter writer = new StreamWriter(writerStream))
+                using (TextWriter writer = new StreamWriter(writerStream))
                 {
                     Database.Save(transactions, writer);
                 }
@@ -90,8 +91,8 @@ namespace FinancialLoader.Console
                 {
                     var transactions = context.Transactions.ToArray();
 
-                    var engine = new RulesEngine();
-                    engine.Execute(transactions);
+                    var engine = new RulesEngine(transactions);
+                    engine.Execute();
 
                     loader.ReconcileReferences(transactions, context);
 
@@ -136,6 +137,11 @@ namespace FinancialLoader.Console
             Trace.WriteLine(builder);
         }
 
+        private static void PrintUsage()
+        {
+            WriteLine("{0} [-d databaseFile|-o outputFile] -r rulesFile -a fileToAdd", AppDomain.CurrentDomain.FriendlyName);
+        }
+
         /// <summary>
         /// -d database file
         /// -r rules file
@@ -147,6 +153,29 @@ namespace FinancialLoader.Console
         {
             Trace.WriteLine("args: " + string.Join(", ", args));
 
+            try
+            {
+                CommandLineProcessing(args);
+            }
+            catch (AggregateException e)
+            {
+                var innerException = e.InnerExceptions.FirstOrDefault();
+                WriteLine("Failed to process: {0}", innerException?.Message ?? e.Message);
+                PrintUsage();
+            }
+            catch(Exception e)
+            {
+                WriteLine("Failed to process due to {0}: {1}", e.GetType().Name, e.Message);
+                PrintUsage();
+            }
+
+            //LoaderRoundTrip(args[0]);
+            //WriteARule();
+            //LoaderToArchive(args[0]);
+        }
+
+        private static void CommandLineProcessing(string[] args)
+        {
             string databaseFile = null;
             string rulesFile = null;
             string fileToAdd = null;
@@ -155,7 +184,8 @@ namespace FinancialLoader.Console
             for (int i = 0; i < args.Length; i += 2)
             {
                 string currentSwitch = args[i];
-                if(!(args.Length > i + 1)) throw new InvalidOperationException("No file specified for switch: " + currentSwitch);
+                if (!(args.Length > i + 1))
+                    throw new InvalidOperationException("No file specified for switch: " + currentSwitch);
                 string currentFile = args[i + 1];
 
                 switch (currentSwitch)
@@ -178,12 +208,13 @@ namespace FinancialLoader.Console
             }
 
             // handle input problems
-            if (databaseFile == null) System.Console.WriteLine("No database file specified");
+            if (databaseFile == null) WriteLine("No database file specified");
             if (rulesFile == null) throw new InvalidOperationException("Missing rules file");
             if (fileToAdd == null) throw new InvalidOperationException("Missing file to add to the database");
-            if (outputFile == null) System.Console.WriteLine("No output file specified");
+            if (outputFile == null) WriteLine("No output file specified");
 
-            if (databaseFile == null && outputFile == null) throw new InvalidOperationException("At least one of database or output must be specified");
+            if (databaseFile == null && outputFile == null)
+                throw new InvalidOperationException("At least one of database or output must be specified");
 
             // load transactions (if any)
             var databaseTransactions = new List<Transaction>();
@@ -193,6 +224,8 @@ namespace FinancialLoader.Console
                 {
                     databaseTransactions.AddRange(Database.Load(stream).Result);
                 }
+
+                WriteLine("Imported {0} transactions from database", databaseTransactions.Count);
             }
 
             // load rules
@@ -200,24 +233,45 @@ namespace FinancialLoader.Console
             using (var stream = new FileStream(rulesFile, FileMode.Open))
             {
                 rules = RuleLoader.LoadRules(stream);
+                WriteLine("Loaded {0} rules from {1}", rules.Length, rulesFile);
             }
 
             // load new transactions and appends them to the list of existing transactions
-            Loader loader = new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
+            Loader loader =
+                new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
             Transaction[] newTransactions;
             using (var stream = new FileStream(fileToAdd, FileMode.Open))
             {
                 newTransactions = loader.LoadData(stream).Result;
+                WriteLine("Loaded {0} new transactions from {1}", newTransactions.Length, fileToAdd);
             }
 
             // remove duplicates
-            newTransactions = loader.RemoveDuplicates(databaseTransactions, newTransactions);
-            databaseTransactions.AddRange(newTransactions);
+            var newTransactionsWithoutDuplicates = loader.RemoveDuplicates(databaseTransactions, newTransactions);
+            WriteLine("Removed {0} duplicates", newTransactions.Length - newTransactionsWithoutDuplicates.Length);
+
+            databaseTransactions.AddRange(newTransactionsWithoutDuplicates);
 
             var allTransactions = databaseTransactions.ToArray();
 
             // run the rules
-            new RulesEngine(rules).Execute(allTransactions);
+            var rulesEngine = new RulesEngine(rules, allTransactions);
+            rulesEngine.Execute();
+
+            WriteLine("{0} transactions match no rules", rulesEngine.NoRulesMatched.Count);
+            foreach (var transaction in rulesEngine.NoRulesMatched)
+            {
+                WriteLine("    No rule matched: {0}", transaction);
+            }
+
+            WriteLine("{0} transactions match multiple rules", rulesEngine.MultipleRulesMatched.Count);
+            foreach (var tuple in rulesEngine.MultipleRulesMatched)
+            {
+                foreach (var transactionRule in tuple.Item2)
+                {
+                    WriteLine("    {0} matched {1}", tuple.Item1, transactionRule);
+                }
+            }
 
             // save the results (to output, should be output and/or database)
             if (outputFile != null)
@@ -225,13 +279,27 @@ namespace FinancialLoader.Console
                 using (var stream = new FileStream(outputFile, FileMode.Create))
                 {
                     Database.Save(allTransactions, stream);
+                    WriteLine("{0} transactions written to output {1}", allTransactions.Length, outputFile);
                 }
             }
+            else
+            {
+                // backup old database
+                string backUpFile = databaseFile + ".bak";
+                if (File.Exists(databaseFile))
+                {
+                    File.Copy(databaseFile, databaseFile + ".bak", true);
+                    WriteLine("Backed up database to {0}", backUpFile);
+                }
 
-
-            //LoaderRoundTrip(args[0]);
-            //WriteARule();
-            //LoaderToArchive(args[0]);
+                using (var stream = new FileStream(databaseFile, FileMode.Create))
+                {
+                    Database.Save(allTransactions, stream);
+                    WriteLine("Saved {0} transactions to {1}", allTransactions.Length, databaseFile);
+                }
+            }
+            WriteLine("Press any key to exit");
+            ReadKey(true);
         }
     }
 }

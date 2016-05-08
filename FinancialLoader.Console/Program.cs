@@ -237,8 +237,8 @@ namespace FinancialLoader.Console
             }
 
             // load new transactions and appends them to the list of existing transactions
-            Loader loader =
-                new Loader(new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser()));
+            Loader loader = 
+                new Loader(AggregateParser.Instance);
             Transaction[] newTransactions;
             using (var stream = new FileStream(fileToAdd, FileMode.Open))
             {

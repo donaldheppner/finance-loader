@@ -61,6 +61,7 @@
     <Compile Include="Entities\FinanceLoaderDbContext.cs" />
     <Compile Include="Loader.cs" />
     <Compile Include="Parser\AggregateParser.cs" />
+    <Compile Include="Parser\CapitalOneCreditCardParser.cs" />
     <Compile Include="Parser\IParser.cs" />
     <Compile Include="Parser\PncExportParser.cs" />
     <Compile Include="Parser\TdCreditCardParser.cs" />

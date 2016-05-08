@@ -89,6 +89,9 @@
         },
         {
           "description": "DEFY.?GRAVITY"
+        },
+        {
+          "description": "VAPE.?ESCAPE"
         }
       ]
     },
@@ -457,28 +460,37 @@
       "name": "Restaurants",
       "rules": [
         {
-          "description": "CHILIS"
+          "description": "AROMA INDIAN"
+        },
+        {
+          "description": "BEASLEY"
         },
         {
           "description": "BRAVOS"
         },
         {
-          "description": "CITY BARBEQUE"
+          "description": "BXL ZOUTE"
         },
         {
-          "description": "PIZZA HUT"
+          "description": "BIRYANI"
         },
         {
           "description": "BURGERFI"
         },
         {
+          "description": "CHILIS"
+        },
+        {
+          "description": "CHICK.?FIL.?A"
+        },
+        {
+          "description": "CITY BARBEQUE"
+        },
+        {
           "description": "FIREHOUSE SUBS"
         },
         {
-          "description": "AROMA INDIAN"
-        },
-        {
-          "description": "BIRYANI"
+          "description": "FLYING BISCUIT"
         },
         {
           "description": "WILD WING"
@@ -502,7 +514,13 @@
           "description": "MOREHEAD"
         },
         {
+          "description": "MAISON.?KAYSER"
+        },
+        {
           "description": "PG WERTH"
+        },
+        {
+          "description": "PIZZA HUT"
         },
         {
           "description": "GRILL",
@@ -512,16 +530,19 @@
           "description": "SHRIMP & CO"
         },
         {
-          "description": "THE PRETZEL"
+          "description": "SNOOPY"
         },
         {
-          "description": "FLYING BISCUIT"
+          "description": "THE PRETZEL"
         },
         {
           "description": "MCDONALD"
         },
         {
           "description": "CAROLINA ALE"
+        },
+        {
+          "description": "KABOB"
         },
         {
           "description": "SUBWAY"
@@ -541,6 +562,9 @@
         },
         {
           "description": "DOMINO"
+        },
+        {
+          "description": "INDAY"
         }
       ]
     },
@@ -576,6 +600,9 @@
         {
           "description": "PAYMENT",
           "precedence": 3
+        },
+        {
+          "description": "PYMT"
         },
         {
           "description": "FED WIRE OUT"
@@ -617,8 +644,18 @@
           "description": "GATE"
         },
         {
+          "description": "HOTEL"
+        },
+        {
           "description": "NEW YORK",
           "tags":  "Infusion Expenses"
+        },
+        {
+          "description": "NYC",
+          "tags":  "Infusion Expenses"
+        },
+        {
+          "description": "LAGUARDIA"
         }
       ]
     },

@@ -4,7 +4,6 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Resources;
 using FinanceLoader.Core;
 using FinanceLoader.Core.Entities;
 using FinanceLoader.Core.Parser;
@@ -210,7 +209,7 @@ namespace FinancialLoader.Console
             // handle input problems
             if (databaseFile == null) WriteLine("No database file specified");
             if (rulesFile == null) throw new InvalidOperationException("Missing rules file");
-            if (fileToAdd == null) throw new InvalidOperationException("Missing file to add to the database");
+            if (fileToAdd == null) WriteLine("No file to add to the database");
             if (outputFile == null) WriteLine("No output file specified");
 
             if (databaseFile == null && outputFile == null)
@@ -236,21 +235,25 @@ namespace FinancialLoader.Console
                 WriteLine("Loaded {0} rules from {1}", rules.Length, rulesFile);
             }
 
-            // load new transactions and appends them to the list of existing transactions
-            Loader loader = 
-                new Loader(AggregateParser.Instance);
-            Transaction[] newTransactions;
-            using (var stream = new FileStream(fileToAdd, FileMode.Open))
+            if (fileToAdd != null)
             {
-                newTransactions = loader.LoadData(stream).Result;
-                WriteLine("Loaded {0} new transactions from {1}", newTransactions.Length, fileToAdd);
+                // load new transactions and appends them to the list of existing transactions
+                Loader loader =
+                    new Loader(AggregateParser.Instance);
+                Transaction[] newTransactions;
+                using (var stream = new FileStream(fileToAdd, FileMode.Open))
+                {
+                    newTransactions = loader.LoadData(stream).Result;
+                    WriteLine("Loaded {0} new transactions from {1}", newTransactions.Length, fileToAdd);
+                }
+
+
+                // remove duplicates
+                var newTransactionsWithoutDuplicates = loader.RemoveDuplicates(databaseTransactions, newTransactions);
+                WriteLine("Removed {0} duplicates", newTransactions.Length - newTransactionsWithoutDuplicates.Length);
+
+                databaseTransactions.AddRange(newTransactionsWithoutDuplicates);
             }
-
-            // remove duplicates
-            var newTransactionsWithoutDuplicates = loader.RemoveDuplicates(databaseTransactions, newTransactions);
-            WriteLine("Removed {0} duplicates", newTransactions.Length - newTransactionsWithoutDuplicates.Length);
-
-            databaseTransactions.AddRange(newTransactionsWithoutDuplicates);
 
             var allTransactions = databaseTransactions.ToArray();
 

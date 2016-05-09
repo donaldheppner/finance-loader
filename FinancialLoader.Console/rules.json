@@ -146,7 +146,10 @@
         },
         {
           "description": "GLF"
-        }
+        },
+        {
+          "description": "GOLF COURSE"
+        },
       ]
     },
     {
@@ -224,7 +227,7 @@
           "description": "ANN TAYLOR"
         },
         {
-          "description": "BANANA REPUBLIC"
+          "description": "BANANA ?REPUBLIC"
         },
         {
           "description": "BARNES.*NOBLE"
@@ -370,7 +373,7 @@
           "description": "CHARGRILL"
         },
         {
-          "description": "CHICKFILA"
+          "description": "CHICK.?FIL.?A"
         },
         {
           "description": "CHIPOTLE"
@@ -460,6 +463,9 @@
       "name": "Restaurants",
       "rules": [
         {
+          "description": "APPLEBEES"
+        },
+        {
           "description": "AROMA INDIAN"
         },
         {
@@ -478,13 +484,35 @@
           "description": "BURGERFI"
         },
         {
+          "description": "CAROLINA ALE"
+        },
+        {
+          "description": "CARY ALE"
+        },
+        {
+          "description": "CAFE",
+          "precedence": 2
+        },
+        {
+          "description": "CRACKER BARREL"
+        },
+        {
           "description": "CHILIS"
         },
         {
-          "description": "CHICK.?FIL.?A"
+          "description": "CITY BARBEQUE"
         },
         {
-          "description": "CITY BARBEQUE"
+          "description": "CITY BBQ"
+        },
+        {
+          "description": "DELI"
+        },
+        {
+          "description": "DOMINO"
+        },
+        {
+          "description": "EMPANADAS"
         },
         {
           "description": "FIREHOUSE SUBS"
@@ -493,19 +521,17 @@
           "description": "FLYING BISCUIT"
         },
         {
-          "description": "WILD WING"
+          "description": "GRILL",
+          "precedence": 2
         },
         {
-          "description": "UMSTEAD"
+          "description": "HIBERNIAN"
         },
         {
-          "description": "STARBUCKS"
+          "description": "INDAY"
         },
         {
-          "description": "EMPANADAS"
-        },
-        {
-          "description": "DELI"
+          "description": "KABOB"
         },
         {
           "description": "MELLOW MUSHROOM"
@@ -517,14 +543,13 @@
           "description": "MAISON.?KAYSER"
         },
         {
+          "description": "MCDONALD"
+        },
+        {
           "description": "PG WERTH"
         },
         {
           "description": "PIZZA HUT"
-        },
-        {
-          "description": "GRILL",
-          "precedence": 2
         },
         {
           "description": "SHRIMP & CO"
@@ -533,38 +558,25 @@
           "description": "SNOOPY"
         },
         {
-          "description": "THE PRETZEL"
-        },
-        {
-          "description": "MCDONALD"
-        },
-        {
-          "description": "CAROLINA ALE"
-        },
-        {
-          "description": "KABOB"
+          "description": "REGGIO"
         },
         {
           "description": "SUBWAY"
         },
         {
-          "description": "REGGIO"
+          "description": "STARBUCKS"
         },
         {
-          "description": "CRACKER BARREL"
+          "description": "THE PRETZEL"
         },
         {
-          "description": "HIBERNIAN"
+          "description": "THE PIT"
         },
         {
-          "description": "CAFE",
-          "precedence": 2
+          "description": "UMSTEAD"
         },
         {
-          "description": "DOMINO"
-        },
-        {
-          "description": "INDAY"
+          "description": "WILD WING"
         }
       ]
     },
@@ -575,6 +587,12 @@
           "description": "CHECK",
           "debit": {
             "value": 455
+          }
+        },
+        {
+          "description": "CHECK",
+          "debit": {
+            "value": 595
           }
         },
         {
@@ -592,6 +610,9 @@
       "name": "Transfer",
       "rules": [
         {
+          "description": "BILL PAY.*CREDIT CARD"
+        },
+        {
           "description": "TRANSFER"
         },
         {
@@ -603,6 +624,12 @@
         },
         {
           "description": "PYMT"
+        },
+        {
+          "description": "PMT"
+        },
+        {
+          "description": "REIMBURSEMENT"
         },
         {
           "description": "FED WIRE OUT"

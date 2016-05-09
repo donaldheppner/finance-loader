@@ -42,7 +42,7 @@ namespace FinanceLoader.Core.Parser
                 Transaction dataRow = new Transaction
                 {
                     TransactionDate = transactionDate,
-                    Debit = amount < 0 ? amount : 0,
+                    Debit = amount < 0 ? -amount : 0,
                     Credit = amount >= 0 ? amount : 0,
                     Balance = 0,
                     Description = description,

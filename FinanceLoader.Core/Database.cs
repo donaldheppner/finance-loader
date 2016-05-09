@@ -66,8 +66,8 @@ namespace FinanceLoader.Core
                 {
                     TransactionDate = DateTime.ParseExact(row[0], "yyyy-MM-dd", CultureInfo.InvariantCulture),
                     Description = row[1],
-                    Debit = string.IsNullOrEmpty(row[2]) ? 0 : decimal.Parse(row[2]),
-                    Credit = string.IsNullOrEmpty(row[3]) ? 0 : decimal.Parse(row[3]),
+                    Debit = string.IsNullOrEmpty(row[2]) ? 0 : Math.Abs(decimal.Parse(row[2])),
+                    Credit = string.IsNullOrEmpty(row[3]) ? 0 : Math.Abs(decimal.Parse(row[3])),
                     Balance = string.IsNullOrEmpty(row[4]) ? 0 : decimal.Parse(row[4]),
                     Source = new Source { Name = row[5] },
                     IsDeleted = bool.Parse(row[6]),

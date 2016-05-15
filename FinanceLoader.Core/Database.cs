@@ -85,19 +85,24 @@ namespace FinanceLoader.Core
         /// <summary>
         /// Prunes duplicate transactions
         /// </summary>
-        public static List<Transaction> RemoveDuplicates(IEnumerable<Transaction> transactions)
+        public static Tuple<List<Transaction>, List<Transaction>> RemoveDuplicates(IEnumerable<Transaction> transactions)
         {
-            var result = new List<Transaction>();
+            var prunedTransactions = new List<Transaction>();
+            var duplicateTransactions = new List<Transaction>();
 
             foreach (var transaction in transactions)
             {
-                if (!result.Contains(transaction, new Transaction.DuplicateComparer()))
+                if (!prunedTransactions.Contains(transaction, new Transaction.DuplicateComparer()))
                 {
-                    result.Add(transaction);
+                    prunedTransactions.Add(transaction);
+                }
+                else
+                {
+                    duplicateTransactions.Add(transaction);
                 }
             }
 
-            return result;
+            return new Tuple<List<Transaction>, List<Transaction>>(prunedTransactions, duplicateTransactions);
         }
 
         /// <summary>

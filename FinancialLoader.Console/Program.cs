@@ -238,7 +238,21 @@ namespace FinancialLoader.Console
 
                 if (pruneDatabase)
                 {
-                    databaseTransactions = Database.RemoveDuplicates(databaseTransactions);
+                    var prunedResult = Database.RemoveDuplicates(databaseTransactions);
+
+                    var duplicateTransactions = prunedResult.Item2;
+                    if (duplicateTransactions.Count > 0)
+                    {
+                        foreach (var duplicateTransaction in duplicateTransactions)
+                        {
+                            WriteLine("Pruned from database: {0}", duplicateTransaction);
+                        }
+                    }
+                    else
+                    {
+                        WriteLine("No database transactions pruned");
+                    }
+                    databaseTransactions = prunedResult.Item1;
                     foreach (var transaction in databaseTransactions)
                     {
                         Database.RemoveDuplicateTags(transaction);

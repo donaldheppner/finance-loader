@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using Newtonsoft.Json;
 
@@ -19,6 +20,22 @@ namespace FinanceLoader.Core.Entities
         public override string ToString()
         {
             return Name;
+        }
+
+        /// <summary>
+        /// Compares loaded values to identify duplicate tags
+        /// </summary>
+        public class DuplicateComparer : IEqualityComparer<Tag>
+        {
+            public bool Equals(Tag x, Tag y)
+            {
+                return string.Compare(x.Name, y.Name, StringComparison.OrdinalIgnoreCase) == 0;
+            }
+
+            public int GetHashCode(Tag obj)
+            {
+                return obj.Name.GetHashCode();
+            }
         }
     }
 }

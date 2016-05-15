@@ -81,5 +81,46 @@ namespace FinanceLoader.Core
 
             return result.ToArray();
         }
+
+        /// <summary>
+        /// Prunes duplicate transactions
+        /// </summary>
+        public static List<Transaction> RemoveDuplicates(IEnumerable<Transaction> transactions)
+        {
+            var result = new List<Transaction>();
+
+            foreach (var transaction in transactions)
+            {
+                if (!result.Contains(transaction, new Transaction.DuplicateComparer()))
+                {
+                    result.Add(transaction);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Prunes duplicate tags
+        /// </summary>
+        public static void RemoveDuplicateTags(Transaction transaction)
+        {
+            if (transaction.Tags.Count > 1)
+            {
+                var tags = new List<Tag>();
+                foreach (var tag in transaction.Tags)
+                {
+                    if (!tags.Contains(tag, new Tag.DuplicateComparer()))
+                    {
+                        tags.Add(tag);
+                    }
+                }
+
+                if (tags.Count > 0)
+                {
+                    transaction.Tags = tags;
+                }
+            }
+        }
     }
 }

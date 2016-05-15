@@ -195,6 +195,9 @@
           "description": "EARTH FARE"
         },
         {
+          "description": "KARMA LEE"
+        },
+        {
           "description": "KROGER"
         },
         {
@@ -242,6 +245,12 @@
           "description": "BEALLS"
         },
         {
+          "description": "BJ.?WHOLESALE"
+        },
+        {
+          "description": "CARTER"
+        },
+        {
           "description": "CELLULAR"
         },
         {
@@ -264,6 +273,9 @@
           "description": "DOLRTREE"
         },
         {
+          "description": "DSW"
+        },
+        {
           "description": "FAMOUS FOOTWEAR"
         },
         {
@@ -276,7 +288,10 @@
           "description": "HOME DEPOT"
         },
         {
-          "description": "JC.?PENNY"
+          "description": "JC.?PENNE?Y"
+        },
+        {
+          "description": "KID.?TO.?KID"
         },
         {
           "description": "LEVIS"
@@ -288,10 +303,16 @@
           "description": "MARSHALLS"
         },
         {
+          "description": "MICHAELS"
+        },
+        {
           "description": "MONOPRICE"
         },
         {
           "description": "OLD.?NAVY"
+        },
+        {
+          "description": "OLLIES"
         },
         {
           "description": "ONCE UPON A CHILD"
@@ -410,16 +431,22 @@
       "name": "Memberships",
       "rules": [
         {
-          "description": "WEE PLAY"
+          "description": "ANNUAL FEE"
+        },
+        {
+          "description": "AQUA.?TOTS"
         },
         {
           "description": "CARE.COM"
         },
         {
-          "description": "ANNUAL FEE"
+          "description": "PLURALSIGHT"
         },
         {
-          "description": "PLURALSIGHT"
+          "description": "WEE PLAY"
+        },
+        {
+          "description": "YMCA"
         }
       ]
     },
@@ -481,6 +508,9 @@
           "description": "BIRYANI"
         },
         {
+          "description": "BOXCAR.*ARCADE"
+        },
+        {
           "description": "BURGERFI"
         },
         {
@@ -492,6 +522,9 @@
         {
           "description": "CAFE",
           "precedence": 2
+        },
+        {
+          "description": "COST.?PLUS"
         },
         {
           "description": "CRACKER BARREL"
@@ -509,7 +542,13 @@
           "description": "DELI"
         },
         {
+          "description": "DICKEYS"
+        },
+        {
           "description": "DOMINO"
+        },
+        {
+          "description": "DUCK.?DONUTS"
         },
         {
           "description": "EMPANADAS"
@@ -552,6 +591,9 @@
           "description": "PIZZA HUT"
         },
         {
+          "description": "PUBLIX"
+        },
+        {
           "description": "SHRIMP & CO"
         },
         {
@@ -559,6 +601,12 @@
         },
         {
           "description": "REGGIO"
+        },
+        {
+          "description": "SPIRITS"
+        },
+        {
+          "description": "SPICE.?&.?CURRY"
         },
         {
           "description": "SUBWAY"
@@ -574,6 +622,9 @@
         },
         {
           "description": "UMSTEAD"
+        },
+        {
+          "description": "WHBM"
         },
         {
           "description": "WILD WING"
@@ -626,7 +677,8 @@
           "description": "PYMT"
         },
         {
-          "description": "PMT"
+          "description": "PMT",
+		  "precedence": 3
         },
         {
           "description": "REIMBURSEMENT"

@@ -1,4 +1,5 @@
-﻿using FinanceLoader.Core.Entities;
+﻿using System.Linq;
+using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Rules
 {
@@ -15,7 +16,10 @@ namespace FinanceLoader.Core.Rules
         {
             foreach (var tag in _tags)
             {
-                data[index].Tags.Add(new Tag { Name = tag });
+                if (!data[index].Tags.Any(t => t.Name == tag))
+                {
+                    data[index].Tags.Add(new Tag { Name = tag });
+                }
             }
         }
     }

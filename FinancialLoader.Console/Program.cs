@@ -143,6 +143,7 @@ namespace FinancialLoader.Console
 
         /// <summary>
         /// -d database file
+        /// -p
         /// -r rules file
         /// -a file to add
         /// -o output
@@ -179,13 +180,18 @@ namespace FinancialLoader.Console
             string rulesFile = null;
             string fileToAdd = null;
             string outputFile = null;
+            bool pruneDatabase = false;
 
             for (int i = 0; i < args.Length; i += 2)
             {
                 string currentSwitch = args[i];
-                if (!(args.Length > i + 1))
-                    throw new InvalidOperationException("No file specified for switch: " + currentSwitch);
-                string currentFile = args[i + 1];
+                string currentFile = null;
+                if (currentSwitch != "-p")
+                {
+                    if(!(args.Length > i + 1)) throw new InvalidOperationException("No file specified for switch: " + currentSwitch);
+
+                    currentFile = args[i + 1];
+                }
 
                 switch (currentSwitch)
                 {
@@ -200,6 +206,10 @@ namespace FinancialLoader.Console
                         break;
                     case "-o":
                         outputFile = currentFile;
+                        break;
+                    case "-p":
+                        pruneDatabase = true;
+                        i--;
                         break;
                     default:
                         throw new InvalidOperationException("Malformed parameters: " + string.Join(" ", args));
@@ -225,6 +235,15 @@ namespace FinancialLoader.Console
                 }
 
                 WriteLine("Imported {0} transactions from database", databaseTransactions.Count);
+
+                if (pruneDatabase)
+                {
+                    databaseTransactions = Database.RemoveDuplicates(databaseTransactions);
+                    foreach (var transaction in databaseTransactions)
+                    {
+                        Database.RemoveDuplicateTags(transaction);
+                    }
+                }
             }
 
             // load rules
@@ -246,8 +265,7 @@ namespace FinancialLoader.Console
                     newTransactions = loader.LoadData(stream).Result;
                     WriteLine("Loaded {0} new transactions from {1}", newTransactions.Length, fileToAdd);
                 }
-
-
+                
                 // remove duplicates
                 var newTransactionsWithoutDuplicates = loader.RemoveDuplicates(databaseTransactions, newTransactions);
                 WriteLine("Removed {0} duplicates", newTransactions.Length - newTransactionsWithoutDuplicates.Length);

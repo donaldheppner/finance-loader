@@ -9,7 +9,12 @@ namespace FinanceLoader.Core.Parser
         // ReSharper disable once InconsistentNaming
         private static readonly Lazy<AggregateParser> _instance =
             new Lazy<AggregateParser>(
-                () => new AggregateParser(new PncExportParser(), new TdCreditCardParser(), new WellsFargoParser(), new CapitalOneCreditCardParser()));
+                () => new AggregateParser(
+                    new PncExportParser(),
+                    new TdCreditCardParser(),
+                    new WellsFargoParser(),
+                    new CapitalOneCreditCardParser(),
+                    new ChaseCreditCardParser()));
 
         public static IParser Instance => _instance.Value;
 

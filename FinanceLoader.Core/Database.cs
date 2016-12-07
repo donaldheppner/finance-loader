@@ -8,6 +8,9 @@ using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core
 {
+    /// <summary>
+    /// Utility functions for working with the database file (a CSV)
+    /// </summary>
     public static class Database
     {
         private static string WrapAndEscape(string value)

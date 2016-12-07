@@ -8,6 +8,9 @@ using FinanceLoader.Core.Parser;
 
 namespace FinanceLoader.Core
 {
+    /// <summary>
+    /// For working with relational data (not currently in use)
+    /// </summary>
     public class Loader
     {
         private readonly IParser _parser;

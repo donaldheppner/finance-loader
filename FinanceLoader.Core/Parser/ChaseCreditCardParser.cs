@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using FinanceLoader.Core.Entities;
 
 namespace FinanceLoader.Core.Parser
@@ -26,6 +27,15 @@ namespace FinanceLoader.Core.Parser
             for (int i = 1; i < data.Length; i++)
             {
                 var row = data[i];
+
+                // There are times when the description contains a comma that is not quote-escaped
+                // ... ensure the data is of the appropriate length, aggregate additional columns as description
+                if (row.Length > 5)
+                {
+                    row[3] = string.Join(",", row.Skip(3).Take(row.Length - 4));
+                    row[4] = row[row.Length - 1];
+                }
+
                 decimal amount = decimal.Parse(row[4]);
                 var transaction = new Transaction
                 {

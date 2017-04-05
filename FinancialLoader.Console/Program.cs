@@ -160,7 +160,7 @@ namespace FinancialLoader.Console
             catch (AggregateException e)
             {
                 var innerException = e.InnerExceptions.FirstOrDefault();
-                WriteLine("Failed to processdue to: {0}", innerException?.Message ?? e.Message);
+                WriteLine("Failed to process due to: {0}", innerException?.Message ?? e.Message);
                 PrintUsage();
             }
             catch(Exception e)

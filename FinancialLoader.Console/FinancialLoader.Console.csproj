@@ -88,6 +88,9 @@
     <None Include="Chase1039_Activity_20170404.CSV">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Include="Chase1039_Activity_20170609.CSV">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="database.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

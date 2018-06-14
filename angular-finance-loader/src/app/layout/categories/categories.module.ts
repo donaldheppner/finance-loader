@@ -2,9 +2,9 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { CategoriesRoutingModule } from './categories-routing.module';
-import { CategoryListComponent } from './category-list/category-list.component';
 import { PageHeaderModule } from './../../shared';
 import { RuleComponent } from './rule/rule.component';
+import { CategoriesComponent } from './categories.component';
 
 @NgModule({
   imports: [
@@ -12,6 +12,6 @@ import { RuleComponent } from './rule/rule.component';
     CategoriesRoutingModule,
     PageHeaderModule
   ],
-  declarations: [CategoryListComponent, RuleComponent]
+  declarations: [RuleComponent, CategoriesComponent]
 })
 export class CategoriesModule { }

@@ -1,3 +1,7 @@
-<p>
-  Rules!
-</p>
+<h4>Rules</h4>
+<div *ngIf="category">
+  {{category.name}}
+</div>
+<div *ngIf="!category">
+  No category selected
+</div>

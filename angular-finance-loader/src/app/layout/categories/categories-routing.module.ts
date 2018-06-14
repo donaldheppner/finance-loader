@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { CategoryListComponent } from './category-list/category-list.component';
+import { CategoriesComponent } from './categories.component';
 
 const routes: Routes = [
   {
-    path: '', component: CategoryListComponent
+    path: '', component: CategoriesComponent
   }
 ];
 

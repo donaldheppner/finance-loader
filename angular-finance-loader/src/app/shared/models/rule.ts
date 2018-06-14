@@ -4,6 +4,9 @@ import { ValueRule } from './value-rule';
 export class Rule {
     id: string;
 
+    /** Category this rule classifies the transaction as */
+    category: string;
+
     /** RegEx for transaction description */
     description: string;
 

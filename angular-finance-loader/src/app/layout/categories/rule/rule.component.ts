@@ -13,6 +13,10 @@ import { RuleService } from '../../../shared/services/rule.service';
 export class RuleComponent implements OnInit {
   private _category: Category;
 
+  rule: Rule;
+
+  get diagnostic() { return JSON.stringify(this.rule); }
+
   get category(): Category { return this._category; }
 
   @Input()
@@ -20,12 +24,18 @@ export class RuleComponent implements OnInit {
     if (value) {
       console.log('setting category to: ' + value.name);
       this._category = value;
+      this.updateRules(value);
     }
   }
 
   constructor(private ruleService: RuleService) { }
 
   ngOnInit() {
+  }
+
+  updateRules(category: Category): void {
+    this.ruleService.getRules(category.name).subscribe(rules => { if (rules != null && rules.length > 0) { this.rule = rules[0] } else { this.rule = new Rule(); } });
+    console.log('rules updated');
   }
 
 }

@@ -13,9 +13,10 @@ import { RuleService } from '../../../shared/services/rule.service';
 export class RuleComponent implements OnInit {
   private _category: Category;
 
-  rule: Rule;
+  //rule: Rule;
+  rules: Rule[];
 
-  get diagnostic() { return JSON.stringify(this.rule); }
+  get diagnostic() { return JSON.stringify(this.rules); }
 
   get category(): Category { return this._category; }
 
@@ -34,7 +35,14 @@ export class RuleComponent implements OnInit {
   }
 
   updateRules(category: Category): void {
-    this.ruleService.getRules(category.name).subscribe(rules => { if (rules != null && rules.length > 0) { this.rule = rules[0] } else { this.rule = new Rule(); } });
+    this.ruleService.getRules(category.name).subscribe(rules => {
+      this.rules = rules;
+      // if (rules != null && rules.length > 0) {
+      //   this.rule = rules[0]
+      // } else {
+      //   this.rule = new Rule();
+      // }
+    });
     console.log('rules updated');
   }
 

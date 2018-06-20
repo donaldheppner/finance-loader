@@ -6,6 +6,7 @@ import { CategoriesRoutingModule } from './categories-routing.module';
 import { PageHeaderModule } from './../../shared';
 import { RuleComponent } from './rule/rule.component';
 import { CategoriesComponent } from './categories.component';
+import { RuleEditComponent } from './rule/rule-edit.component';
 
 @NgModule({
   imports: [
@@ -14,6 +15,6 @@ import { CategoriesComponent } from './categories.component';
     PageHeaderModule,
     FormsModule
   ],
-  declarations: [RuleComponent, CategoriesComponent]
+  declarations: [RuleComponent, CategoriesComponent, RuleEditComponent]
 })
 export class CategoriesModule { }

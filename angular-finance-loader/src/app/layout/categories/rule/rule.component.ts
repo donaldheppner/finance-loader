@@ -2,8 +2,77 @@ import { Component, OnInit, Input } from '@angular/core';
 
 import { Category } from '../../../shared/models/category';
 import { Rule } from '../../../shared/models/rule';
+import { ValueRule } from '../../../shared/models/value-rule';
 
 import { RuleService } from '../../../shared/services/rule.service';
+
+class RuleViewModel extends Rule {
+
+  readonly minRegex: RegExp = /(-?\d+(\.\d{0,2})?)\s*<\s*x/;   // 5.00 < x
+  readonly maxRegex: RegExp = /x\s*<\s*(-?\d+(\.\d{0,2})?)/;   // x < 5.00
+  readonly valueRegex: RegExp = /x\s*=\s*(-?\d+(\.\d{0,2})?)/; // x = 5.00
+
+  public constructor(init: Partial<RuleViewModel>) {
+    super();
+    Object.assign(this, init);
+  }
+
+  isEditEnabled: boolean = false;
+
+  get creditDisplayString(): string {
+    return this.getValueDisplayString(this.credit);
+  }
+  set creditDisplayString(value: string) {
+    this.credit = this.getValueFromDisplayString(value);
+  }
+
+  get debitDisplayString(): string {
+    return this.getValueDisplayString(this.debit);
+  }
+  set debitDisplayString(value: string) {
+    this.debit = this.getValueFromDisplayString(value);
+  }
+
+  private getValueDisplayString(value: ValueRule): string {
+    let result: string = "";
+
+    if (value) {
+      if (value.min || value.max) {
+        if (value.min) {
+          result = value.min + " < x";
+        }
+        if (value.max) {
+          if (result.length == 0) { result = "x"; }
+          result += " < " + value.max;
+        }
+      }
+      else if (value.value) {
+        result = "x = " + value.value;
+      }
+    }
+
+    return result;
+  }
+
+  private getValueFromDisplayString(value: string): ValueRule {
+    let result: ValueRule;
+
+    if(value) {
+      result = new ValueRule;
+      if(this.minRegex.test(value)) {
+        result.min = +this.minRegex.exec(value)[1];      // grab first capture
+      }
+      if(this.maxRegex.test(value)) {
+        result.max = +this.maxRegex.exec(value)[1];
+      }
+      if(this.valueRegex.test(value)) {
+        result.value = +this.valueRegex.exec(value)[1];
+      }
+    }
+
+    return result;
+  }
+}
 
 @Component({
   selector: 'app-rule',
@@ -13,8 +82,8 @@ import { RuleService } from '../../../shared/services/rule.service';
 export class RuleComponent implements OnInit {
   private _category: Category;
 
-  //rule: Rule;
-  rules: Rule[];
+  fetchedRules: Rule[];
+  rules: RuleViewModel[] = [];
 
   get diagnostic() { return JSON.stringify(this.rules); }
 
@@ -34,14 +103,28 @@ export class RuleComponent implements OnInit {
   ngOnInit() {
   }
 
+  onEditRule(id: string) {
+    let rule = this.rules.find(r => r.id == id);
+    rule.isEditEnabled = true;
+  }
+
+  onCancelEditRule(id: string) {
+    let i = this.rules.findIndex(r => r.id == id);
+    if(i >= 0) {
+      this.rules[i] = new RuleViewModel(this.fetchedRules[i]);  // also sets editable to false
+    }
+  }
+
+  onSaveRule(id: string) {
+    let rule = this.rules.find(r => r.id == id);
+    // TODO: SAVE RULE
+    rule.isEditEnabled = false;
+  }
+
   updateRules(category: Category): void {
     this.ruleService.getRules(category.name).subscribe(rules => {
-      this.rules = rules;
-      // if (rules != null && rules.length > 0) {
-      //   this.rule = rules[0]
-      // } else {
-      //   this.rule = new Rule();
-      // }
+      this.rules = rules.map(rule => new RuleViewModel(rule));
+      this.fetchedRules = rules;
     });
     console.log('rules updated');
   }

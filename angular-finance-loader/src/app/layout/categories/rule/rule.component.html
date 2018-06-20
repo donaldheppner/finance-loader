@@ -1,39 +1,67 @@
-<h4>Rules</h4>
+<h4>Rules
+  <span *ngIf="category">: {{category.name}}</span>
+</h4>
 <div *ngIf="category">
-  {{category.name}}
-  <p>{{diagnostic}}</p>
-  <div *ngFor="let rule of rules" class="card mb-3">
-    <form #ruleForm="ngForm">
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="form-group row">
-            <label for="description" class="col-2 col-form-label">Description</label>
-            <input type="text" class="form-control col-10" id="description" name="description" [(ngModel)]="rule.description" />
-          </div>
-          <div class="form-group row">
-            <label for="source" class="col-2 col-form-label">Source</label>
-            <input type="text" class="col-3 form-control" id="source" name="source" [(ngModel)]="rule.source" />
-            <label for="precedence" class="col-2 col-form-label">Precedence</label>
-            <input type="number" class="col-3 form-control" id="precedence" name="precedence" [(ngModel)]="rule.precedence" />
-          </div>
-          <div class="form-group row">
-            <label class="col-2 col-form-label">Credit</label>
-            <label for="credit-min" class="col-1 col-form-label">Min</label>
-            <input type="number" class="col-2 form-control" id="credit-min" name="credit-min" [(ngModel)]="rule.credit.min" />
-            <label for="credit-max" class="col-1 col-form-label">Max</label>
-            <input type="number" class="col-2 form-control" id="credit-max" name="credit-max" [(ngModel)]="rule.credit.max" />
-            <label for="credit-value" class="col-1 col-form-label">Value</label>
-            <input type="number" class="col-2 form-control" id="credit-value" name="credit-value" [(ngModel)]="rule.credit.value" />
-          </div>
-          <div class="form-group row">
-            <label class="col-2 col-form-label">Debit</label>
-            <label for="debit-min" class="col-1 col-form-label">Min</label>
-            <input type="number" class="col-2 form-control" id="debit-min" name="debit-min" [(ngModel)]="rule.debit.min" />
-            <label for="debit-max" class="col-1 col-form-label">Max</label>
-            <input type="number" class="col-2 form-control" id="debit-max" name="debit-max" [(ngModel)]="rule.debit.max" />
-            <label for="debit-value" class="col-1 col-form-label">Value</label>
-            <input type="number" class="col-2 form-control" id="debit-value" name="debit-value" [(ngModel)]="rule.debit.value" />
-          </div>
+  <!--p>{{diagnostic}}</p -->
+  <div class="row">
+    <div class="col-xl-3">
+      <h6>Description</h6>
+    </div>
+    <div class="col-xl-2">
+      <h6>Source</h6>
+    </div>
+    <div class="col-xl-2">
+      <h6>Debit</h6>
+    </div>
+    <div class="col-xl-2">
+      <h6>Credit</h6>
+    </div>
+    <div class="col-xl-2">
+      <h6>Precedence</h6>
+    </div>
+    <div class="col-xl-1">
+      <h6>...</h6>
+    </div>
+  </div>
+  <div *ngFor="let rule of rules" class="regularExpression">
+    <!-- read-only rule display -->
+    <div class="row" *ngIf="!rule.isEditEnabled">
+      <div class="col-xl-3">{{rule.description}}</div>
+      <div class="col-xl-2">{{rule.source}}</div>
+      <div class="col-xl-2">{{rule.debitDisplayString}}</div>
+      <div class="col-xl-2">{{rule.creditDisplayString}}</div>
+      <div class="col-xl-2">{{rule.precedence}}</div>
+      <div class="col-xl-1">
+        <i class="fa fa-pencil" (click)="onEditRule(rule.id)"></i>
+        <i class="fa fa-list-alt"></i>
+      </div>
+    </div>
+    <!-- edit rule display -->
+    <form #ruleForm="ngForm" *ngIf="rule.isEditEnabled">
+      <div class="row">
+        <div class="col-xl-3">
+          <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
+        </div>
+        <div class="col-xl-2">
+          <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
+        </div>
+        <div class="col-xl-2">
+          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
+          placeholder="# &lt; x &lt; # || x = #"
+          />
+        </div>
+        <div class="col-xl-2">
+          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
+          placeholder="# &lt; x &lt; # || x = #"
+          />
+        </div>
+        <div class="col-xl-2">
+            <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1" />
+        </div>
+        <div class="col-xl-1">
+          <i class="fa fa-check" (click)="onSaveRule(rule.id)"></i>
+          <i class="fa fa-times" (click)="onCancelEditRule(rule.id)"></i>
+          <i class="fa fa-list-alt"></i>
         </div>
       </div>
     </form>

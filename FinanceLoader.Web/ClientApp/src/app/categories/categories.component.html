@@ -1,0 +1,22 @@
+<div [@routerTransition]>
+    <app-page-header [heading]="'Categories'" [icon]="'fa-list-alt'"></app-page-header>
+    <div class="row">
+        <div class="col-xl-3 text-xs-center">
+            <h4>Categories</h4>
+            <ul class="list-group">
+                <li *ngFor="let cat of categories" class="list-group-item" (click)="onSelect(cat)">
+                    {{cat.name}}
+                </li>
+            </ul>
+        </div>
+        <div class="col-xl-9 text-xs-center">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <app-rule [category]="selectedCategory"></app-rule>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- /.row -->
+
+</div>

@@ -21,7 +21,9 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles/app.scss"
+              "src/styles/app.scss",
+              "node_modules/bootstrap-css-only/css/bootstrap.min.css",
+              "node_modules/font-awesome/scss/font-awesome.scss"
             ],
             "scripts": []
           },
@@ -71,7 +73,9 @@
             "tsConfig": "src/tsconfig.spec.json",
             "scripts": [],
             "styles": [
-              "src/styles/app.scss"
+              "src/styles/app.scss",
+              "node_modules/bootstrap-css-only/css/bootstrap.min.css",
+              "node_modules/font-awesome/scss/font-awesome.scss"
             ],
             "assets": [
               "src/assets"

@@ -23,9 +23,9 @@
     "@angular/platform-browser-dynamic": "6.0.6",
     "@angular/platform-server": "6.0.6",
     "@angular/router": "6.0.6",
+    "@ng-bootstrap/ng-bootstrap": "^2.0.0",
     "@nguniversal/module-map-ngfactory-loader": "^6.0.0",
     "aspnet-prerendering": "^3.0.1",
-    "bootstrap": "^3.3.7",
     "core-js": "^2.5.7",
     "rxjs": "^6.2.1",
     "zone.js": "^0.8.26"

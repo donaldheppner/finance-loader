@@ -1,0 +1,72 @@
+<h4>Rules
+  <span *ngIf="category">: {{category.name}}</span>
+</h4>
+<div *ngIf="category">
+  <!--p>{{diagnostic}}</p -->
+  <div class="row">
+    <div class="col-md-4">
+      <h6>Description</h6>
+    </div>
+    <div class="col-md-2">
+      <h6>Source</h6>
+    </div>
+    <div class="col-md-2">
+      <h6>Debit</h6>
+    </div>
+    <div class="col-md-2">
+      <h6>Credit</h6>
+    </div>
+    <div class="col-md-1">
+      <h6>Precedence</h6>
+    </div>
+    <div class="col-md-1">
+      <h6>...</h6>
+    </div>
+  </div>
+  <div *ngFor="let rule of rules" class="regularExpression">
+    <!-- read-only rule display -->
+    <div class="row" *ngIf="!rule.isEditEnabled">
+      <div class="col-md-4">{{rule.description}}</div>
+      <div class="col-md-2">{{rule.source}}</div>
+      <div class="col-md-2">{{rule.debitDisplayString}}</div>
+      <div class="col-md-2">{{rule.creditDisplayString}}</div>
+      <div class="col-md-1">{{rule.precedence}}</div>
+      <div class="col-md-1">
+        <i class="fa fa-pencil" (click)="onEditRule(rule.id)"></i>&nbsp;
+        <i class="fa fa-list-alt"></i>
+      </div>
+    </div>
+    <!-- edit rule display -->
+    <form #ruleForm="ngForm" *ngIf="rule.isEditEnabled">
+      <div class="row">
+        <div class="col-md-4">
+          <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
+        </div>
+        <div class="col-md-2">
+          <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
+        </div>
+        <div class="col-md-2">
+          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
+          placeholder="# &lt; x &lt; # || x = #"
+          />
+        </div>
+        <div class="col-md-2">
+          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
+          placeholder="# &lt; x &lt; # || x = #"
+          />
+        </div>
+        <div class="col-md-1">
+            <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1" />
+        </div>
+        <div class="col-md-1">
+          <i class="fa fa-check" (click)="onSaveRule(rule.id)"></i>&nbsp;
+          <i class="fa fa-times" (click)="onCancelEditRule(rule.id)"></i>&nbsp;
+          <i class="fa fa-list-alt"></i>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div *ngIf="!category">
+  No category selected
+</div>

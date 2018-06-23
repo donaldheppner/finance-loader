@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 14
-VisualStudioVersion = 14.0.25123.0
+# Visual Studio 15
+VisualStudioVersion = 15.0.27703.2035
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Core", "FinanceLoader.Core\FinanceLoader.Core.csproj", "{A3877EA4-4A3E-424E-BE9E-6519B55E3AB0}"
 EndProject
@@ -10,6 +10,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Core.Spec", "FinanceLoader.Core.Spec\FinanceLoader.Core.Spec.csproj", "{41E774A5-D87B-4581-9C55-08B708519988}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinancialLoader.Console", "FinancialLoader.Console\FinancialLoader.Console.csproj", "{B4DCB22A-F25B-4AE8-9A5F-9D3C4F60D99E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FinanceLoader.Web", "FinanceLoader.Web\FinanceLoader.Web.csproj", "{64E7B966-F160-4578-B844-191F437CDFB8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,8 +35,15 @@ Global
 		{B4DCB22A-F25B-4AE8-9A5F-9D3C4F60D99E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B4DCB22A-F25B-4AE8-9A5F-9D3C4F60D99E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B4DCB22A-F25B-4AE8-9A5F-9D3C4F60D99E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{64E7B966-F160-4578-B844-191F437CDFB8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64E7B966-F160-4578-B844-191F437CDFB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64E7B966-F160-4578-B844-191F437CDFB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64E7B966-F160-4578-B844-191F437CDFB8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0D9EDDFC-0C3E-4A10-BA95-17AEBF882F2B}
 	EndGlobalSection
 EndGlobal

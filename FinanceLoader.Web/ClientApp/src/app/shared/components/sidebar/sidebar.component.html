@@ -1,6 +1,6 @@
 <nav class="sidebar" [ngClass]="{sidebarPushRight: isActive}">
     <div class="list-group">
-        <a routerLink="/home" routerLinkActive="router-link-active" class="list-group-item">
+        <a routerLink="/" routerLinkActive="router-link-active" class="list-group-item">
             <i class="fa fa-fw fa-home"></i>&nbsp;Home
         </a>
         <a routerLink="/categories" routerLinkActive="router-link-active" class="list-group-item">
@@ -28,16 +28,10 @@
                 </ul>
             </li>
         </div>
-        <a [routerLink]="['/blank-page']" [routerLinkActive]="['router-link-active']" class="list-group-item">
-            <i class="fa fa-file-o"></i>&nbsp;Blank Page
-        </a>
         <a class="list-group-item more-themes" href="http://www.strapui.com/" >
             More Themes
         </a>
         <div class="header-fields">
-            <a (click)="rltAndLtr()" class="list-group-item">
-                <span><i class="fa fa-arrows-h"></i>&nbsp; RTL/LTR</span>
-            </a>         
             <div class="nested-menu">
                 <a class="list-group-item" (click)="addExpandClass('profile')">
                     <span><i class="fa fa-user"></i>&nbsp; John Smith</span>

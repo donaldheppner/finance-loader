@@ -90,10 +90,10 @@ namespace FinanceLoader.Functions
             return await table.ExecuteAsync(TableOperation.Insert(entity));
         }
 
-        public static TableResult InsertOrReplace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static Task<TableResult> InsertOrReplace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
         {
             var table = GetTable(client, tableName);
-            return table.Execute(TableOperation.InsertOrReplace(entity));
+            return table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
         }
 
         public static TableResult Replace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
@@ -102,10 +102,10 @@ namespace FinanceLoader.Functions
             return table.Execute(TableOperation.Replace(entity));
         }
 
-        public static TableResult Delete<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Delete<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
         {
             var table = GetTable(client, tableName);
-            return table.Execute(TableOperation.Delete(entity));
+            return await table.ExecuteAsync(TableOperation.Delete(entity));
         }
     }
 }

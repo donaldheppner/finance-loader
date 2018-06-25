@@ -1,3 +1,5 @@
+using System;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using FinanceLoader.Functions.Tables;
@@ -11,7 +13,7 @@ namespace FinanceLoader.Functions.Category
     public static class CreateCategory
     {
         [FunctionName("CreateCategory")]
-        public static async Task<HttpResponseMessage> Run([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "category")]HttpRequestMessage req, TraceWriter log)
+        public static async Task<HttpResponseMessage> Run([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "category")]HttpRequestMessage req, TraceWriter log)
         {
             log.Info("Creating a new category.");
 
@@ -20,23 +22,24 @@ namespace FinanceLoader.Functions.Category
             log.Info("Creating category: " + categoryName);
 
             var client = AzureTableHelper.GetClient();
-
-            int statusCode;
+            HttpResponseMessage result;
             try
             {
                 var tableResult = await AzureTableHelper.InsertOrReplace(client, CategoryTable.TableName,
                     new CategoryTable(AuthenticationUtil.GetNameIdentifier(), categoryName.Name));
-                statusCode = tableResult.HttpStatusCode;
 
-                log.Info("Created category: " + categoryName);
+                log.Info("Created category: " + categoryName + " with status code: " + tableResult.HttpStatusCode);
+
+                result = req.CreateResponse(HttpStatusCode.Created, new Uri(req.RequestUri, categoryName.Name).AbsoluteUri);
             }
             catch (StorageException storageException)
             {
-                statusCode = storageException.RequestInformation.HttpStatusCode;
                 log.Error("Could not create category: " + categoryName + ", " + storageException.Message, storageException);
+
+                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
             }
 
-            return req.CreateResponse(statusCode);
+            return result;
         }
     }
 }

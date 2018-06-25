@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinancialLoader.Console", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FinanceLoader.Web", "FinanceLoader.Web\FinanceLoader.Web.csproj", "{64E7B966-F160-4578-B844-191F437CDFB8}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FinanceLoader.Functions", "FinanceLoader.Functions\FinanceLoader.Functions.csproj", "{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{64E7B966-F160-4578-B844-191F437CDFB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{64E7B966-F160-4578-B844-191F437CDFB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{64E7B966-F160-4578-B844-191F437CDFB8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

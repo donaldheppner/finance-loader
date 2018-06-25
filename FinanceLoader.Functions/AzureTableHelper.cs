@@ -9,6 +9,8 @@ namespace FinanceLoader.Functions
 {
     internal static class AzureTableHelper
     {
+        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
+
         private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();
         
         public static string EncodeString(string toEncode)
@@ -21,7 +23,12 @@ namespace FinanceLoader.Functions
             return Encoding.UTF8.GetString(Convert.FromBase64String(toDecode));
         }
 
-        public static CloudTableClient GetClient(CloudStorageAccount storageAccount)
+        public static CloudTableClient GetClient()
+        {
+            return GetClient(StorageAccount);
+        }
+
+        private static CloudTableClient GetClient(CloudStorageAccount storageAccount)
         {
             return storageAccount.CreateCloudTableClient();
         }
@@ -40,8 +47,11 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static IEnumerable<T> Retrieve<T>(CloudTableClient client, string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
+        public static async Task<IEnumerable<T>> Retrieve<T>(CloudTableClient client, string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
         {
+            if(conditions == null) throw new ArgumentNullException(nameof(conditions));
+            List<T> result = new List<T>();
+
             var table = GetTable(client, tableName);
 
             string aggregatedCondition = null;
@@ -52,11 +62,19 @@ namespace FinanceLoader.Functions
                                           : TableQuery.CombineFilters(aggregatedCondition, conditionOperator, condition);
             }
 
-            if(aggregatedCondition == null) throw new ArgumentException("Query must have at least one condition", "conditions");
+            if(aggregatedCondition == null) throw new ArgumentException("Query must have at least one condition", nameof(conditions));
 
             var query = new TableQuery<T>().Where(aggregatedCondition);
+            TableContinuationToken token = null;
 
-            return table.ExecuteQuery(query);
+            do
+            {
+                var queryResult = await table.ExecuteQuerySegmentedAsync(query, token);
+                token = queryResult.ContinuationToken;
+                result.AddRange(queryResult.Results);
+            } while (token != null);
+
+            return result;
         }
 
         public static T Retrieve<T>(CloudTableClient client, string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity

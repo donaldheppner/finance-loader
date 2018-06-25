@@ -4,6 +4,8 @@ namespace FinanceLoader.Functions
 {
     public class CategoryTable : TableEntity
     {
+        public const string TableName = "Category";
+
         public CategoryTable(string userId, string name) : base(userId, name) { }
 
         public string UserId => PartitionKey;

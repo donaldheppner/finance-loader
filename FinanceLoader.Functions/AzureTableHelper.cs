@@ -43,10 +43,10 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static async Task<IEnumerable<T>> Retrieve<T>(string tableName,
+        public static async Task<IEnumerable<T>> Query<T>(string tableName,
             params string[] conditions) where T : class, ITableEntity, new()
         {
-            return await Retrieve<T>(tableName, (IEnumerable<string>) conditions);
+            return await Query<T>(tableName, (IEnumerable<string>) conditions);
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace FinanceLoader.Functions
         /// 
         /// TODO: Allow implement something that can stream back results?
         /// </summary>
-        public static async Task<IEnumerable<T>> Retrieve<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
+        public static async Task<IEnumerable<T>> Query<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
         {
             if(conditions == null) throw new ArgumentNullException(nameof(conditions));
             List<T> result = new List<T>();
@@ -84,7 +84,7 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static async Task<T> Retrieve<T>(string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
+        public static async Task<T> Get<T>(string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
         {
             var table = GetTable(tableName);
             var queryResult = await table.ExecuteAsync(TableOperation.Retrieve<T>(partitionKey, rowKey));
@@ -95,6 +95,12 @@ namespace FinanceLoader.Functions
         {
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Insert(entity));
+        }
+
+        public static async Task<TableResult> Merge<T>(string tableName, T entity) where T : ITableEntity
+        {
+            var table = GetTable(tableName);
+            return await table.ExecuteAsync(TableOperation.Merge(entity));
         }
 
         public static async Task<TableResult> InsertOrReplace<T>(string tableName, T entity) where T : ITableEntity

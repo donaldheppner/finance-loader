@@ -53,7 +53,7 @@ namespace FinanceLoader.Functions.Rule
         {
             log.Info($"Reading rule with id: {id}");
 
-            var result = await AzureTableHelper.Retrieve<RuleTable>(RuleTable.TableName,
+            var result = await AzureTableHelper.Get<RuleTable>(RuleTable.TableName,
                 AuthenticationUtil.NameIdentifier, id);
 
             return req.CreateResponse(HttpStatusCode.OK, result.ToValue());
@@ -76,12 +76,12 @@ namespace FinanceLoader.Functions.Rule
                 conditions.Add(TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, category));
             }
 
-            var result = await AzureTableHelper.Retrieve<RuleTable>(RuleTable.TableName, conditions);
+            var result = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, conditions);
             return req.CreateResponse(HttpStatusCode.OK, result.Select(r => r.ToValue()));
         }
 
         [FunctionName("CreateRule")]
-        public static async Task<HttpResponseMessage> CreateRule([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "rule")]HttpRequestMessage req, TraceWriter log)
+        public static async Task<HttpResponseMessage> CreateRule([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")]HttpRequestMessage req, TraceWriter log)
         {
             log.Info("Creating a rule");
 
@@ -116,7 +116,7 @@ namespace FinanceLoader.Functions.Rule
         }
 
         [FunctionName("UpdateRule")]
-        public static async Task<HttpResponseMessage> UpdateRule([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")]HttpRequestMessage req, TraceWriter log)
+        public static async Task<HttpResponseMessage> UpdateRule([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "rule/{id}")]HttpRequestMessage req, TraceWriter log, string id)
         {
             log.Info("Updating a rule");
 

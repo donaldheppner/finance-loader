@@ -103,10 +103,10 @@ namespace FinanceLoader.Functions
             return await table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
         }
 
-        public static TableResult Replace<T>(string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Replace<T>(string tableName, T entity) where T : ITableEntity
         {
             var table = GetTable(tableName);
-            return table.Execute(TableOperation.Replace(entity));
+            return await table.ExecuteAsync(TableOperation.Replace(entity));
         }
 
         public static async Task<TableResult> Delete<T>(string tableName, T entity) where T : ITableEntity

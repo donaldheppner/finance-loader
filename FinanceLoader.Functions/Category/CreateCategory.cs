@@ -24,6 +24,7 @@ namespace FinanceLoader.Functions.Category
             HttpResponseMessage result;
             try
             {
+                // insert or replace can be used safely here since the category name is the rowkey
                 var tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName,
                     new CategoryTable(AuthenticationUtil.NameIdentifier, categoryName.Name));
 

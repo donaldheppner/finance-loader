@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using FinanceLoader.Functions.Tables;
+using FinanceLoader.Functions.Values;
+using Microsoft.Azure.WebJobs;
+using Microsoft.Azure.WebJobs.Extensions.Http;
+using Microsoft.Azure.WebJobs.Host;
+using Microsoft.WindowsAzure.Storage;
+using Microsoft.WindowsAzure.Storage.Table;
+
+namespace FinanceLoader.Functions.Rule
+{
+    public static class RuleFunctions
+    {
+        #region Helper Methods
+
+        // creates a response message containing validation errors, if any
+        private static bool IsValid(HttpRequestMessage req, RuleValue rule, out HttpResponseMessage response)
+        {
+            // rule validation
+            if (string.IsNullOrEmpty(rule.Category))
+            {
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule category is required");
+            }
+            else if (string.IsNullOrEmpty(rule.Description) && string.IsNullOrEmpty(rule.Source) &&
+                     rule.Credit == null &&
+                     rule.Debit == null && rule.Balance == null)
+            {
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule must have at least one condition");
+            }
+            else
+            {
+                response = null;
+            }
+
+            return response == null;
+        }
+
+        private static string GetRuleUri(HttpRequestMessage req, RuleValue rule)
+        {
+            return new Uri(req.RequestUri, rule.RuleId).AbsoluteUri;
+        }
+
+        #endregion
+
+        [FunctionName("ReadRule")]
+        public static async Task<HttpResponseMessage> ReadRule([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule/{id}")]HttpRequestMessage req,
+            TraceWriter log, string id)
+        {
+            log.Info($"Reading rule with id: {id}");
+
+            var result = await AzureTableHelper.Retrieve<RuleTable>(RuleTable.TableName,
+                AuthenticationUtil.NameIdentifier, id);
+
+            return req.CreateResponse(HttpStatusCode.OK, result.ToValue());
+        }
+
+        [FunctionName("ReadRules")]
+        public static async Task<HttpResponseMessage> ReadRules([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule")]HttpRequestMessage req,
+            TraceWriter log)
+        {
+            log.Info("Reading rules");
+
+            var category = req.GetQueryNameValuePairs().FirstOrDefault(q => string.Compare(q.Key, "category", StringComparison.OrdinalIgnoreCase) == 0).Value;
+            List<string> conditions = new List<string>
+            {
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier)
+            };
+
+            if (!string.IsNullOrEmpty(category))
+            {
+                conditions.Add(TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, category));
+            }
+
+            var result = await AzureTableHelper.Retrieve<RuleTable>(RuleTable.TableName, conditions);
+            return req.CreateResponse(HttpStatusCode.OK, result.Select(r => r.ToValue()));
+        }
+
+        [FunctionName("CreateRule")]
+        public static async Task<HttpResponseMessage> CreateRule([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "rule")]HttpRequestMessage req, TraceWriter log)
+        {
+            log.Info("Creating a rule");
+
+            var rule = await req.Content.ReadAsAsync<RuleValue>();
+            if (IsValid(req, rule, out var result))
+            {
+                // provide a guid if one wasn't provided
+                if (string.IsNullOrEmpty(rule.RuleId))
+                {
+                    rule.RuleId = Guid.NewGuid().ToString("N");
+                }
+
+                log.Info($"Creating rule: {rule.RuleId} for category: {rule.Category}");
+                try
+                {
+                    var tableResult = await AzureTableHelper.Insert(RuleTable.TableName,
+                        RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+
+                    log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
+
+                    result = req.CreateResponse(HttpStatusCode.Created,
+                        GetRuleUri(req, rule));
+                }
+                catch (StorageException storageException)
+                {
+                    result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                    log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}", storageException);
+                }
+            }
+
+            return result;
+        }
+
+        [FunctionName("UpdateRule")]
+        public static async Task<HttpResponseMessage> UpdateRule([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")]HttpRequestMessage req, TraceWriter log)
+        {
+            log.Info("Updating a rule");
+
+            var rule = await req.Content.ReadAsAsync<RuleValue>();
+
+            if (IsValid(req, rule, out var result))
+            {
+                // provide a guid if one wasn't provided
+                if (string.IsNullOrEmpty(rule.RuleId))
+                {
+                    result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule id required");
+                }
+                else
+                {
+                    log.Info($"Updating rule: {rule.RuleId}");
+                    try
+                    {
+                        var tableResult = await AzureTableHelper.Replace(RuleTable.TableName,
+                            RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+
+                        log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
+
+                        result = req.CreateResponse(HttpStatusCode.Created,
+                            GetRuleUri(req, rule));
+                    }
+                    catch (StorageException storageException)
+                    {
+                        result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                        log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}",
+                            storageException);
+                    }
+                }
+            }
+
+            return result;
+        }
+    }
+}

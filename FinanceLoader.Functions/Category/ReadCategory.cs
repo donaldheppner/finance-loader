@@ -22,9 +22,7 @@ namespace FinanceLoader.Functions.Category
             var categories = await AzureTableHelper.Retrieve<CategoryTable>(CategoryTable.TableName,
                 TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId));
 
-            var result = categories.Select(c => c.CreateValue()).ToArray();
-
-            return req.CreateResponse(HttpStatusCode.OK, result);
+            return req.CreateResponse(HttpStatusCode.OK, categories.Select(c => c.CreateValue()));
         }
     }
 }

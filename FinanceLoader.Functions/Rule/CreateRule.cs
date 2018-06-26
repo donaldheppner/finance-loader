@@ -40,12 +40,11 @@ namespace FinanceLoader.Functions.Rule
 
             log.Info("Creating rule: " + rule.RuleId + " for category: " + rule.Category);
 
-            var client = AzureTableHelper.GetClient();
             HttpResponseMessage result;
             try
             {
-                var tableResult = await AzureTableHelper.InsertOrReplace(client, RuleTable.TableName,
-                    RuleTable.FromValue(AuthenticationUtil.GetNameIdentifier(), rule));
+                var tableResult = await AzureTableHelper.InsertOrReplace(RuleTable.TableName,
+                    RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
 
                 log.Info("Created rule: " + rule.RuleId + " with status code: " + tableResult.HttpStatusCode);
 

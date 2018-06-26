@@ -21,12 +21,11 @@ namespace FinanceLoader.Functions.Category
 
             log.Info("Creating category: " + categoryName);
 
-            var client = AzureTableHelper.GetClient();
             HttpResponseMessage result;
             try
             {
-                var tableResult = await AzureTableHelper.InsertOrReplace(client, CategoryTable.TableName,
-                    new CategoryTable(AuthenticationUtil.GetNameIdentifier(), categoryName.Name));
+                var tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName,
+                    new CategoryTable(AuthenticationUtil.NameIdentifier, categoryName.Name));
 
                 log.Info("Created category: " + categoryName + " with status code: " + tableResult.HttpStatusCode);
 

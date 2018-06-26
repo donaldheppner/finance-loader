@@ -27,19 +27,11 @@ namespace FinanceLoader.Functions
             return Encoding.UTF8.GetString(Convert.FromBase64String(toDecode));
         }
 
-        public static CloudTableClient GetClient()
-        {
-            return GetClient(StorageAccount);
-        }
+        public static CloudTableClient Client => StorageAccount.CreateCloudTableClient();
 
-        private static CloudTableClient GetClient(CloudStorageAccount storageAccount)
+        public static CloudTable GetTable(string tableName)
         {
-            return storageAccount.CreateCloudTableClient();
-        }
-
-        public static CloudTable GetTable(CloudTableClient client, string tableName)
-        {
-            var result = client.GetTableReference(tableName);
+            var result = Client.GetTableReference(tableName);
 
             // avoid calling CreateIfNotExists unnecessarily
             if (!CreatedTables.Contains(tableName))
@@ -51,10 +43,10 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static async Task<IEnumerable<T>> Retrieve<T>(CloudTableClient client, string tableName,
+        public static async Task<IEnumerable<T>> Retrieve<T>(string tableName,
             params string[] conditions) where T : class, ITableEntity, new()
         {
-            return await Retrieve<T>(client, tableName, (IEnumerable<string>) conditions);
+            return await Retrieve<T>(tableName, (IEnumerable<string>) conditions);
         }
 
         /// <summary>
@@ -62,12 +54,12 @@ namespace FinanceLoader.Functions
         /// 
         /// TODO: Allow implement something that can stream back results?
         /// </summary>
-        public static async Task<IEnumerable<T>> Retrieve<T>(CloudTableClient client, string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
+        public static async Task<IEnumerable<T>> Retrieve<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
         {
             if(conditions == null) throw new ArgumentNullException(nameof(conditions));
             List<T> result = new List<T>();
 
-            var table = GetTable(client, tableName);
+            var table = GetTable(tableName);
 
             string aggregatedCondition = null;
             foreach (var condition in conditions)
@@ -92,34 +84,34 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static async Task<T> Retrieve<T>(CloudTableClient client, string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
+        public static async Task<T> Retrieve<T>(string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
         {
-            var table = GetTable(client, tableName);
+            var table = GetTable(tableName);
             var queryResult = await table.ExecuteAsync(TableOperation.Retrieve<T>(partitionKey, rowKey));
             return queryResult.Result as T;
         }
 
-        public static async Task<TableResult> Insert<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Insert<T>(string tableName, T entity) where T : ITableEntity
         {
-            var table = GetTable(client, tableName);
+            var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Insert(entity));
         }
 
-        public static async Task<TableResult> InsertOrReplace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> InsertOrReplace<T>(string tableName, T entity) where T : ITableEntity
         {
-            var table = GetTable(client, tableName);
+            var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
         }
 
-        public static TableResult Replace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static TableResult Replace<T>(string tableName, T entity) where T : ITableEntity
         {
-            var table = GetTable(client, tableName);
+            var table = GetTable(tableName);
             return table.Execute(TableOperation.Replace(entity));
         }
 
-        public static async Task<TableResult> Delete<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Delete<T>(string tableName, T entity) where T : ITableEntity
         {
-            var table = GetTable(client, tableName);
+            var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Delete(entity));
         }
     }

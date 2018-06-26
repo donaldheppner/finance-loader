@@ -19,12 +19,10 @@ namespace FinanceLoader.Functions.Category
 
             log.Info("Deleting category: " + categoryName);
 
-            var client = AzureTableHelper.GetClient();
-
             int statusCode;
             try
             {
-                var tableResult = await AzureTableHelper.Delete(client, CategoryTable.TableName, new CategoryTable(AuthenticationUtil.GetNameIdentifier(), categoryName.Name) {ETag = "*"});
+                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, categoryName.Name) {ETag = "*"});
                 statusCode = tableResult.HttpStatusCode;
 
                 log.Info("Deleted category: " + categoryName);

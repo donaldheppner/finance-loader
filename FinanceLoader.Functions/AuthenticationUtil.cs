@@ -10,44 +10,48 @@ namespace FinanceLoader.Functions
         /// <summary>
         /// Gets the current principal, also contains a fork for development mocking
         /// </summary>
-        /// <returns>The claims principal from Thread.... or a fake one if not in production.</returns>
-        public static ClaimsPrincipal GetCurrentPrincipal()
+        /// <value>The claims principal from Thread.... or a fake one if not in production.</value>
+        public static ClaimsPrincipal CurrentPrincipal
         {
-            ClaimsPrincipal result;
-
-            if (Environment.GetEnvironmentVariable("Production") == "false")
+            get
             {
-                result = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                ClaimsPrincipal result;
+
+                if (Environment.GetEnvironmentVariable("Production") == "false")
                 {
-                    new Claim(ClaimTypes.Name, "developer@developer.com"),
-                    new Claim(ClaimTypes.NameIdentifier, "developmentClaimName")
-                }, "mock"));
-            }
-            else
-            {
-                result = (ClaimsPrincipal) Thread.CurrentPrincipal;
-            }
+                    result = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                    {
+                        new Claim(ClaimTypes.Name, "developer@developer.com"),
+                        new Claim(ClaimTypes.NameIdentifier, "developmentClaimName")
+                    }, "mock"));
+                }
+                else
+                {
+                    result = (ClaimsPrincipal) Thread.CurrentPrincipal;
+                }
 
-            return result;
+                return result;
+            }
         }
 
         /// <summary>
         /// Gets the name identifier from the current principal, used to identify the user.
         /// </summary>
-        /// <returns>The value for <c>ClaimTypes.NameIdentifier</c></returns>
-        public static string GetNameIdentifier()
+        /// <value>The value for <c>ClaimTypes.NameIdentifier</c>
+        /// </value>
+        public static string NameIdentifier
         {
-            if (!IsAuthenticated()) throw new AuthenticationException("Not authenticated");
+            get
+            {
+                if (!IsAuthenticated) throw new AuthenticationException("Not authenticated");
 
-            return GetCurrentPrincipal().FindFirst(ClaimTypes.NameIdentifier).Value;
+                return CurrentPrincipal.FindFirst(ClaimTypes.NameIdentifier).Value;
+            }
         }
 
         /// <summary>
         /// Accesses <c>GetCurrentPrincipal()</c> to determine if the user is authenticated
         /// </summary>
-        public static bool IsAuthenticated()
-        {
-            return GetCurrentPrincipal().Identity.IsAuthenticated;
-        }
+        public static bool IsAuthenticated => CurrentPrincipal.Identity.IsAuthenticated;
     }
 }

@@ -18,7 +18,7 @@ namespace FinanceLoader.Functions
 
             HttpResponseMessage result;
 
-            var currentPrincipal = AuthenticationUtil.GetCurrentPrincipal();
+            var currentPrincipal = AuthenticationUtil.CurrentPrincipal;
 
             if (!currentPrincipal.Identity.IsAuthenticated)
             {

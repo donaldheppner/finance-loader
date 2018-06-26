@@ -17,10 +17,9 @@ namespace FinanceLoader.Functions.Category
         {
             log.Info("Reading categories");
 
-            var userId = AuthenticationUtil.GetNameIdentifier();
-            var client = AzureTableHelper.GetClient();
+            var userId = AuthenticationUtil.NameIdentifier;
 
-            var categories = await AzureTableHelper.Retrieve<CategoryTable>(client, CategoryTable.TableName,
+            var categories = await AzureTableHelper.Retrieve<CategoryTable>(CategoryTable.TableName,
                 TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId));
 
             var result = categories.Select(c => c.CreateValue()).ToArray();

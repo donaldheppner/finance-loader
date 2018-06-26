@@ -22,8 +22,8 @@ namespace FinanceLoader.Functions.Rule
 
             if (id != null)
             {
-                var result = await AzureTableHelper.Retrieve<RuleTable>(AzureTableHelper.GetClient(), RuleTable.TableName,
-                    AuthenticationUtil.GetNameIdentifier(), id);
+                var result = await AzureTableHelper.Retrieve<RuleTable>(RuleTable.TableName,
+                    AuthenticationUtil.NameIdentifier, id);
 
                 return req.CreateResponse(HttpStatusCode.OK, result.ToValue());
             }
@@ -32,7 +32,7 @@ namespace FinanceLoader.Functions.Rule
                 var category = req.GetQueryNameValuePairs().FirstOrDefault(q => string.Compare(q.Key, "category", StringComparison.OrdinalIgnoreCase) == 0).Value;
                 List<string> conditions = new List<string>
                 {
-                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.GetNameIdentifier())
+                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier)
                 };
 
                 if (!string.IsNullOrEmpty(category))
@@ -40,7 +40,7 @@ namespace FinanceLoader.Functions.Rule
                     conditions.Add(TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, category));
                 }
 
-                var result = await AzureTableHelper.Retrieve<RuleTable>(AzureTableHelper.GetClient(), RuleTable.TableName, conditions);
+                var result = await AzureTableHelper.Retrieve<RuleTable>(RuleTable.TableName, conditions);
                 return req.CreateResponse(HttpStatusCode.OK, result.Select(r=>r.ToValue()));
             }
         }

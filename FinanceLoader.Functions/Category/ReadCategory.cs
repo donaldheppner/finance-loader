@@ -21,7 +21,7 @@ namespace FinanceLoader.Functions.Category
             var client = AzureTableHelper.GetClient();
 
             var categories = await AzureTableHelper.Retrieve<CategoryTable>(client, CategoryTable.TableName,
-                new [] { TableQuery.GenerateFilterCondition("PartitionKey", QueryComparisons.Equal, userId) });
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId));
 
             var result = categories.Select(c => c.CreateValue()).ToArray();
 

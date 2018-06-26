@@ -9,6 +9,10 @@ namespace FinanceLoader.Functions
 {
     internal static class AzureTableHelper
     {
+        public const string PartitionKey = "PartitionKey";
+        public const string RowKey = "RowKey";
+
+
         private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
 
         private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();
@@ -47,6 +51,17 @@ namespace FinanceLoader.Functions
             return result;
         }
 
+        public static async Task<IEnumerable<T>> Retrieve<T>(CloudTableClient client, string tableName,
+            params string[] conditions) where T : class, ITableEntity, new()
+        {
+            return await Retrieve<T>(client, tableName, (IEnumerable<string>) conditions);
+        }
+
+        /// <summary>
+        /// Aggregates all the results from a table (using the continuation token) before returning.
+        /// 
+        /// TODO: Allow implement something that can stream back results?
+        /// </summary>
         public static async Task<IEnumerable<T>> Retrieve<T>(CloudTableClient client, string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
         {
             if(conditions == null) throw new ArgumentNullException(nameof(conditions));
@@ -77,10 +92,10 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static T Retrieve<T>(CloudTableClient client, string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
+        public static async Task<T> Retrieve<T>(CloudTableClient client, string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
         {
             var table = GetTable(client, tableName);
-            var queryResult = table.Execute(TableOperation.Retrieve<T>(partitionKey, rowKey));
+            var queryResult = await table.ExecuteAsync(TableOperation.Retrieve<T>(partitionKey, rowKey));
             return queryResult.Result as T;
         }
 

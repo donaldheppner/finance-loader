@@ -22,7 +22,7 @@ namespace FinanceLoader.Functions.Tables
         public string Debit { get; set; }
         public string Balance { get; set; }
         public string Tags { get; set; }
-        public int Precendence { get; set; }
+        public int? Precendence { get; set; }
 
         public RuleValue ToValue()
         {

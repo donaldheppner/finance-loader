@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -21,16 +20,23 @@ namespace FinanceLoader.Functions.Rule
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
 
-            // provide a guid if none available
+            // rule validation
+            if (string.IsNullOrEmpty(rule.Category))
+            {
+                return req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule category is required");
+            }
+
+            if (string.IsNullOrEmpty(rule.Description) && string.IsNullOrEmpty(rule.Source) && rule.Credit == null &&
+                rule.Debit == null && rule.Balance == null)
+            {
+                return req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule must have at least one condition");
+            }
+
+            // provide a guid if one wasn't provided
             if (string.IsNullOrEmpty(rule.RuleId))
             {
                 rule.RuleId = Guid.NewGuid().ToString("N");
             }
-
-            // TODO: Rule validation, including: 
-            // ... ensuring all regular expressions are valid
-            // ... ensuring there is at least one constraint
-            // ... ensuring there is a category
 
             log.Info("Creating rule: " + rule.RuleId + " for category: " + rule.Category);
 

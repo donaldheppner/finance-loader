@@ -90,10 +90,10 @@ namespace FinanceLoader.Functions
             return await table.ExecuteAsync(TableOperation.Insert(entity));
         }
 
-        public static Task<TableResult> InsertOrReplace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> InsertOrReplace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity
         {
             var table = GetTable(client, tableName);
-            return table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
+            return await table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
         }
 
         public static TableResult Replace<T>(CloudTableClient client, string tableName, T entity) where T : ITableEntity

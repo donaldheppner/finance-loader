@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.WindowsAzure.Storage;
@@ -41,6 +42,15 @@ namespace FinanceLoader.Functions
             }
 
             return result;
+        }
+
+        // probably a waste of a method
+        public static async Task<IEnumerable<T>> BatchQuery<T>(string tableName, List<string> filters) where T : class, ITableEntity, new()
+        {
+            if(filters == null) throw new ArgumentNullException(nameof(filters));
+            if(filters.Count > 0) throw new ArgumentException("filters cannot be empty", nameof(filters));
+
+            return await Query<T>(tableName, filters, TableOperators.Or);
         }
 
         public static async Task<IEnumerable<T>> Query<T>(string tableName,
@@ -95,6 +105,43 @@ namespace FinanceLoader.Functions
         {
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Insert(entity));
+        }
+
+        /// <summary>
+        /// Inserts entities in batches of 100; all must have the same partition key
+        /// </summary>
+        /// <returns>All the table results (for each entity)</returns>
+        public static async Task<List<TableResult>> Insert<T>(string tableName, List<T> entities) where T : ITableEntity
+        {
+            const int batchSize = 100;
+
+            var results = new List<TableResult>();
+            var table = GetTable(tableName);
+
+            // ensure all entities have the same partition key
+            if (entities.Count > 0)
+            {
+                string key = entities[0].PartitionKey;
+                foreach (var entity in entities)
+                {
+                    if(entity.PartitionKey != key) throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
+                }
+            }
+
+            int index = 0;
+            while (index < entities.Count)
+            {
+                var batch = new TableBatchOperation();
+                foreach (var entity in entities.Skip(index).Take(batchSize))
+                {
+                    batch.Add(TableOperation.Insert(entity));
+                    index++;
+                }
+
+                results.AddRange(await table.ExecuteBatchAsync(batch));
+            }
+
+            return results;
         }
 
         public static async Task<TableResult> Merge<T>(string tableName, T entity) where T : ITableEntity

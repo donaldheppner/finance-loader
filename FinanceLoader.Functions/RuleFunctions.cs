@@ -12,7 +12,7 @@ using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Table;
 
-namespace FinanceLoader.Functions.Rule
+namespace FinanceLoader.Functions
 {
     public static class RuleFunctions
     {

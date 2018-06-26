@@ -153,5 +153,28 @@ namespace FinanceLoader.Functions.Rule
 
             return result;
         }
+
+        [FunctionName("DeleteRule")]
+        public static async Task<HttpResponseMessage> DeleteRule([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "rule/{id}")]HttpRequestMessage req, TraceWriter log, string id)
+        {
+            log.Info("Deleting a rule");
+            HttpResponseMessage result;
+
+            try
+            {
+                var tableResult = await AzureTableHelper.Delete(RuleTable.TableName, new RuleTable(AuthenticationUtil.NameIdentifier, id) { ETag = "*" });
+                log.Info("Deleted rule: " + id);
+
+                result = req.CreateResponse(tableResult.HttpStatusCode);
+            }
+            catch (StorageException storageException)
+            {
+                log.Error("Could not delete rule: " + id + ", " + storageException.Message, storageException);
+
+                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+            }
+
+            return result;
+        }
     }
 }

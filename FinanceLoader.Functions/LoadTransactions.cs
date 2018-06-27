@@ -44,11 +44,10 @@ namespace FinanceLoader.Functions
                     if (parser != null)
                     {
                         // the file format is supported, write the blob to the transactions collection
-                        const string containerName = "transactions";
                         var blobName = Guid.NewGuid().ToString("N");
-                        await WriteBlob(containerName, blobName, lineOne, lineTwo, reader);
+                        await WriteBlob(ResourceNames.TransactionsContainer, blobName, lineOne, lineTwo, reader);
 
-                        log.Info($"Validated transaction blob uploded: {containerName}/{blobName}");
+                        log.Info($"Validated transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
 
                         // record the blob reference in a table
                         var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
@@ -58,8 +57,7 @@ namespace FinanceLoader.Functions
                         log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
 
                         // queue a message
-                        const string queueName = "transaction-files";
-                        await AzureQueueStorageHelper.QueueMessage(queueName, blobName);
+                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue, blobName);
 
                         log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
 
@@ -70,11 +68,10 @@ namespace FinanceLoader.Functions
                         log.Warning("Format not supported");
 
                         // the file format is NOT supported, write the blob to the transactionsUnsupported collection
-                        const string containerName = "transactions-unsupported";
                         var blobName = Guid.NewGuid().ToString("N");
-                        await WriteBlob(containerName, blobName, lineOne, lineTwo, reader);
+                        await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, lineOne, lineTwo, reader);
 
-                        log.Info($"Unsupported transaction blob uploded: {containerName}/{blobName}");
+                        log.Info($"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
 
                         // record the blob reference in the unsupported table
                         var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,

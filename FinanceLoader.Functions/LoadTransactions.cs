@@ -4,11 +4,10 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using FinanceLoader.Functions.Parser;
+using FinanceLoader.Functions.Tables;
 using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Blob;
 
 namespace FinanceLoader.Functions
 {
@@ -25,8 +24,13 @@ namespace FinanceLoader.Functions
             {
                 var provider = new MultipartMemoryStreamProvider();
                 await req.Content.ReadAsMultipartAsync(provider);
+
+                result = null;
                 foreach (var file in provider.Contents)
                 {
+                    var originalFileName = file.Headers.ContentDisposition.FileName;
+                    log.Info($"filename is: {originalFileName}");
+
                     var stream = await file.ReadAsStreamAsync();
                     var reader = new StreamReader(stream);
 
@@ -37,47 +41,80 @@ namespace FinanceLoader.Functions
                     // get the parser
                     var parser = ParserFactory.GetParser(lineOne, lineTwo);
 
-                    if (parser == null)
+                    if (parser != null)
                     {
-                        log.Warning("Format not supported");
+                        // the file format is supported, write the blob to the transactions collection
+                        const string containerName = "transactions";
+                        var blobName = Guid.NewGuid().ToString("N");
+                        await WriteBlob(containerName, blobName, lineOne, lineTwo, reader);
 
-                        // TODO: Capture unsupported formats in their own storage blobs
-                        result = req.CreateErrorResponse(HttpStatusCode.InternalServerError, "Format not supported");
+                        log.Info($"Validated transaction blob uploded: {containerName}/{blobName}");
+
+                        // record the blob reference in a table
+                        var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
+                            new TransactionFileTable(AuthenticationUtil.NameIdentifier, blobName,
+                                originalFileName));
+
+                        log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
+
+                        // queue a message
+                        const string queueName = "transaction-files";
+                        await AzureQueueStorageHelper.QueueMessage(queueName, blobName);
+
+                        log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
+
+                        result = req.CreateResponse(HttpStatusCode.Accepted);
                     }
                     else
                     {
-                        // write the blob
-                        var storageAccount =
-                            CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
-                        var blobClient = storageAccount.CreateCloudBlobClient();
-                        var container = blobClient.GetContainerReference("transactions");
-                        if (await container.CreateIfNotExistsAsync())
-                        {
-                            var permissions = await container.GetPermissionsAsync();
-                            permissions.PublicAccess = BlobContainerPublicAccessType.Off;
-                            await container.SetPermissionsAsync(permissions);
-                        }
+                        log.Warning("Format not supported");
 
-                        var blob = container.GetBlockBlobReference(Guid.NewGuid().ToString("N"));
-                        var blobStream = await blob.OpenWriteAsync();
-                        var blobStreamStream = new StreamWriter(blobStream);
+                        // the file format is NOT supported, write the blob to the transactionsUnsupported collection
+                        const string containerName = "transactions-unsupported";
+                        var blobName = Guid.NewGuid().ToString("N");
+                        await WriteBlob(containerName, blobName, lineOne, lineTwo, reader);
 
-                        // write the first two lines, earlier read
-                        await blobStreamStream.WriteLineAsync(lineOne);
-                        await blobStreamStream.WriteLineAsync(lineTwo);
-                        while (!reader.EndOfStream)
-                        {
-                            var line = await reader.ReadLineAsync();
-                            await blobStreamStream.WriteLineAsync(line);
-                        }
+                        log.Info($"Unsupported transaction blob uploded: {containerName}/{blobName}");
 
-                        // record the blob reference in a table
-                        // queue a message
+                        // record the blob reference in the unsupported table
+                        var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
+                            new TransactionFileTable(AuthenticationUtil.NameIdentifier, blobName,
+                                originalFileName));
+
+                        log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
+
+                        result = req.CreateErrorResponse(HttpStatusCode.InternalServerError, "Format not supported");
                     }
                 }
+
+                if (result == null) result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "No content found in request");
+            }
+            else
+            {
+                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Only mime multipart requests accepted");
             }
 
-            return req.CreateResponse(HttpStatusCode.OK);
+            return result;
+        }
+
+        private static async Task WriteBlob(string containerName, string blobName, string lineOne, string lineTwo, StreamReader reader)
+        {
+            using (var blobStream = await AzureBlockBlobHelper.GetWriteStream(containerName, blobName))
+            {
+                using (var blobStreamStream = new StreamWriter(blobStream))
+                {
+                    // write the first two lines, earlier read
+                    await blobStreamStream.WriteLineAsync(lineOne);
+                    await blobStreamStream.WriteLineAsync(lineTwo);
+                    while (!reader.EndOfStream)
+                    {
+                        var line = await reader.ReadLineAsync();
+                        await blobStreamStream.WriteLineAsync(line);
+                    }
+
+                    await blobStreamStream.FlushAsync();
+                }
+            }
         }
     }
 }

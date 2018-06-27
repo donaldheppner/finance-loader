@@ -5,9 +5,9 @@ using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Parser
 {
-    class ChaseCreditCardParserEightColumn : IParser
+    class ChaseCreditCardParserFiveColumn : IParser
     {
-        private const int NumberOfColumns = 8;
+        private const int NumberOfColumns = 5;
 
         public string Source => "Chase";
         public bool HasHeader => true;
@@ -19,7 +19,7 @@ namespace FinanceLoader.Functions.Parser
         // Type,Trans Date,Post Date,Description,Amount
         public bool MatchFormat(string lineOne, string lineTwo)
         {
-            return lineOne == @"Type,Trans Date,Post Date,Description,Amount,Category,Memo";
+            return lineOne == @"Type,Trans Date,Post Date,Description,Amount";
         }
 
         public TransactionValue ParseTransaction(string line)

@@ -13,7 +13,6 @@ namespace FinanceLoader.Functions
         public const string PartitionKey = "PartitionKey";
         public const string RowKey = "RowKey";
 
-
         private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
 
         private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();

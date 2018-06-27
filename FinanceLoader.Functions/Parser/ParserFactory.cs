@@ -10,8 +10,8 @@ namespace FinanceLoader.Functions.Parser
             new TdCreditCardParser(),
             new WellsFargoParser(),
             new CapitalOneCreditCardParser(),
-            new ChaseCreditCardParserEightColumn(),
-            new ChaseCreditCardParserSixColumn()
+            new ChaseCreditCardParserSevenColumn(),
+            new ChaseCreditCardParserFiveColumn()
         };
 
         /// <summary>

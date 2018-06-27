@@ -5,9 +5,9 @@ using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Parser
 {
-    class ChaseCreditCardParserSixColumn : IParser
+    class ChaseCreditCardParserSevenColumn : IParser
     {
-        private const int NumberOfColumns = 6;
+        private const int NumberOfColumns = 7;
 
         public string Source => "Chase";
         public bool HasHeader => true;

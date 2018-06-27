@@ -14,25 +14,12 @@ namespace FinanceLoader.Functions.Parser
         public bool HasHeader => false;
         public bool MatchFormat(string lineOne, string lineTwo)
         {
-            CsvUtil.ParseLine(lineOne);
-            throw new NotImplementedException();
-        }
+            var line = CsvUtil.ParseLine(lineOne);
 
-        public bool MatchFormat(string[][] data)
-        {
-            bool result;
-
-            if (data.Length > 0)
-            {
-                result =
-                    data[0].Length == 5 &&
-                    Regex.IsMatch(data[0][0], @"\d{2}/\d{2}/\d{4}") &&  // first element is a date
-                    (Regex.IsMatch(data[0][2], @"-?\d*\.\d{2}") || Regex.IsMatch(data[0][3], @"-?\d*\.\d{2}")) &&       // third or fourth element is an amount
-                    Regex.IsMatch(data[0][4], @"-?\d*\.\d{2}");         // fifth is an amount
-            }
-            else result = false;
-
-            return result;
+            return line.Length == 5 &&
+                Regex.IsMatch(line[0], @"\d{2}/\d{2}/\d{4}") &&  // first element is a date
+                (Regex.IsMatch(line[2], @"-?\d*\.\d{2}") || Regex.IsMatch(line[3], @"-?\d*\.\d{2}")) &&       // third or fourth element is an amount
+                Regex.IsMatch(line[4], @"-?\d*\.\d{2}");         // fifth is an amount
         }
 
         public TransactionValue ParseTransaction(string line)

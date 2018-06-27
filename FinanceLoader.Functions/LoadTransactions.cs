@@ -5,9 +5,11 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using FinanceLoader.Functions.Parser;
 using FinanceLoader.Functions.Tables;
+using FinanceLoader.Functions.Values;
 using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
+using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions
 {
@@ -57,7 +59,7 @@ namespace FinanceLoader.Functions
                         log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
 
                         // queue a message
-                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue, blobName);
+                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue, JsonConvert.SerializeObject(new TransactionFileMessageValue(AuthenticationUtil.NameIdentifier, blobName)));
 
                         log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
 

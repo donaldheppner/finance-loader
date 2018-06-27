@@ -1,12 +1,60 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using FinanceLoader.Functions.Values;
+using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Functions.Tables
 {
-    class TransactionTable
+    public class TransactionTable : TableEntity
     {
+        public const string TableName = "Transaction";
+
+        public TransactionTable()
+        {
+        }
+
+        public TransactionTable(string userId, string transactionId) : base(userId, transactionId) { }
+
+        public string UserId => PartitionKey;
+        public string TransactionId => RowKey;
+
+        public DateTime TransactionDate { get; set; }
+        public string Description { get; set; }
+        public double Debit { get; set; }
+        public double Credit { get; set; }
+        public double Balance { get; set; }
+        public string Source { get; set; }
+        public string CategoryOverride { get; set; }
+        public string TagsOverride { get; set; }
+
+        public TransactionValue ToValue()
+        {
+            return new TransactionValue
+            {
+                TransactionId = TransactionId,
+                TransactionDate = TransactionDate,
+                Description = Description,
+                Debit = (decimal)Debit,
+                Credit = (decimal)Credit,
+                Balance = (decimal)Balance,
+                Source = Source,
+                CategoryOverride = CategoryOverride,
+                TagsOverride = TableUtil.FromJsonString<string[]>(TagsOverride)
+            };
+        }
+
+        public static TransactionTable FromValue(string userId, TransactionValue value)
+        {
+            return new TransactionTable(userId, value.TransactionId)
+            {
+                TransactionDate = value.TransactionDate,
+                Description = value.Description,
+                Debit = (double)value.Debit,
+                Credit = (double)value.Credit,
+                Balance = (double)value.Balance,
+                Source = value.Source,
+                CategoryOverride = value.CategoryOverride,
+                TagsOverride = TableUtil.ToJsonString(value.TagsOverride)
+            };
+        }
     }
 }

@@ -4,10 +4,13 @@ using Newtonsoft.Json;
 namespace FinanceLoader.Functions.Values
 {
     /// <summary>
-    /// A loaded transaction
+    /// A loaded transaction: CURRENTLY USED FOR INCOMING TRANSACTIONS
     /// </summary>
     public class TransactionValue
     {
+        [JsonProperty("transactionId")]
+        public string TransactionId { get; set; }
+
         [JsonProperty("transactionDate")]
         public DateTime TransactionDate { get; set; }
 
@@ -26,6 +29,7 @@ namespace FinanceLoader.Functions.Values
         [JsonProperty("source")]
         public string Source { get; set; }
 
+        // NOT NEEDED FOR LOAD
         [JsonProperty("category")]
         public string Category { get; set; }
 
@@ -35,8 +39,7 @@ namespace FinanceLoader.Functions.Values
         [JsonProperty("tags")]
         public string[] Tags { get; set; }
 
-        [JsonProperty("isDeleted")]
-        public bool IsDeleted { get; set; }
-
+        [JsonProperty("tagsOverride")]
+        public string[] TagsOverride { get; set; }
     }
 }

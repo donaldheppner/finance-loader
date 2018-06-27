@@ -9,7 +9,7 @@ namespace FinanceLoader.Functions
 {
     public static class AzureBlockBlobHelper
     {
-        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
+        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
         private static readonly SortedSet<string> CreatedContainers = new SortedSet<string>();
 
         private static CloudBlobClient Client => StorageAccount.CreateCloudBlobClient();

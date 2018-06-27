@@ -13,10 +13,10 @@ namespace FinanceLoader.Functions
         public const string PartitionKey = "PartitionKey";
         public const string RowKey = "RowKey";
 
-        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
+        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
 
         private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();
-        
+
         public static string EncodeString(string toEncode)
         {
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(toEncode));
@@ -46,8 +46,8 @@ namespace FinanceLoader.Functions
         // probably a waste of a method
         public static async Task<IEnumerable<T>> BatchQuery<T>(string tableName, List<string> filters) where T : class, ITableEntity, new()
         {
-            if(filters == null) throw new ArgumentNullException(nameof(filters));
-            if(filters.Count > 0) throw new ArgumentException("filters cannot be empty", nameof(filters));
+            if (filters == null) throw new ArgumentNullException(nameof(filters));
+            if (filters.Count > 0) throw new ArgumentException("filters cannot be empty", nameof(filters));
 
             return await Query<T>(tableName, filters, TableOperators.Or);
         }
@@ -55,7 +55,7 @@ namespace FinanceLoader.Functions
         public static async Task<IEnumerable<T>> Query<T>(string tableName,
             params string[] conditions) where T : class, ITableEntity, new()
         {
-            return await Query<T>(tableName, (IEnumerable<string>) conditions);
+            return await Query<T>(tableName, (IEnumerable<string>)conditions);
         }
 
         /// <summary>
@@ -65,20 +65,13 @@ namespace FinanceLoader.Functions
         /// </summary>
         public static async Task<IEnumerable<T>> Query<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
         {
-            if(conditions == null) throw new ArgumentNullException(nameof(conditions));
+            if (conditions == null) throw new ArgumentNullException(nameof(conditions));
             List<T> result = new List<T>();
 
             var table = GetTable(tableName);
 
-            string aggregatedCondition = null;
-            foreach (var condition in conditions)
-            {
-                aggregatedCondition = aggregatedCondition == null 
-                                          ? condition 
-                                          : TableQuery.CombineFilters(aggregatedCondition, conditionOperator, condition);
-            }
-
-            if(aggregatedCondition == null) throw new ArgumentException("Query must have at least one condition", nameof(conditions));
+            string aggregatedCondition = AggregateCondition(conditions, conditionOperator);
+            if (aggregatedCondition == null) throw new ArgumentException("Query must have at least one condition", nameof(conditions));
 
             var query = new TableQuery<T>().Where(aggregatedCondition);
             TableContinuationToken token = null;
@@ -93,7 +86,21 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        public static async Task<T> Get<T>(string tableName, string partitionKey, string rowKey)  where T : class, ITableEntity
+        public static string AggregateCondition(IEnumerable<string> conditions, string conditionOperator)
+        {
+            string result = null;
+
+            foreach (var condition in conditions)
+            {
+                result = result == null
+                    ? condition
+                    : TableQuery.CombineFilters(result, conditionOperator, condition);
+            }
+
+            return result;
+        }
+
+        public static async Task<T> Get<T>(string tableName, string partitionKey, string rowKey) where T : class, ITableEntity
         {
             var table = GetTable(tableName);
             var queryResult = await table.ExecuteAsync(TableOperation.Retrieve<T>(partitionKey, rowKey));
@@ -123,7 +130,7 @@ namespace FinanceLoader.Functions
                 string key = entities[0].PartitionKey;
                 foreach (var entity in entities)
                 {
-                    if(entity.PartitionKey != key) throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
+                    if (entity.PartitionKey != key) throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
                 }
             }
 

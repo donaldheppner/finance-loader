@@ -10,7 +10,7 @@ namespace FinanceLoader.Functions
 {
     public class AzureQueueStorageHelper
     {
-        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable("AzureWebJobsStorage"));
+        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
         private static readonly SortedSet<string> CreatedQueues = new SortedSet<string>();
 
         private static CloudQueueClient Client => StorageAccount.CreateCloudQueueClient();

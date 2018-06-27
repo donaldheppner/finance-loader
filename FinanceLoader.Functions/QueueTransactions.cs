@@ -17,16 +17,19 @@ namespace FinanceLoader.Functions
         /// </summary>
         private class TransactionList
         {
-            private const int CharLimit = 16 * 1024; // 64KB limit on queue messages; UTF-8 characters can be up to 4 bytes
+            private const int CharLimit = 8 * 1024; // 8K characters is well below the 64KB limit on queue messages; UTF-8 characters can be up to 4 bytes
 
             private readonly List<string> _transactions = new List<string>();
             private int _transactionLength;
 
-            public TransactionList()
+            private readonly string _userId;
+
+            public TransactionList(string userId)
             {
+                _userId = userId;
             }
 
-            public TransactionList(TransactionValue transactionValue)
+            public TransactionList(string userId, TransactionValue transactionValue) : this(userId)
             {
                 TryAddTransaction(transactionValue);
             }
@@ -35,7 +38,8 @@ namespace FinanceLoader.Functions
             {
                 var transaction = JsonConvert.SerializeObject(transactionValue);
 
-                if (transaction.Length > CharLimit - 2) throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
+                if (transaction.Length > CharLimit - 2)
+                    throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
 
                 bool result;
 
@@ -55,18 +59,20 @@ namespace FinanceLoader.Functions
                 return result;
             }
 
-            public string AsJson => $"[{string.Join(",", _transactions)}]";
+            public string AsJson => $"{{\"userId\":\"{_userId}\",\"transactions\":[{string.Join(",", _transactions)}]}}"; // produces {"userId":"<userId>","transactions":[t1,t2,t3]}
 
-            public bool IsEmpty => _transactions.Count == 0;
+        public bool IsEmpty => _transactions.Count == 0;
         }
 
         [FunctionName("QueueTransactions")]
-        public static async Task Run([QueueTrigger(ResourceNames.TransactionFilesQueue, Connection = ResourceNames.StorageConfiguration)]string transactionFileName, TraceWriter log)
+        public static async Task Run([QueueTrigger(ResourceNames.TransactionFilesQueue, Connection = ResourceNames.StorageConfiguration)]string transactionFileMessage, TraceWriter log)
         {
-            log.Info($"Processing transaction file from queue: {transactionFileName}");
+            log.Info($"Processing transaction file from queue: {transactionFileMessage}");
+
+            var message = JsonConvert.DeserializeObject<TransactionFileMessageValue>(transactionFileMessage);
 
             using (var stream =
-                await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, transactionFileName))
+                await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, message.BlobName))
             {
                 using (var reader = new StreamReader(stream))
                 {
@@ -75,10 +81,10 @@ namespace FinanceLoader.Functions
 
                     var parser = ParserFactory.GetParser(lineOne, lineTwo);
                     // TODO: Just write this to the poison queue
-                    if (parser == null) throw new InvalidOperationException($"Could not find parser for file: {transactionFileName}");
-                    
+                    if (parser == null) throw new InvalidOperationException($"Could not find parser for file: {message.BlobName}");
+
                     // build a series of deduplication messages as a JSON array
-                    var transactionList = new TransactionList();
+                    var transactionList = new TransactionList(message.UserId);
 
                     // if no header, handle the first line
                     if (!parser.HasHeader)
@@ -104,7 +110,7 @@ namespace FinanceLoader.Functions
                             await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
 
                             // start a new list
-                            transactionList = new TransactionList(transaction);
+                            transactionList = new TransactionList(message.UserId, transaction);
                         }
                     }
 
@@ -116,7 +122,7 @@ namespace FinanceLoader.Functions
                 }
             }
 
-            log.Info($"Processing file: {transactionFileName} complete");
+            log.Info($"Processing message: {transactionFileMessage} complete");
         }
     }
 }

@@ -53,8 +53,7 @@ namespace FinanceLoader.Functions
                     }
                     else
                     {
-                        log.Error("Processing error, duplicate reported in set but not found with Match");
-                        throw new Exception("Processing error, duplicate reported in set but not found");
+                        log.Warning("Processing error, duplicate reported in set but not found with match, possible duplicates in transaction database");
                     }
                 }
 
@@ -100,7 +99,7 @@ namespace FinanceLoader.Functions
         private static string BuildDeduplicationQuery(string userId, IEnumerable<TransactionValue> transactions)
         {
             var transactionQuery = AzureTableHelper.AggregateCondition(transactions.Select(BuildDeduplicationQuery), TableOperators.Or);
-            var userIdQuery = TableQuery.GenerateFilterCondition(nameof(TransactionTable.UserId), QueryComparisons.Equal, userId);
+            var userIdQuery = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId);
 
             return TableQuery.CombineFilters(userIdQuery, TableOperators.And, transactionQuery);
         }

@@ -17,6 +17,7 @@ namespace FinanceLoader.Functions.Tables
 
         public string Category { get; set; }
         public string Description { get; set; }
+        public string NotDescription { get; set; }
         public string Source { get; set; }
         public string Credit { get; set; }
         public string Debit { get; set; }
@@ -31,6 +32,7 @@ namespace FinanceLoader.Functions.Tables
                 RuleId = RuleId,
                 Category = Category,
                 Description = Description,
+                NotDescription = NotDescription,
                 Source = Source,
                 Credit = TableUtil.FromJsonString<ValueConstraintValue>(Credit),
                 Debit = TableUtil.FromJsonString<ValueConstraintValue>(Debit),
@@ -46,6 +48,7 @@ namespace FinanceLoader.Functions.Tables
             {
                 Category = value.Category,
                 Description = value.Description,
+                NotDescription = value.NotDescription,
                 Source = value.Source,
                 Credit = TableUtil.ToJsonString(value.Credit),
                 Debit = TableUtil.ToJsonString(value.Debit),

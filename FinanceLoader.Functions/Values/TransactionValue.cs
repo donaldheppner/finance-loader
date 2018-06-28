@@ -3,7 +3,7 @@
 namespace FinanceLoader.Functions.Values
 {
     /// <summary>
-    /// A loaded transaction: CURRENTLY USED FOR INCOMING TRANSACTIONS
+    /// A transaction
     /// </summary>
     public class TransactionValue
     {
@@ -28,15 +28,8 @@ namespace FinanceLoader.Functions.Values
         [JsonProperty("source")]
         public string Source { get; set; }
 
-        // NOT NEEDED FOR LOAD
-        [JsonProperty("category")]
-        public string Category { get; set; }
-
         [JsonProperty("categoryOverride")]
         public string CategoryOverride { get; set; }
-
-        [JsonProperty("tags")]
-        public string[] Tags { get; set; }
 
         [JsonProperty("tagsOverride")]
         public string[] TagsOverride { get; set; }

@@ -20,6 +20,8 @@ namespace FinanceLoader.Functions.Values
         public string Category { get; set; }
         [JsonProperty("description")]
         public string Description { get; set; }
+        [JsonProperty("notDescription")]
+        public string NotDescription { get; set; }
         [JsonProperty("source")]
         public string Source { get; set; }
         [JsonProperty("credit")]

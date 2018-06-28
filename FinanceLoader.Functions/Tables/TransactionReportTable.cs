@@ -1,14 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Functions.Tables
 {
-    class TransactionReportTable
+    public class TransactionReportTable : AbstractReportTable
     {
-        public DateTime TransactionDate { get; set; }
+        public const string TableName = "TransactionReport";
+
+        public TransactionReportTable() : base() { }
+        public TransactionReportTable(string userId, string reportId, string transactionId) : base(userId, reportId, transactionId) { }
+
+        public string TransactionId => RowKey;
+
+        public int TransactionDate { get; set; }
         public string Description { get; set; }
         public decimal Debit { get; set; }
         public decimal Credit { get; set; }
@@ -18,5 +21,6 @@ namespace FinanceLoader.Functions.Tables
         public string CategoryOverride { get; set; }
         public string Tags { get; set; }
         public string TagsOverride { get; set; }
+        public string RuleId { get; set; }
     }
 }

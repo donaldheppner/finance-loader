@@ -36,7 +36,7 @@ namespace FinanceLoader.Functions
 
             public bool TryAddTransaction(TransactionValue transactionValue)
             {
-                var transaction = JsonConvert.SerializeObject(transactionValue);
+                var transaction = JsonConvert.SerializeObject(transactionValue, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
 
                 if (transaction.Length > CharLimit - 2)
                     throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
@@ -61,7 +61,7 @@ namespace FinanceLoader.Functions
 
             public string AsJson => $"{{\"userId\":\"{_userId}\",\"transactions\":[{string.Join(",", _transactions)}]}}"; // produces {"userId":"<userId>","transactions":[t1,t2,t3]}
 
-        public bool IsEmpty => _transactions.Count == 0;
+            public bool IsEmpty => _transactions.Count == 0;
         }
 
         [FunctionName("QueueTransactions")]

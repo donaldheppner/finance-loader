@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Async;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,12 +11,14 @@ namespace FinanceLoader.Functions
 {
     internal static class AzureTableHelper
     {
-        public const string PartitionKey = "PartitionKey";
-        public const string RowKey = "RowKey";
+        public const string PartitionKey = nameof(TableEntity.PartitionKey);
+        public const string RowKey = nameof(TableEntity.RowKey);
 
         private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
 
         private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();
+
+        public static string NewId => Guid.NewGuid().ToString("N");
 
         public static string EncodeString(string toEncode)
         {
@@ -60,8 +63,6 @@ namespace FinanceLoader.Functions
 
         /// <summary>
         /// Aggregates all the results from a table (using the continuation token) before returning.
-        /// 
-        /// TODO: Allow implement something that can stream back results?
         /// </summary>
         public static async Task<IEnumerable<T>> Query<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
         {
@@ -84,6 +85,44 @@ namespace FinanceLoader.Functions
             } while (token != null);
 
             return result;
+        }
+
+        /// <summary>
+        /// Streams back results and handles continuation tokens as needed
+        /// </summary>
+        public static IAsyncEnumerable<T> QueryStream<T>(string tableName,
+            params string[] conditions) where T : class, ITableEntity, new()
+        {
+            return QueryStream<T>(tableName, (IEnumerable<string>)conditions);
+        }
+
+        /// <summary>
+        /// Streams back results and handles continuation tokens as needed
+        /// </summary>
+        public static IAsyncEnumerable<T> QueryStream<T>(string tableName, IEnumerable<string> conditions,
+            string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
+        {
+            if (conditions == null) throw new ArgumentNullException(nameof(conditions));
+
+            return new AsyncEnumerable<T>(async yield =>
+            {
+                var table = GetTable(tableName);
+
+                string aggregatedCondition = AggregateCondition(conditions, conditionOperator);
+                if (aggregatedCondition == null)
+                    throw new ArgumentException("Query must have at least one condition", nameof(conditions));
+
+                var query = new TableQuery<T>().Where(aggregatedCondition);
+                TableContinuationToken token = null;
+
+                do
+                {
+                    var queryResult = await table.ExecuteQuerySegmentedAsync(query, token);
+                    token = queryResult.ContinuationToken;
+                    foreach (var item in queryResult.Results)
+                        await yield.ReturnAsync(item);
+                } while (token != null);
+            });
         }
 
         public static string AggregateCondition(IEnumerable<string> conditions, string conditionOperator)
@@ -141,6 +180,45 @@ namespace FinanceLoader.Functions
                 foreach (var entity in entities.Skip(index).Take(batchSize))
                 {
                     batch.Add(TableOperation.Insert(entity));
+                    index++;
+                }
+
+                results.AddRange(await table.ExecuteBatchAsync(batch));
+            }
+
+            return results;
+        }
+
+        /// <summary>
+        /// Merges entities in batches of 100; all must have the same partition key
+        /// 
+        /// TODO: this a copy and paste of Insert except for the table operation
+        /// </summary>
+        /// <returns>All the table results (for each entity)</returns>
+        public static async Task<List<TableResult>> InsertOrMerge<T>(string tableName, List<T> entities) where T : ITableEntity
+        {
+            const int batchSize = 100;
+
+            var results = new List<TableResult>();
+            var table = GetTable(tableName);
+
+            // ensure all entities have the same partition key
+            if (entities.Count > 0)
+            {
+                string key = entities[0].PartitionKey;
+                foreach (var entity in entities)
+                {
+                    if (entity.PartitionKey != key) throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
+                }
+            }
+
+            int index = 0;
+            while (index < entities.Count)
+            {
+                var batch = new TableBatchOperation();
+                foreach (var entity in entities.Skip(index).Take(batchSize))
+                {
+                    batch.Add(TableOperation.InsertOrMerge(entity));
                     index++;
                 }
 

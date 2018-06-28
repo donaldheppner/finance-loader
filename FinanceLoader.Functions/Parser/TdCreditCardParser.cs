@@ -33,7 +33,7 @@ namespace FinanceLoader.Functions.Parser
 
             return new TransactionValue
             {
-                TransactionDate = transactionDate,
+                TransactionDate = ParserUtil.GetDate(transactionDate),
                 Debit = debit,
                 Credit = credit,
                 Balance = balance,

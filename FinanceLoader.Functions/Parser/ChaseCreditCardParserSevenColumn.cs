@@ -41,7 +41,7 @@ namespace FinanceLoader.Functions.Parser
 
             return new TransactionValue
             {
-                TransactionDate = DateTime.ParseExact(row[1], @"MM/dd/yyyy", CultureInfo.InvariantCulture),
+                TransactionDate = ParserUtil.GetDate(DateTime.ParseExact(row[1], @"MM/dd/yyyy", CultureInfo.InvariantCulture)),
                 Description = row[3],
                 Debit = amount < 0 ? -amount : 0,
                 Credit = amount >= 0 ? amount : 0,

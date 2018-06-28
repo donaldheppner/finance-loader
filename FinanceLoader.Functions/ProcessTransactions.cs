@@ -110,7 +110,7 @@ namespace FinanceLoader.Functions
             // duplicate transactions are those with a UserId, Transaction Date, Description, Debit and Credit that match
             var queryTerms = new[]
             {
-                TableQuery.GenerateFilterConditionForDate(nameof(TransactionTable.TransactionDate),
+                TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate),
                     QueryComparisons.Equal, transaction.TransactionDate),
                 TableQuery.GenerateFilterCondition(nameof(TransactionTable.Description), QueryComparisons.Equal,
                     transaction.Description),

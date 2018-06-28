@@ -1,5 +1,4 @@
-﻿using System;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions.Values
 {
@@ -12,7 +11,7 @@ namespace FinanceLoader.Functions.Values
         public string TransactionId { get; set; }
 
         [JsonProperty("transactionDate")]
-        public DateTime TransactionDate { get; set; }
+        public int TransactionDate { get; set; }
 
         [JsonProperty("description")]
         public string Description { get; set; }

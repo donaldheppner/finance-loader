@@ -30,7 +30,7 @@ namespace FinanceLoader.Functions.Parser
             // ... ensure the data is of the appropriate length, aggregate additional columns as description
             if (row.Length > NumberOfColumns)
             {
-                row[3] = string.Join(",", row.Skip(3).Take(row.Length - NumberOfColumns - 1));
+                row[3] = string.Join(",", row.Skip(3).Take(row.Length - (NumberOfColumns - 1)));
                 row[4] = row[row.Length - NumberOfColumns + 4];
             }
 
@@ -41,7 +41,7 @@ namespace FinanceLoader.Functions.Parser
 
             return new TransactionValue
             {
-                TransactionDate = DateTime.ParseExact(row[1], @"MM/dd/yyyy", CultureInfo.InvariantCulture),
+                TransactionDate = ParserUtil.GetDate(DateTime.ParseExact(row[1], @"MM/dd/yyyy", CultureInfo.InvariantCulture)),
                 Description = row[3],
                 Debit = amount < 0 ? -amount : 0,
                 Credit = amount >= 0 ? amount : 0,

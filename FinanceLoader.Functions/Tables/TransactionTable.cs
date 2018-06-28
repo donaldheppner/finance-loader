@@ -1,5 +1,4 @@
-﻿using System;
-using FinanceLoader.Functions.Values;
+﻿using FinanceLoader.Functions.Values;
 using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Functions.Tables
@@ -17,7 +16,8 @@ namespace FinanceLoader.Functions.Tables
         public string UserId => PartitionKey;
         public string TransactionId => RowKey;
 
-        public DateTime TransactionDate { get; set; }
+        // date is stored as an int: 20180628
+        public int TransactionDate { get; set; }
         public string Description { get; set; }
         public double Debit { get; set; }
         public double Credit { get; set; }

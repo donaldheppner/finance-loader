@@ -45,7 +45,7 @@ namespace FinanceLoader.Functions
             if (message == null) throw new ArgumentNullException(nameof(message));
 
             var queue = await GetQueue(name);
-            await queue.AddMessageAsync(new CloudQueueMessage(JsonConvert.SerializeObject(message)));
+            await queue.AddMessageAsync(new CloudQueueMessage(JsonUtil.ToJsonString(message)));
         }
     }
 }

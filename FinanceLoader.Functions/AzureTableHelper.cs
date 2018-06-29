@@ -46,15 +46,6 @@ namespace FinanceLoader.Functions
             return result;
         }
 
-        // probably a waste of a method
-        public static async Task<IEnumerable<T>> BatchQuery<T>(string tableName, List<string> filters) where T : class, ITableEntity, new()
-        {
-            if (filters == null) throw new ArgumentNullException(nameof(filters));
-            if (filters.Count > 0) throw new ArgumentException("filters cannot be empty", nameof(filters));
-
-            return await Query<T>(tableName, filters, TableOperators.Or);
-        }
-
         public static async Task<IEnumerable<T>> Query<T>(string tableName,
             params string[] conditions) where T : class, ITableEntity, new()
         {

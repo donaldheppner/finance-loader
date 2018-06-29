@@ -2,6 +2,9 @@
 
 namespace FinanceLoader.Functions.Values
 {
+    /// <summary>
+    /// Represents a set of transactions for a user; used to queue transactions for processing (queue message format)
+    /// </summary>
     public class UserTransactionsValue
     {
         public UserTransactionsValue() { }

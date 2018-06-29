@@ -7,7 +7,7 @@ namespace FinanceLoader.Functions.Tables
     /// </summary>
     public class ReportTable : TableEntity
     {
-        public const string TableName = "report";
+        public const string TableName = "Report";
 
         public ReportTable()
         {

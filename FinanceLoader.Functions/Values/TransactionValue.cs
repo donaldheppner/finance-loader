@@ -17,13 +17,13 @@ namespace FinanceLoader.Functions.Values
         public string Description { get; set; }
 
         [JsonProperty("debit")]
-        public decimal Debit { get; set; }
+        public decimal? Debit { get; set; }
 
         [JsonProperty("credit")]
-        public decimal Credit { get; set; }
+        public decimal? Credit { get; set; }
 
         [JsonProperty("balance")]
-        public decimal Balance { get; set; }
+        public decimal? Balance { get; set; }
 
         [JsonProperty("source")]
         public string Source { get; set; }

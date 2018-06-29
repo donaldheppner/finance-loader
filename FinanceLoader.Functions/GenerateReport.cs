@@ -54,7 +54,8 @@ namespace FinanceLoader.Functions
 
             var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
                 TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
-            await transactionRows.ForEachAsync(async row =>
+
+            async Task ProcessTransaction(TransactionTable row)
             {
                 var transaction = BuildTransaction(row.ToValue());
                 //  c) apply the rules to the transaction
@@ -80,9 +81,11 @@ namespace FinanceLoader.Functions
                     await AzureTableHelper.Insert(TransactionReportTable.TableName, batch);
                     batch.Clear();
                 }
-            });
+            }
 
-            // last batch
+            await transactionRows.ForEachAsync(ProcessTransaction);
+
+            // save last batch
             if (batch.Count > 0)
             {
                 await AzureTableHelper.Insert(TransactionReportTable.TableName, batch);
@@ -115,9 +118,9 @@ namespace FinanceLoader.Functions
                 Source = transaction.Source,
                 Category = transaction.Category,
                 CategoryOverride = transaction.CategoryOverride,
-                Tags = TableUtil.ToJsonString(transaction.Tags),
-                TagsOverride = TableUtil.ToJsonString(transaction.TagsOverride),
-                RuleId = transaction.MatchedRule?.Id
+                Tags = JsonUtil.ToJsonString(transaction.Tags),
+                TagsOverride = JsonUtil.ToJsonString(transaction.TagsOverride),
+                MatchedRuleId = transaction.MatchedRule?.Id
             };
         }
 
@@ -133,7 +136,7 @@ namespace FinanceLoader.Functions
                 Balance = transaction.Balance,
                 Source = transaction.Source,
                 CategoryOverride = transaction.CategoryOverride,
-                TagsOverride = transaction.TagsOverride.ToList()
+                TagsOverride = transaction.TagsOverride?.ToList() ?? new List<string>()
             };
         }
 

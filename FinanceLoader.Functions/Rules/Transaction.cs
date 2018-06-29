@@ -9,9 +9,9 @@ namespace FinanceLoader.Functions.Rules
         public string TransactionId { get; set; }
         public int TransactionDate { get; set; }
         public string Description { get; set; }
-        public decimal Debit { get; set; }
-        public decimal Credit { get; set; }
-        public decimal Balance { get; set; }
+        public decimal? Debit { get; set; }
+        public decimal? Credit { get; set; }
+        public decimal? Balance { get; set; }
         public string Source { get; set; }
         public string Category { get; set; }
         public string CategoryOverride { get; set; }

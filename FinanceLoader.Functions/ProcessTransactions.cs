@@ -14,14 +14,14 @@ namespace FinanceLoader.Functions
     public static class ProcessTransactions
     {
         /// <summary>
-        /// Takes transactions from the queue, deduplicats them, and loads them into the transactions table
+        /// Takes transactions from the queue, deduplicates them, and loads them into the transactions table
         /// </summary>
         [FunctionName("ProcessTransactions")]
         public static async Task Run([QueueTrigger(ResourceNames.TransactionRecordsQueue, Connection = ResourceNames.StorageConfiguration)]string myQueueItem, TraceWriter log)
         {
             log.Info("Deduplicating and loading transactions");
 
-            var userTransactionValues = JsonConvert.DeserializeObject<UserTransactionsValue>(myQueueItem);
+            var userTransactionValues = JsonUtil.FromJsonString<UserTransactionsValue>(myQueueItem);
             var userId = userTransactionValues.UserId;
 
             await DeduplicateAndLoad(userId, userTransactionValues.Transactions, log);

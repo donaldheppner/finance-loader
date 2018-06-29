@@ -1,6 +1,5 @@
 ﻿using FinanceLoader.Functions.Values;
 using Microsoft.WindowsAzure.Storage.Table;
-using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions.Tables
 {
@@ -34,10 +33,10 @@ namespace FinanceLoader.Functions.Tables
                 Description = Description,
                 NotDescription = NotDescription,
                 Source = Source,
-                Credit = TableUtil.FromJsonString<ValueConstraintValue>(Credit),
-                Debit = TableUtil.FromJsonString<ValueConstraintValue>(Debit),
-                Balance = TableUtil.FromJsonString<ValueConstraintValue>(Balance),
-                Tags = string.IsNullOrEmpty(Tags) ? null : JsonConvert.DeserializeObject<string[]>(Tags),
+                Credit = JsonUtil.FromJsonString<ValueConstraintValue>(Credit),
+                Debit = JsonUtil.FromJsonString<ValueConstraintValue>(Debit),
+                Balance = JsonUtil.FromJsonString<ValueConstraintValue>(Balance),
+                Tags = string.IsNullOrEmpty(Tags) ? null : JsonUtil.FromJsonString<string[]>(Tags),
                 Precendence = Precendence
             };
         }
@@ -50,10 +49,10 @@ namespace FinanceLoader.Functions.Tables
                 Description = value.Description,
                 NotDescription = value.NotDescription,
                 Source = value.Source,
-                Credit = TableUtil.ToJsonString(value.Credit),
-                Debit = TableUtil.ToJsonString(value.Debit),
-                Balance = TableUtil.ToJsonString(value.Balance),
-                Tags = TableUtil.ToJsonString(value.Tags),
+                Credit = JsonUtil.ToJsonString(value.Credit),
+                Debit = JsonUtil.ToJsonString(value.Debit),
+                Balance = JsonUtil.ToJsonString(value.Balance),
+                Tags = JsonUtil.ToJsonString(value.Tags),
                 Precendence = value.Precendence
             };
         }

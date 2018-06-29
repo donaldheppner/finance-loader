@@ -1,8 +1,8 @@
 ﻿using Newtonsoft.Json;
 
-namespace FinanceLoader.Functions.Tables
+namespace FinanceLoader.Functions
 {
-    internal static class TableUtil
+    internal static class JsonUtil
     {
         public static string ToJsonString(object value)
         {

@@ -38,7 +38,7 @@ namespace FinanceLoader.Functions.Tables
                 Balance = (decimal)Balance,
                 Source = Source,
                 CategoryOverride = CategoryOverride,
-                TagsOverride = TableUtil.FromJsonString<string[]>(TagsOverride)
+                TagsOverride = JsonUtil.FromJsonString<string[]>(TagsOverride)
             };
         }
 
@@ -53,7 +53,7 @@ namespace FinanceLoader.Functions.Tables
                 Balance = (double)value.Balance,
                 Source = value.Source,
                 CategoryOverride = value.CategoryOverride,
-                TagsOverride = TableUtil.ToJsonString(value.TagsOverride)
+                TagsOverride = JsonUtil.ToJsonString(value.TagsOverride)
             };
         }
     }

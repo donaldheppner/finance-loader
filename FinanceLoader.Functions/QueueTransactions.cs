@@ -6,7 +6,6 @@ using FinanceLoader.Functions.Parser;
 using FinanceLoader.Functions.Values;
 using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Host;
-using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions
 {
@@ -36,7 +35,7 @@ namespace FinanceLoader.Functions
 
             public bool TryAddTransaction(TransactionValue transactionValue)
             {
-                var transaction = JsonConvert.SerializeObject(transactionValue, new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore });
+                var transaction = JsonUtil.ToJsonString(transactionValue);
 
                 if (transaction.Length > CharLimit - 2)
                     throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
@@ -69,7 +68,7 @@ namespace FinanceLoader.Functions
         {
             log.Info($"Processing transaction file from queue: {transactionFileMessage}");
 
-            var message = JsonConvert.DeserializeObject<TransactionFileMessageValue>(transactionFileMessage);
+            var message = JsonUtil.FromJsonString<TransactionFileMessageValue>(transactionFileMessage);
 
             using (var stream =
                 await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, message.BlobName))

@@ -59,7 +59,7 @@ namespace FinanceLoader.Functions
                         log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
 
                         // queue a message
-                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue, JsonConvert.SerializeObject(new TransactionFileMessageValue(AuthenticationUtil.NameIdentifier, blobName)));
+                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue, JsonUtil.ToJsonString(new TransactionFileMessageValue(AuthenticationUtil.NameIdentifier, blobName)));
 
                         log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
 

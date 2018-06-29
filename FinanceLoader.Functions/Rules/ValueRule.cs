@@ -15,12 +15,12 @@ namespace FinanceLoader.Functions.Rules
         public decimal? Max { get; set; }
         public decimal? Value { get; set; }
 
-        public bool IsMatch(decimal value)
+        public bool IsMatch(decimal? value)
         {
-            return (Min == null || value >= Min) &&
+            return value != null &&
+                   (Min == null || value >= Min) &&
                    (Max == null || value <= Max) &&
                    (Value == null || value == Value);
-
         }
 
         public override string ToString()

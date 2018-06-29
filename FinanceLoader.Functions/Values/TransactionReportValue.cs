@@ -10,7 +10,7 @@ namespace FinanceLoader.Functions.Values
         [JsonProperty("tags")]
         public string[] Tags { get; set; }
 
-        [JsonProperty("ruleId")]
-        public string RuleId { get; set; }
+        [JsonProperty("matchedRuleId")]
+        public string MatchedRuleId { get; set; }
     }
 }

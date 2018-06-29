@@ -3,10 +3,26 @@
         <div class="col-lg-2 text-xs-center">
             <h4>Categories</h4>
             <ul class="list-group">
-                <li *ngFor="let cat of categories" class="list-group-item" (click)="onSelect(cat)">
-                    {{cat.name}}
-                </li>
+                <div *ngFor="let cat of categories">
+                    <div *ngIf="cat.isEditEnabled == false">
+                        <li class="list-group-item" (click)="onSelect(cat)">
+                            {{cat.name}}&nbsp;
+                            <i class="fa fa-pencil" (click)="editCategory(cat)"></i>
+                        </li>
+                    </div>
+                    <div *ngIf="cat.isEditEnabled == true">
+                        <li class="list-group-item" (click)="onSelect(cat)">
+                            {{cat.name}}&nbsp; EDIT
+                            <i class="fa fa-pencil" (click)="editCategory(cat)"></i>
+                        </li>
+                    </div>
+                </div>
             </ul>
+            <h6>Add Category</h6>
+            <div class="input-group">
+                <input type="text" class="form-control input-sm" #categoryName placeholder="Category Name" />
+                <button class="btn btn-primary input-group-append" (click)="addCategory(categoryName.value); categoryName.value=''">Add</button>
+            </div>
         </div>
         <div class="col-lg-10 text-xs-center">
             <div class="card mb-3">

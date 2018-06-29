@@ -39,6 +39,8 @@ namespace FinanceLoader.Web
                 app.UseExceptionHandler("/Home/Error");
             }
 
+            //app.UseCors(builder => builder.WithOrigins("*"));
+
             app.UseStaticFiles();
             app.UseSpaStaticFiles();
 

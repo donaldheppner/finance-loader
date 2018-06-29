@@ -3,5 +3,8 @@
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "Production": "false"
-  }
+  },
+  "Host": {
+    "CORS":  "*" 
+  } 
 }

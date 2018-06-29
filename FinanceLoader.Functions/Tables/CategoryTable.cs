@@ -15,7 +15,7 @@ namespace FinanceLoader.Functions.Tables
 
         internal CategoryValue CreateValue()
         {
-            return new CategoryValue { UserId = UserId, Name = Name };
+            return new CategoryValue { Name = Name };
         }
     }
 }

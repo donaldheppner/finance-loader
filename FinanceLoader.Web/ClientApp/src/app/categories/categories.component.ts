@@ -7,6 +7,7 @@ import { Category } from '../shared/models/category';
 class CategoryViewModel extends Category {
   isEditEnabled = false;
   originalName = null;
+  isDeleteEnabled = false;
 
   public constructor(init: Partial<CategoryViewModel>) {
     super();
@@ -53,9 +54,16 @@ export class CategoriesComponent implements OnInit {
   }
 
   onSave(category: CategoryViewModel): void {
-    this.categoryService.updateCategory(category, category.originalName).subscribe();
+    if (category.name != category.originalName) {
+      this.categoryService.updateCategory(category, category.originalName).subscribe();
+      category.originalName = category.name;
+    }
     category.isEditEnabled = false;
-    category.originalName = category.name;
+  }
+
+  onDelete(category: CategoryViewModel): void {
+    this.categoryService.deleteCategory(category).subscribe();
+    this.categories.splice(this.categories.findIndex(c=>c.name == category.name), 1);
   }
 
   onCancelEdit(category: CategoryViewModel): void {

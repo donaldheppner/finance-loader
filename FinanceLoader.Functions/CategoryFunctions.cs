@@ -105,7 +105,7 @@ namespace FinanceLoader.Functions
         }
 
         [FunctionName("DeleteCategory")]
-        public static async Task<HttpResponseMessage> Run([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "category/{name}")]HttpRequestMessage req, TraceWriter log, string name)
+        public static async Task<HttpResponseMessage> DeleteCategory([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "category/{name}")]HttpRequestMessage req, TraceWriter log, string name)
         {
             log.Info($"Deleting category: {name}");
 

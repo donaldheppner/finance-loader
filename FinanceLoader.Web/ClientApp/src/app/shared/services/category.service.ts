@@ -44,6 +44,14 @@ export class CategoryService {
     );
   }
 
+  deleteCategory(category: Category): Observable<any> {
+    console.log(`Deleting category: ${category.name}`);
+    return this.http.delete(this.url + '/' + encodeURI(category.name), httpOptions).pipe(
+      tap(_ => console.log(`deleted category: ${category.name}`)),
+      catchError(this.handleError<Category>('deleteCategory'))
+    );
+  }
+
   /**
    * Handle Http operation that failed.
    * Let the app continue.

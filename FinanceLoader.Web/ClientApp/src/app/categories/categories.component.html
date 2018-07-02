@@ -10,6 +10,18 @@
                             <button class="btn btn-default input-group-append" (click)="onEdit(cat)">
                                 <i class="fa fa-pencil"></i>
                             </button>
+                            <button class="btn btn-default input-group-append" (click)="cat.isDeleteEnabled=true">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                        <div *ngIf="cat.isDeleteEnabled" class="alert alert-warning text-center">
+                            Are you sure?<br />
+                            <button class="btn btn-danger" (click)="onDelete(cat)">
+                                <i class="fa fa-check"></i>
+                            </button>
+                            <button class="btn btn-default" (click)="cat.isDeleteEnabled=false">
+                                <i class="fa fa-times"></i>
+                            </button>
                         </div>
                     </li>
                 </div>
@@ -17,10 +29,10 @@
                     <li class="list-group-item p-0 border-0" (click)="onSelect(cat)">
                         <div class="input-group">
                             <input type="text" class="form-control input-sm" id="name" name="name" [(ngModel)]="cat.name" />
-                            <button class="btn btn-primary input-group-append" (click)="onSave(cat)">
+                            <button type="button" class="btn btn-primary input-group-append" (click)="onSave(cat)">
                                 <i class="fa fa-check"></i>
                             </button>
-                            <button class="btn btn-primary input-group-append" (click)="onCancelEdit(cat)">
+                            <button type="button" class="btn btn-primary input-group-append" (click)="onCancelEdit(cat)">
                                 <i class="fa fa-times"></i>
                             </button>
                         </div>

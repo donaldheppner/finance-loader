@@ -6,13 +6,13 @@ import { Category } from '../shared/models/category';
 
 class CategoryViewModel extends Category {
   isEditEnabled = false;
+  originalName = null;
 
   public constructor(init: Partial<CategoryViewModel>) {
     super();
     Object.assign(this, init);
+    this.originalName = init.name;
   }
-
-
 }
 
 @Component({
@@ -48,12 +48,22 @@ export class CategoriesComponent implements OnInit {
     this.categoryService.addCategory(category).subscribe();
   }
 
-  editCategory(category: CategoryViewModel): void {
+  onEdit(category: CategoryViewModel): void {
     category.isEditEnabled = true;
+  }
+
+  onSave(category: CategoryViewModel): void {
+    this.categoryService.updateCategory(category, category.originalName).subscribe();
+    category.isEditEnabled = false;
+    category.originalName = category.name;
+  }
+
+  onCancelEdit(category: CategoryViewModel): void {
+    category.isEditEnabled = false;
+    category.name = category.originalName;
   }
 
   onSelect(category: CategoryViewModel): void {
     this.selectedCategory = category;
   }
-
 }

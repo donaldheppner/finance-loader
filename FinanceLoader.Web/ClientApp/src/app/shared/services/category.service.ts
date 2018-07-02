@@ -31,8 +31,16 @@ export class CategoryService {
   addCategory(category: Category): Observable<any> {
     console.log(`Posting category: ${category.name}`);
     return this.http.post(this.url, category, httpOptions).pipe(
-      tap((category: Category) => console.log(`posted category: ${category.name}`)),
+      tap(_ => console.log(`posted category: ${category.name}`)),
       catchError(this.handleError<Category>('addCategory'))
+    );
+  }
+
+  updateCategory(category: Category, originalName: string): Observable<any> {
+    console.log(`Putting category: ${category.name}`);
+    return this.http.put(this.url + '/' + encodeURI(originalName), category, httpOptions).pipe(
+      tap(_ => console.log(`put category: ${category.name}`)),
+      catchError(this.handleError<Category>('updateCategory'))
     );
   }
 

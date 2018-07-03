@@ -2,70 +2,108 @@
   <span *ngIf="category">: {{category.name}}</span>
 </h4>
 <div *ngIf="category">
-  <!--p>{{diagnostic}}</p -->
-  <div class="row">
-    <div class="col-md-4">
-      <h6>Description</h6>
-    </div>
-    <div class="col-md-2">
-      <h6>Source</h6>
-    </div>
-    <div class="col-md-2">
-      <h6>Debit</h6>
-    </div>
-    <div class="col-md-2">
-      <h6>Credit</h6>
-    </div>
-    <div class="col-md-1">
-      <h6>Precedence</h6>
-    </div>
-    <div class="col-md-1">
-      <h6>...</h6>
-    </div>
-  </div>
-  <div *ngFor="let rule of rules" class="regularExpression">
-    <!-- read-only rule display -->
-    <div class="row" *ngIf="!rule.isEditEnabled">
-      <div class="col-md-4">{{rule.description}}</div>
-      <div class="col-md-2">{{rule.source}}</div>
-      <div class="col-md-2">{{rule.debitDisplayString}}</div>
-      <div class="col-md-2">{{rule.creditDisplayString}}</div>
-      <div class="col-md-1">{{rule.precedence}}</div>
-      <div class="col-md-1">
-        <i class="fa fa-pencil" (click)="onEditRule(rule.id)"></i>&nbsp;
-        <i class="fa fa-list-alt"></i>
-      </div>
-    </div>
-    <!-- edit rule display -->
-    <form #ruleForm="ngForm" *ngIf="rule.isEditEnabled">
-      <div class="row">
-        <div class="col-md-4">
-          <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
-        </div>
-        <div class="col-md-2">
-          <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
-        </div>
-        <div class="col-md-2">
-          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
-          placeholder="# &lt; x &lt; # || x = #"
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Source</th>
+        <th>Debit</th>
+        <th>Credit</th>
+        <th>Precedence</th>
+        <th>--</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let rule of rules" class="regularExpression p-1">
+        <ng-container *ngIf="!rule.isEditEnabled">
+          <td>{{rule.description}}
+            <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
+          </td>
+          <td>{{rule.source}}</td>
+          <td>{{rule.debitDisplayString}}</td>
+          <td>{{rule.creditDisplayString}}</td>
+          <td>{{rule.precedence}}</td>
+          <td>
+            <button type="button" class="btn btn-default py-0 px-1" (click)="onEdit(rule)">
+              <i class="fa fa-pencil"></i>
+            </button>&nbsp;
+            <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
+              <i class="fa fa-list-alt"></i>
+            </button>
+          </td>
+        </ng-container>
+        <ng-container *ngIf="rule.isEditEnabled">
+          <td>
+            <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
+            <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription"
+            />
+          </td>
+          <td>
+            <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
+          </td>
+          <td>
+            <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
+              placeholder="# &lt; x &lt; # || x = #" />
+          </td>
+          <td>
+            <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
+              placeholder="# &lt; x &lt; # || x = #" />
+          </td>
+          <td>
+            <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1"
+            />
+          </td>
+          <td>
+            <button type="button" class="btn btn-default py-0 px-1" (click)="onSave(rule)">
+              <i class="fa fa-check"></i>
+            </button>&nbsp;
+            <button type="button" class="btn btn-default py-0 px-1" (click)="onCancel(rule)">
+              <i class="fa fa-times"></i>
+            </button>&nbsp;
+            <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
+              <i class="fa fa-list-alt"></i>
+            </button>
+          </td>
+        </ng-container>
+      </tr>
+      <tr>
+        <td colspan="6"><h5>New Rule:</h5></td>
+      </tr>
+      <tr>
+        <td>
+          <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="newRule.description" />
+          <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="newRule.notDescription"
           />
-        </div>
-        <div class="col-md-2">
-          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
-          placeholder="# &lt; x &lt; # || x = #"
+        </td>
+        <td>
+          <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="newRule.source" />
+        </td>
+        <td>
+          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="newRule.debitDisplayString"
+            placeholder="# &lt; x &lt; # || x = #" />
+        </td>
+        <td>
+          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="newRule.creditDisplayString"
+            placeholder="# &lt; x &lt; # || x = #" />
+        </td>
+        <td>
+          <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="newRule.precedence" min="1"
           />
-        </div>
-        <div class="col-md-1">
-            <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1" />
-        </div>
-        <div class="col-md-1">
-          <i class="fa fa-check" (click)="onSaveRule(rule.id)"></i>&nbsp;
-          <i class="fa fa-times" (click)="onCancelEditRule(rule.id)"></i>&nbsp;
-          <i class="fa fa-list-alt"></i>
-        </div>
-      </div>
-    </form>
-  </div>
+        </td>
+        <td>
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onCreate(newRule)">
+            <i class="fa fa-check"></i>
+          </button>&nbsp;
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelCreate()">
+            <i class="fa fa-times"></i>
+          </button>&nbsp;
+          <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(newRule)">
+            <i class="fa fa-list-alt"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 <div *ngIf="!category">
   No category selected

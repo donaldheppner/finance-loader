@@ -24,10 +24,10 @@ namespace FinanceLoader.Functions.Values
         public string NotDescription { get; set; }
         [JsonProperty("source")]
         public string Source { get; set; }
-        [JsonProperty("credit")]
-        public ValueConstraintValue Credit { get; set; }
         [JsonProperty("debit")]
         public ValueConstraintValue Debit { get; set; }
+        [JsonProperty("credit")]
+        public ValueConstraintValue Credit { get; set; }
         [JsonProperty("balance")]
         public ValueConstraintValue Balance { get; set; }
         [JsonProperty("tags")]

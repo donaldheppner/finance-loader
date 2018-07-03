@@ -57,15 +57,15 @@ class RuleViewModel extends Rule {
   private getValueFromDisplayString(value: string): ValueRule {
     let result: ValueRule;
 
-    if(value) {
+    if (value) {
       result = new ValueRule;
-      if(this.minRegex.test(value)) {
+      if (this.minRegex.test(value)) {
         result.min = +this.minRegex.exec(value)[1];      // grab first capture
       }
-      if(this.maxRegex.test(value)) {
+      if (this.maxRegex.test(value)) {
         result.max = +this.maxRegex.exec(value)[1];
       }
-      if(this.valueRegex.test(value)) {
+      if (this.valueRegex.test(value)) {
         result.value = +this.valueRegex.exec(value)[1];
       }
     }
@@ -84,6 +84,8 @@ export class RuleComponent implements OnInit {
 
   fetchedRules: Rule[];
   rules: RuleViewModel[] = [];
+  editingRule: RuleViewModel;
+  newRule: RuleViewModel = new RuleViewModel(new Rule());
 
   get diagnostic() { return JSON.stringify(this.rules); }
 
@@ -94,39 +96,83 @@ export class RuleComponent implements OnInit {
     if (value) {
       console.log('setting category to: ' + value.name);
       this._category = value;
-      this.updateRules(value);
+      this.getRules(value);
     }
   }
 
   constructor(private ruleService: RuleService) { }
 
-  ngOnInit() {
-  }
-
-  onEditRule(id: string) {
-    let rule = this.rules.find(r => r.id == id);
-    rule.isEditEnabled = true;
-  }
-
-  onCancelEditRule(id: string) {
-    let i = this.rules.findIndex(r => r.id == id);
-    if(i >= 0) {
-      this.rules[i] = new RuleViewModel(this.fetchedRules[i]);  // also sets editable to false
+  private restoreRule(rule: RuleViewModel) {
+    let fetchedIndex = this.fetchedRules.findIndex(r=>r.id === rule.id);
+    let index = this.rules.findIndex(r=>r.id === rule.id);
+    if (fetchedIndex >= 0 && index >= 0) {
+      this.rules[index] = new RuleViewModel(this.fetchedRules[fetchedIndex]);  // also sets editable to false
     }
   }
 
-  onSaveRule(id: string) {
-    let rule = this.rules.find(r => r.id == id);
-    // TODO: SAVE RULE
+  private getFetchedRule(rule: Rule) {
+    let i = this.fetchedRules.findIndex(r=>r.id === rule.id);
+    if (i >= 0) {
+      return this.fetchedRules[i];
+    }
+    else return null;
+  }
+
+  private updateFetchedRule(rule: RuleViewModel) {
+    let fetchedIndex = this.fetchedRules.findIndex(r=>r.id === rule.id);
+    let index = this.rules.findIndex(r=>r.id === rule.id);
+    if (fetchedIndex >= 0 && index >= 0) {
+      this.fetchedRules[index] = rule;
+    }
+  }
+
+  ngOnInit() {
+  }
+
+  onEdit(rule: RuleViewModel) {
+    if(this.editingRule) {
+      this.restoreRule(this.editingRule);
+    }
+    rule.isEditEnabled = true;
+    this.editingRule = rule;
+  }
+
+  onCancel(rule: RuleViewModel) {
+    this.restoreRule(rule);
+  }
+
+  onSave(rule: RuleViewModel) {
+    if(!rule.equals(this.getFetchedRule(rule))) {
+      this.ruleService.updateRule(rule).subscribe();
+      this.updateFetchedRule(rule);
+    }
+
     rule.isEditEnabled = false;
   }
 
-  updateRules(category: Category): void {
+  onCancelCreate() {
+    this.newRule = new RuleViewModel(new Rule());
+  }
+
+  onCreate(rule: RuleViewModel) {
+    rule.category = this._category.name;
+    if(!rule.equals(this.getFetchedRule(rule))) {
+      this.ruleService.createRule(rule).subscribe((r: Rule)=> {
+        this.fetchedRules.push(r);
+        this.rules.push(new RuleViewModel(r))
+        this.newRule = new RuleViewModel(new Rule());
+      });
+    }
+
+    rule.isEditEnabled = false;
+  }
+
+
+  getRules(category: Category): void {
     this.ruleService.getRules(category.name).subscribe(rules => {
       this.rules = rules.map(rule => new RuleViewModel(rule));
       this.fetchedRules = rules;
     });
-    console.log('rules updated');
+    console.log('rules fetched');
   }
-
 }

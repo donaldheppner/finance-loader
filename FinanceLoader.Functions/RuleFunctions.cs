@@ -102,8 +102,7 @@ namespace FinanceLoader.Functions
 
                     log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 
-                    result = req.CreateResponse(HttpStatusCode.Created,
-                        GetRuleUri(req, rule));
+                    result = req.CreateResponse(HttpStatusCode.Created, rule);
                 }
                 catch (StorageException storageException)
                 {
@@ -134,8 +133,9 @@ namespace FinanceLoader.Functions
                     log.Info($"Updating rule: {rule.RuleId}");
                     try
                     {
-                        var tableResult = await AzureTableHelper.Replace(RuleTable.TableName,
-                            RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+                        var ruleTable = RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule);
+                        ruleTable.ETag = "*";
+                        var tableResult = await AzureTableHelper.Replace(RuleTable.TableName, ruleTable);
 
                         log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 

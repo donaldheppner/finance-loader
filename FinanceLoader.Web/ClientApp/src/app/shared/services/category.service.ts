@@ -28,7 +28,7 @@ export class CategoryService {
     );
   }
 
-  addCategory(category: Category): Observable<any> {
+  createCategory(category: Category): Observable<any> {
     console.log(`Posting category: ${category.name}`);
     return this.http.post(this.url, category, httpOptions).pipe(
       tap(_ => console.log(`posted category: ${category.name}`)),

@@ -1,29 +1,66 @@
 import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 import { Observable, of } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
 
 import { Rule } from '../models/rule';
+import { environment } from '../../../environments/environment';
 
-const RULES: Rule[] = [
-  { id: "01", category: "Gas", description: "Shell Gas", debit: { "min": 5, "max": 10, "value": 7 }, credit: { "min": 5, "max": null, "value": null }, balance: null, source: "Chase Credit", precedence: 1, tags: ["Auto"] },
-  { id: "02", category: "Gas", description: "Exxon", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: ["Auto"] },
-  { id: "03", category: "Gas", description: "Sheetz", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: ["Auto"] },
-  { id: "04", category: "Gas", description: "Loves", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: ["Auto"] },
-  { id: "05", category: "Gas", description: "Flying J", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: ["Auto"] },
-  { id: "06", category: "Gas", description: "BP", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: ["Auto"] },
-  { id: "07", category: "Groceries", description: "Walmart", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: [] },
-  { id: "08", category: "Groceries", description: "Costco", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: [] },
-  { id: "09", category: "Groceries", description: "Harris Teeter", debit: null, credit: null, balance: null, source: "Chase Credit", precedence: 1, tags: [] }
-];
+const httpOptions = {
+  headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+};
 
 @Injectable({
   providedIn: 'root'
 })
 export class RuleService {
 
-  constructor() { }
+  private url = environment.serviceEndpoint + '/api/rule';
 
-  getRules(categoryName: string): Observable<Rule[]> {
-    return of(RULES.filter(rule => rule.category === categoryName));
+  constructor(private http: HttpClient) { }
+
+  getRules(category: string): Observable<Rule[]> {
+    console.log(`Getting rules for category: ${category}`);
+    return this.http.get<Rule[]>(this.url + "?category=" + encodeURI(category)).pipe(
+      tap(_ => console.log('fetched rules')),
+      catchError(this.handleError('getRules', []))
+    );
+  }
+
+  updateRule(rule: Rule) {
+    console.log(`Putting rule: ${rule.id}`);
+    return this.http.put(this.url + '/' + rule.id, rule, httpOptions).pipe(
+      tap(_ => console.log(`put rule: ${rule.id}`)),
+      catchError(this.handleError<Rule>('updateRule'))
+    );
+  }
+
+  createRule(rule: Rule) :  Observable<Rule> {
+    console.log(`Posting rule for category: ${rule.category}`);
+    return this.http.post<Rule>(this.url, rule, httpOptions)
+      .pipe(map((rule: Rule) => {
+        return rule;
+      }), catchError(this.handleError<Rule>('createRule')));
+  }
+
+  /**
+   * Handle Http operation that failed.
+   * Let the app continue.
+   * @param operation - name of the operation that failed
+   * @param result - optional value to return as the observable result
+   */
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
+
+      // TODO: send the error to remote logging infrastructure
+      console.error(error); // log to console instead
+
+      // TODO: better job of transforming error for user consumption
+      console.log(`${operation} failed: ${error.message}`);
+
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
   }
 }

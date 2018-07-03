@@ -10,6 +10,9 @@ export class Rule {
     /** RegEx for transaction description */
     description: string;
 
+    /** RegEx for transaction description (not match) */
+    notDescription: string;
+
     /** RegEx for transaction source */
     source: string;
 
@@ -22,4 +25,22 @@ export class Rule {
 
     /** Tags to apply if the rule matches */
     tags: string[];
+
+    public equals(rule: Rule): boolean {
+        return rule != null &&
+            rule.id === this.id &&
+            rule.category === this.category &&
+            rule.description === this.description &&
+            rule.notDescription === this.notDescription &&
+            rule.source === this.source &&
+            this.valueEquals(rule.debit, this.debit) &&
+            this.valueEquals(rule.credit, this.credit) &&
+            this.valueEquals(rule.balance, this.balance) &&
+            rule.precedence == this.precedence;
+    }
+
+    private valueEquals(one: ValueRule, two: ValueRule) {
+        return one === two ||
+            (one != null && two != null && one.Equals(two));
+    }
 }

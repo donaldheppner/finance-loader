@@ -39,14 +39,14 @@ export class CategoriesComponent implements OnInit {
     );
   }
 
-  addCategory(name: string): void {
+  onCreate(name: string): void {
     name = name.trim();
     if (!name) { return; }
 
     var category = new Category();
     category.name = name;
     this.categories.push(new CategoryViewModel(category));
-    this.categoryService.addCategory(category).subscribe();
+    this.categoryService.createCategory(category).subscribe();
   }
 
   onEdit(category: CategoryViewModel): void {

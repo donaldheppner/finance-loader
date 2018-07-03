@@ -44,7 +44,7 @@
         <h6>Add Category</h6>
         <div class="input-group">
             <input type="text" class="form-control input-sm" #categoryName placeholder="Category Name" />
-            <button class="btn btn-primary input-group-append" (click)="addCategory(categoryName.value); categoryName.value=''">Add</button>
+            <button class="btn btn-primary input-group-append" (click)="onCreate(categoryName.value); categoryName.value=''">Add</button>
         </div>
     </div>
     <div class="col-lg-10 text-xs-center">

@@ -13,6 +13,7 @@ const routes: Routes = [
     { path: 'fetch-data', component: FetchDataComponent },
     //{ path: '', loadChildren: './layout/layout.module#LayoutModule', canActivate: [AuthGuard] },
     { path: 'categories', loadChildren: './categories/categories.module#CategoriesModule' },
+    { path: 'transactions', loadChildren: './transactions/transactions.module#TransactionsModule' },
     // { path: 'not-found', loadChildren: './not-found/not-found.module#NotFoundModule' },
     // { path: '**', redirectTo: 'not-found' }
 ];

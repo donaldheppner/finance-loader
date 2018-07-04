@@ -18,6 +18,7 @@ namespace FinanceLoader.Functions.Rules
         public List<string> Tags { get; set; }
         public List<string> TagsOverride { get; set; }
         public ITransactionRule MatchedRule { get; private set; }
+        public string Raw { get; set; }
 
         /// <summary>
         /// 

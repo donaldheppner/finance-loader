@@ -7,7 +7,6 @@ using FinanceLoader.Functions.Values;
 using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage.Table;
-using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions
 {
@@ -87,13 +86,18 @@ namespace FinanceLoader.Functions
         // returns the item from the proposed values that matches the existing value
         private static TransactionValue Match(TransactionTable existing, List<TransactionValue> proposed)
         {
-            const double tolerance = 0.001;
-
             return proposed.FirstOrDefault(p =>
                 p.TransactionDate == existing.TransactionDate &&
                 p.Description == existing.Description &&
-                Math.Abs((double)p.Credit - existing.Credit) < tolerance &&
-                Math.Abs((double)p.Debit - existing.Debit) < tolerance);
+                MatchDouble((double?)p.Credit, existing.Credit) &&
+                MatchDouble((double?)p.Debit, existing.Debit));
+        }
+
+        private static bool MatchDouble(double? one, double? two)
+        {
+            const double tolerance = 0.001;
+            return (one == null && two == null) ||
+                   (one != null && two != null && Math.Abs(one.Value - two.Value) < tolerance);
         }
 
         private static string BuildDeduplicationQuery(string userId, IEnumerable<TransactionValue> transactions)
@@ -113,13 +117,18 @@ namespace FinanceLoader.Functions
                     QueryComparisons.Equal, transaction.TransactionDate),
                 TableQuery.GenerateFilterCondition(nameof(TransactionTable.Description), QueryComparisons.Equal,
                     transaction.Description),
-                TableQuery.GenerateFilterConditionForDouble(nameof(TransactionTable.Debit), QueryComparisons.Equal,
-                    (double)transaction.Debit),
-                TableQuery.GenerateFilterConditionForDouble(nameof(TransactionTable.Credit), QueryComparisons.Equal,
-                    (double)transaction.Credit)
+                GenerateConditionForDouble(nameof(TransactionTable.Debit), (double?)transaction.Debit),
+                GenerateConditionForDouble(nameof(TransactionTable.Credit), (double?)transaction.Credit)
             };
 
             return AzureTableHelper.AggregateCondition(queryTerms, TableOperators.And);
+        }
+
+        private static string GenerateConditionForDouble(string name, double? value)
+        {
+            return value != null
+                ? TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, value.Value)
+                : TableQuery.GenerateFilterCondition(name, QueryComparisons.Equal, null);
         }
     }
 }

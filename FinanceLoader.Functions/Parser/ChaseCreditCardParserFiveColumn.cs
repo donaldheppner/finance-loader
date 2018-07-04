@@ -45,7 +45,8 @@ namespace FinanceLoader.Functions.Parser
                 Description = row[3],
                 Debit = amount < 0 ? -amount : 0,
                 Credit = amount >= 0 ? amount : 0,
-                Source = Source
+                Source = Source,
+                Raw = line
             };
         }
     }

@@ -9,7 +9,6 @@ using FinanceLoader.Functions.Values;
 using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
-using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions
 {

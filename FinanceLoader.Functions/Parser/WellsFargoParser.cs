@@ -33,7 +33,8 @@ namespace FinanceLoader.Functions.Parser
                 Credit = amount >= 0 ? amount : 0,
                 Balance = 0,
                 Description = description,
-                Source = Source
+                Source = Source,
+                Raw = line
             };
         }
     }

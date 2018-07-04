@@ -40,7 +40,8 @@ namespace FinanceLoader.Functions.Parser
                 Description = description,
                 Debit = debit,
                 Credit = credit,
-                Source = Source
+                Source = Source,
+                Raw = line
             };
         }
     }

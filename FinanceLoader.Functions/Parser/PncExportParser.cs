@@ -41,7 +41,8 @@ namespace FinanceLoader.Functions.Parser
                 Credit = credit,
                 Balance = balance,
                 Description = description,
-                Source = Source
+                Source = Source,
+                Raw = line
             };
         }
     }

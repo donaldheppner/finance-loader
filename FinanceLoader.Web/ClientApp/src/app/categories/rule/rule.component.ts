@@ -102,6 +102,14 @@ export class RuleComponent implements OnInit {
 
   constructor(private ruleService: RuleService) { }
 
+  private getRules(category: Category): void {
+    this.ruleService.getRules(category.name).subscribe(rules => {
+      this.rules = rules.map(rule => new RuleViewModel(rule));
+      this.fetchedRules = rules;
+    });
+    console.log('rules fetched');
+  }
+
   private restoreRule(rule: RuleViewModel) {
     let fetchedIndex = this.fetchedRules.findIndex(r=>r.id === rule.id);
     let index = this.rules.findIndex(r=>r.id === rule.id);
@@ -167,12 +175,7 @@ export class RuleComponent implements OnInit {
     rule.isEditEnabled = false;
   }
 
-
-  getRules(category: Category): void {
-    this.ruleService.getRules(category.name).subscribe(rules => {
-      this.rules = rules.map(rule => new RuleViewModel(rule));
-      this.fetchedRules = rules;
-    });
-    console.log('rules fetched');
+  getTransactionsForRule(rule: RuleViewModel) {
+    
   }
 }

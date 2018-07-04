@@ -27,8 +27,8 @@ namespace FinanceLoader.Functions.Parser
             var row = CsvUtil.ParseLine(line);
             var transactionDate = DateTime.ParseExact(row[0], @"MM/dd/yyyy", CultureInfo.InvariantCulture);
             var description = row[1];
-            var debit = string.IsNullOrEmpty(row[2]) ? 0 : decimal.Parse(row[2]);
-            var credit = string.IsNullOrEmpty(row[3]) ? 0 : decimal.Parse(row[3]);
+            var debit = string.IsNullOrEmpty(row[2]) ? (decimal?)null : decimal.Parse(row[2]);
+            var credit = string.IsNullOrEmpty(row[3]) ? (decimal?)null : decimal.Parse(row[3]);
             var balance = decimal.Parse(row[4]);
 
             return new TransactionValue

@@ -1,44 +1,50 @@
 import { Injectable } from '@angular/core';
-import { Transaction } from '../models/transaction';
-import { Observable, of } from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
-const TRANSACTIONS: Transaction[] = [
-  {
-    id: "01", date: 20180619, description: "Shell Gas", debit: 30.61, credit: null,
-    balance: 10010.68, isDeleted: false, category: "Gas", categoryOverride: null, tags: ["Auto"], tagsOverride: null,
-    raw: "RAW TRANSACTION", source: "Chase"
-  },
-  {
-    id: "02", date: 20180619, description: "Exxon", debit: 29.64, credit: null,
-    balance: 10045.89, isDeleted: false, category: "Gas", categoryOverride: null, tags: ["Auto"], tagsOverride: null,
-    raw: "RAW TRANSACTION", source: "Chase"
-  },
-  {
-    id: "03", date: 20180619, description: "BP", debit: 28.45, credit: null,
-    balance: 10090.32, isDeleted: false, category: "Gas", categoryOverride: null, tags: ["Auto"], tagsOverride: null,
-    raw: "RAW TRANSACTION", source: "Chase"
-  },
-  {
-    id: "04", date: 20180619, description: "Home Depot", debit: 334.97, credit: null,
-    balance: 9056.12, isDeleted: false, category: "Hard Goods", categoryOverride: null, tags: ["Auto"], tagsOverride: null,
-    raw: "RAW TRANSACTION", source: "Chase"
-  },
-  {
-    id: "05", date: 20180619, description: "Best Buy", debit: 135.69, credit: null,
-    balance: 8790.12, isDeleted: false, category: "Hard Goods", categoryOverride: null, tags: ["Auto"], tagsOverride: null,
-    raw: "RAW TRANSACTION", source: "Chase"
-  }
-];
+import { Observable, of } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
+
+import { Transaction } from '../models/transaction';
+import { environment } from '../../../environments/environment';
+
+const httpOptions = {
+  headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+};
 
 @Injectable({
   providedIn: 'root'
 })
 export class TransactionService {
 
-  constructor() { }
+  private url = environment.serviceEndpoint + '/api/transactions';
+
+  constructor(private http: HttpClient) { }
 
   getTransactions(): Observable<Transaction[]> {
-    return of(TRANSACTIONS);
+    console.log('Getting all tranasctions');
+    return this.http.get<Transaction[]>(this.url).pipe(
+      tap(_ => console.log('fetched transactions')),
+      catchError(this.handleError('getTransactions', []))
+    );
   }
+  
+  /**
+   * Handle Http operation that failed.
+   * Let the app continue.
+   * @param operation - name of the operation that failed
+   * @param result - optional value to return as the observable result
+   */
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
 
+      // TODO: send the error to remote logging infrastructure
+      console.error(error); // log to console instead
+
+      // TODO: better job of transforming error for user consumption
+      console.log(`${operation} failed: ${error.message}`);
+
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
+  }
 }

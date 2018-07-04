@@ -1,6 +1,6 @@
 export class Transaction {
     id: string;
-    date: number;
+    transactionDate: number;
     description: string;
     debit: number;
     credit: number;

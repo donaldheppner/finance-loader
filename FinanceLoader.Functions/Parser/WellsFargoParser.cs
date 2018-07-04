@@ -29,8 +29,8 @@ namespace FinanceLoader.Functions.Parser
             return new TransactionValue
             {
                 TransactionDate = ParserUtil.GetDate(transactionDate),
-                Debit = amount < 0 ? -amount : 0,
-                Credit = amount >= 0 ? amount : 0,
+                Debit = amount < 0 ? (decimal?)-amount : null,
+                Credit = amount >= 0 ? (decimal?)amount : null,
                 Balance = 0,
                 Description = description,
                 Source = Source,

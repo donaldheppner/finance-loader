@@ -26,10 +26,10 @@ namespace FinanceLoader.Functions.Parser
             var description = row[1];
 
             var debitString = row[2].TrimStart('$');
-            var debit = string.IsNullOrEmpty(debitString) ? 0 : decimal.Parse(debitString);
+            var debit = string.IsNullOrEmpty(debitString) ? (decimal?)null : decimal.Parse(debitString);
 
             var creditString = row[3].TrimStart('$');
-            var credit = string.IsNullOrEmpty(creditString) ? 0 : decimal.Parse(creditString);
+            var credit = string.IsNullOrEmpty(creditString) ? (decimal?)null : decimal.Parse(creditString);
 
             var balanceString = row[4].TrimStart('$');
             var balance = decimal.Parse(balanceString);

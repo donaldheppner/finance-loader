@@ -43,8 +43,8 @@ namespace FinanceLoader.Functions.Parser
             {
                 TransactionDate = ParserUtil.GetDate(DateTime.ParseExact(row[1], @"MM/dd/yyyy", CultureInfo.InvariantCulture)),
                 Description = row[3],
-                Debit = amount < 0 ? -amount : 0,
-                Credit = amount >= 0 ? amount : 0,
+                Debit = amount < 0 ? (decimal?)-amount : null,
+                Credit = amount >= 0 ? (decimal?)amount : null,
                 Source = Source,
                 Raw = line
             };

@@ -137,8 +137,23 @@ namespace FinanceLoader.Functions
             return queryResult.Result as T;
         }
 
-        public static async Task<TableResult> Insert<T>(string tableName, T entity) where T : ITableEntity
+        private static void HandleETag<T>(T entity) where T : class, ITableEntity
         {
+            if (entity.ETag == null) entity.ETag = "*";
+        }
+
+        private static void HandleETags<T>(IEnumerable<T> entity) where T : class, ITableEntity
+        {
+            foreach (var e in entity)
+            {
+                if (e.ETag == null) e.ETag = "*";
+            }
+        }
+
+        public static async Task<TableResult> Insert<T>(string tableName, T entity) where T : class, ITableEntity
+        {
+            HandleETag(entity);
+
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Insert(entity));
         }
@@ -147,8 +162,10 @@ namespace FinanceLoader.Functions
         /// Inserts entities in batches of 100; all must have the same partition key
         /// </summary>
         /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> Insert<T>(string tableName, List<T> entities) where T : ITableEntity
+        public static async Task<List<TableResult>> Insert<T>(string tableName, List<T> entities) where T : class, ITableEntity
         {
+            HandleETags(entities);
+
             const int batchSize = 100;
 
             var results = new List<TableResult>();
@@ -186,8 +203,10 @@ namespace FinanceLoader.Functions
         /// TODO: this a copy and paste of Insert except for the table operation
         /// </summary>
         /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> InsertOrMerge<T>(string tableName, List<T> entities) where T : ITableEntity
+        public static async Task<List<TableResult>> InsertOrMerge<T>(string tableName, List<T> entities) where T : class, ITableEntity
         {
+            HandleETags(entities);
+
             const int batchSize = 100;
 
             var results = new List<TableResult>();
@@ -219,26 +238,34 @@ namespace FinanceLoader.Functions
             return results;
         }
 
-        public static async Task<TableResult> Merge<T>(string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Merge<T>(string tableName, T entity) where T : class, ITableEntity
         {
+            HandleETag(entity);
+
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Merge(entity));
         }
 
-        public static async Task<TableResult> InsertOrReplace<T>(string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> InsertOrReplace<T>(string tableName, T entity) where T : class, ITableEntity
         {
+            HandleETag(entity);
+
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
         }
 
-        public static async Task<TableResult> Replace<T>(string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Replace<T>(string tableName, T entity) where T : class, ITableEntity
         {
+            HandleETag(entity);
+
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Replace(entity));
         }
 
-        public static async Task<TableResult> Delete<T>(string tableName, T entity) where T : ITableEntity
+        public static async Task<TableResult> Delete<T>(string tableName, T entity) where T : class, ITableEntity
         {
+            HandleETag(entity);
+
             var table = GetTable(tableName);
             return await table.ExecuteAsync(TableOperation.Delete(entity));
         }

@@ -3,6 +3,27 @@ using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Functions.Tables
 {
+    /// <summary>
+    ///  Used in merging in value changes
+    /// </summary>
+    public class TransactionOverrideTable : TableEntity
+    {
+        public const string TableName = "Transaction";
+
+        public TransactionOverrideTable()
+        {
+        }
+
+        public TransactionOverrideTable(string partitionKey, string rowKey, string categoryOverride, string[] tagsOverride) : base(partitionKey, rowKey)
+        {
+            CategoryOverride = categoryOverride;
+            TagsOverride = JsonUtil.ToJsonString(tagsOverride);
+        }
+
+        public string CategoryOverride { get; set; }
+        public string TagsOverride { get; set; }
+    }
+
     public class TransactionTable : TableEntity
     {
         public const string TableName = "Transaction";

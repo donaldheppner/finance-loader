@@ -6,9 +6,7 @@ export class Transaction {
     credit: number;
     balance: number;
     isDeleted: boolean;
-    category: string;
     categoryOverride: string;
-    tags: string[];
     tagsOverride: string[];
     raw: string;
     source: string;

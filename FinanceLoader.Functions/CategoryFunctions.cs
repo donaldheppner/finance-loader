@@ -42,7 +42,7 @@ namespace FinanceLoader.Functions
             try
             {
                 // delete the category
-                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, name) { ETag = "*" });
+                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, name));
                 log.Verbose($"Category deleted as part of update: {tableResult.HttpStatusCode}");
 
                 // create a new category
@@ -112,7 +112,7 @@ namespace FinanceLoader.Functions
             int statusCode;
             try
             {
-                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, name) { ETag = "*" });
+                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, name));
                 statusCode = tableResult.HttpStatusCode;
 
                 log.Info($"Deleted category: {name}");

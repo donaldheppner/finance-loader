@@ -14,11 +14,14 @@ using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage.Table;
+using Newtonsoft.Json;
 
 namespace FinanceLoader.Functions
 {
     public static class TransactionFunctions
     {
+        #region Transaction CRUD
+
         [FunctionName("ReadTransactions")]
         public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
@@ -30,7 +33,29 @@ namespace FinanceLoader.Functions
             return req.CreateResponse(HttpStatusCode.OK, result.Select(t => t.ToValue()));
         }
 
-        #region Process Transactions (Queue Trigger)
+        public class TransactionOverrideValue
+        {
+            [JsonProperty("category")]
+            public string CategoryOverride { get; set; }
+
+            [JsonProperty("tags")]
+            public string[] TagsOverride { get; set; }
+        }
+
+        [FunctionName("UpdateTransaction")]
+        public static async Task<HttpResponseMessage> UpdateTransaction([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "transaction/{id}")]HttpRequestMessage req, TraceWriter log, string id)
+        {
+            var overrides = await req.Content.ReadAsAsync<TransactionOverrideValue>();
+
+            var result = await AzureTableHelper.Merge(TransactionOverrideTable.TableName,
+                new TransactionOverrideTable(AuthenticationUtil.NameIdentifier, id, overrides.CategoryOverride, overrides.TagsOverride));
+
+            return req.CreateResponse((HttpStatusCode) result.HttpStatusCode);
+        }
+
+        #endregion
+
+        #region Process Transactions (Queue Trigger) Deduplicate and Load
 
         /// <summary>
         /// Takes transactions from the queue, deduplicates them, and loads them into the transactions table
@@ -153,7 +178,7 @@ namespace FinanceLoader.Functions
 
         #endregion
 
-        #region Queue Transactions (Queue Trigger)
+        #region Queue Transactions (Queue Trigger) Puts raw records in queue
 
         /// <summary>
         /// Aggregates transactions into sets whose total serialized length does not exceed the limit of a queue message

@@ -1,12 +1,22 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { TransactionService } from '../../services/transaction.service';
 import { Transaction } from '../../models/transaction';
+import { CategoryService } from '../../services/category.service';
+import { Category } from '../../models/category';
 
 class TransactionViewModel extends Transaction {
   public constructor(init: Partial<TransactionViewModel>) {
     super();
     Object.assign(this, init);
+    this.originalCategoryOverride = init.categoryOverride;
+    this.originalTagsOverride = init.tagsOverride;
   }
+
+  isUpdateCategoryEnabled: boolean = false;
+  isUpdateTagsEnabled: boolean = false;
+
+  originalCategoryOverride: string;
+  originalTagsOverride: string[];
 }
 
 @Component({
@@ -25,22 +35,49 @@ export class TransactionsComponent implements OnInit {
   }
 
   txns: TransactionViewModel[];
+  categories: string[]
 
-  constructor(private transactionService: TransactionService) { }
+  constructor(private transactionService: TransactionService, private categoryService: CategoryService) { }
 
   ngOnInit() {
-    if(!this._transactions)
-    {
+    if (!this._transactions) {
       this.getTransactions();
     }
+    this.getCategories();
   }
 
   private getTransactions() {
     this.transactionService.getTransactions().subscribe(
       (transactions: Transaction[]) => {
-        this.txns = transactions.map(t=> new TransactionViewModel(t));
+        this.txns = transactions.map(t => new TransactionViewModel(t));
         this._transactions = transactions;
         console.log('Transactions fetched');
       });
+  }
+
+  private getCategories() {
+    this.categoryService.getCategories().subscribe((categories: Category[]) => this.categories = categories.map(c => c.name));
+  }
+
+  onUpdateCategory(transaction: TransactionViewModel) {
+    this.transactionService.updateTransaction(transaction).subscribe(_ => transaction.originalCategoryOverride = transaction.categoryOverride);
+  }
+
+  onCancelUpdateCategory(transaction: TransactionViewModel) {
+    transaction.categoryOverride = transaction.originalCategoryOverride;
+  }
+
+  onAddTag(transaction: TransactionViewModel, tag: string) {
+    if (transaction.tagsOverride) transaction.tagsOverride.push(tag);
+    else transaction.tagsOverride = [tag];
+
+    transaction.isUpdateTagsEnabled = false;
+
+    this.transactionService.updateTransaction(transaction).subscribe(_ => transaction.originalTagsOverride = transaction.tagsOverride);
+  }
+
+  onDeleteTag(transaction: TransactionViewModel, tag: string) {
+    transaction.tagsOverride.splice(transaction.tagsOverride.indexOf(tag), 1);
+    this.transactionService.updateTransaction(transaction).subscribe(_ => transaction.originalTagsOverride = transaction.tagsOverride);
   }
 }

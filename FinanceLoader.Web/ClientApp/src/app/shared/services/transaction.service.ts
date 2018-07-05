@@ -7,10 +7,22 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { Transaction } from '../models/transaction';
 import { environment } from '../../../environments/environment';
 import { Rule } from '../models/rule';
+import { transition } from '@angular/animations';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
 };
+
+class TransactionOverrides {
+
+  constructor(category: string, tags: string[]) {
+    this.category = category;
+    this.tags = tags;
+  }
+
+  category: string;
+  tags: string[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -32,11 +44,20 @@ export class TransactionService {
   getTransactionsForRule(rule: Rule): Observable<Transaction[]> {
     console.log('Getting tranasctions for rule');
     return this.http.post<Transaction[]>(this.url + '/testRule', rule, httpOptions).pipe(
-      tap(_ => console.log('fetched transactions')),
-      catchError(this.handleError('getTransactions', []))
+      tap(_ => console.log('fetched transactions for rule')),
+      catchError(this.handleError('getTransactionsForRule', []))
     );
   }
     
+  updateTransaction(transaction: Transaction): Observable<any> {
+    console.log(`Updating overrides for transaction ${transaction.id}`);
+    let overrides = new TransactionOverrides(transaction.categoryOverride, transaction.tagsOverride);
+    return this.http.put<Transaction[]>(this.url + '/' + encodeURI(transaction.id), overrides, httpOptions).pipe(
+      tap(_ => console.log('updated transaction overrides')),
+      catchError(this.handleError('updateTransaction', []))
+    );
+  }
+
   /**
    * Handle Http operation that failed.
    * Let the app continue.

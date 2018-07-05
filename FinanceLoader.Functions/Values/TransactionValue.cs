@@ -7,7 +7,7 @@ namespace FinanceLoader.Functions.Values
     /// </summary>
     public class TransactionValue
     {
-        [JsonProperty("transactionId")]
+        [JsonProperty("id")]
         public string TransactionId { get; set; }
 
         [JsonProperty("transactionDate")]

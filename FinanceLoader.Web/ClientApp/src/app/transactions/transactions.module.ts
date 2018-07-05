@@ -3,14 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { TransactionsRoutingModule } from './transactions-routing.module';
-import { TransactionsComponent } from './transactions.component';
+import { SharedModule } from '../shared/components/shared.module';
 
 @NgModule({
   imports: [
     CommonModule,
     TransactionsRoutingModule,
-    FormsModule
+    FormsModule,
+    SharedModule
   ],
-  declarations: [TransactionsComponent]
+  declarations: []
 })
 export class TransactionsModule { }

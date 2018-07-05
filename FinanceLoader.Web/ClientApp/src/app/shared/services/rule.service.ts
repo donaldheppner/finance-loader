@@ -44,6 +44,14 @@ export class RuleService {
       }), catchError(this.handleError<Rule>('createRule')));
   }
 
+  deleteRule(rule: Rule): Observable<any> {
+    console.log(`Deleting rule: ${rule.id}`);
+    return this.http.delete(this.url + '/' + encodeURI(rule.id), httpOptions).pipe(
+      tap(_ => console.log(`deleted rule: ${rule.id}`)),
+      catchError(this.handleError<Rule>('deleteRule'))
+    );
+  }
+
   /**
    * Handle Http operation that failed.
    * Let the app continue.

@@ -2,9 +2,11 @@ import { Component, OnInit, Input } from '@angular/core';
 
 import { Category } from '../../shared/models/category';
 import { Rule } from '../../shared/models/rule';
+import { Transaction } from '../../shared/models/transaction';
 import { ValueRule } from '../../shared/models/value-rule';
 
 import { RuleService } from '../../shared/services/rule.service';
+import { TransactionService } from '../../shared/services/transaction.service';
 
 class RuleViewModel extends Rule {
 
@@ -18,6 +20,7 @@ class RuleViewModel extends Rule {
   }
 
   isEditEnabled: boolean = false;
+  matchingTransactions: Transaction[];
 
   get creditDisplayString(): string {
     return this.getValueDisplayString(this.credit);
@@ -100,7 +103,7 @@ export class RuleComponent implements OnInit {
     }
   }
 
-  constructor(private ruleService: RuleService) { }
+  constructor(private ruleService: RuleService, private transactionService: TransactionService) { }
 
   private getRules(category: Category): void {
     this.ruleService.getRules(category.name).subscribe(rules => {
@@ -111,15 +114,15 @@ export class RuleComponent implements OnInit {
   }
 
   private restoreRule(rule: RuleViewModel) {
-    let fetchedIndex = this.fetchedRules.findIndex(r=>r.id === rule.id);
-    let index = this.rules.findIndex(r=>r.id === rule.id);
+    let fetchedIndex = this.fetchedRules.findIndex(r => r.id === rule.id);
+    let index = this.rules.findIndex(r => r.id === rule.id);
     if (fetchedIndex >= 0 && index >= 0) {
       this.rules[index] = new RuleViewModel(this.fetchedRules[fetchedIndex]);  // also sets editable to false
     }
   }
 
   private getFetchedRule(rule: Rule) {
-    let i = this.fetchedRules.findIndex(r=>r.id === rule.id);
+    let i = this.fetchedRules.findIndex(r => r.id === rule.id);
     if (i >= 0) {
       return this.fetchedRules[i];
     }
@@ -127,8 +130,8 @@ export class RuleComponent implements OnInit {
   }
 
   private updateFetchedRule(rule: RuleViewModel) {
-    let fetchedIndex = this.fetchedRules.findIndex(r=>r.id === rule.id);
-    let index = this.rules.findIndex(r=>r.id === rule.id);
+    let fetchedIndex = this.fetchedRules.findIndex(r => r.id === rule.id);
+    let index = this.rules.findIndex(r => r.id === rule.id);
     if (fetchedIndex >= 0 && index >= 0) {
       this.fetchedRules[index] = rule;
     }
@@ -138,7 +141,7 @@ export class RuleComponent implements OnInit {
   }
 
   onEdit(rule: RuleViewModel) {
-    if(this.editingRule) {
+    if (this.editingRule) {
       this.restoreRule(this.editingRule);
     }
     rule.isEditEnabled = true;
@@ -150,7 +153,7 @@ export class RuleComponent implements OnInit {
   }
 
   onSave(rule: RuleViewModel) {
-    if(!rule.equals(this.getFetchedRule(rule))) {
+    if (!rule.equals(this.getFetchedRule(rule))) {
       this.ruleService.updateRule(rule).subscribe();
       this.updateFetchedRule(rule);
     }
@@ -164,8 +167,8 @@ export class RuleComponent implements OnInit {
 
   onCreate(rule: RuleViewModel) {
     rule.category = this._category.name;
-    if(!rule.equals(this.getFetchedRule(rule))) {
-      this.ruleService.createRule(rule).subscribe((r: Rule)=> {
+    if (!rule.equals(this.getFetchedRule(rule))) {
+      this.ruleService.createRule(rule).subscribe((r: Rule) => {
         this.fetchedRules.push(r);
         this.rules.push(new RuleViewModel(r))
         this.newRule = new RuleViewModel(new Rule());
@@ -175,7 +178,18 @@ export class RuleComponent implements OnInit {
     rule.isEditEnabled = false;
   }
 
-  getTransactionsForRule(rule: RuleViewModel) {
-    
+  onDelete(rule: RuleViewModel) {
+    this.ruleService.deleteRule(rule).subscribe(
+      _ => this.rules.splice(this.rules.findIndex(r => r.id == rule.id), 1));
+  }
+
+  showMatchingTransactions(rule: RuleViewModel) {
+    this.transactionService.getTransactionsForRule(rule).subscribe(txns => {
+      rule.matchingTransactions = txns;
+    });
+  }
+
+  hideMatchingTransactions(rule: RuleViewModel) {
+    rule.matchingTransactions = null;
   }
 }

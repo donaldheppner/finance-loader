@@ -14,60 +14,77 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let rule of rules" class="regularExpression p-1">
-        <ng-container *ngIf="!rule.isEditEnabled">
-          <td>{{rule.description}}
-            <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
-          </td>
-          <td>{{rule.source}}</td>
-          <td>{{rule.debitDisplayString}}</td>
-          <td>{{rule.creditDisplayString}}</td>
-          <td>{{rule.precedence}}</td>
-          <td>
-            <button type="button" class="btn btn-default py-0 px-1" (click)="onEdit(rule)">
-              <i class="fa fa-pencil"></i>
-            </button>&nbsp;
-            <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
-              <i class="fa fa-list-alt"></i>
-            </button>
-          </td>
+      <ng-container *ngFor="let rule of rules">
+        <tr class="regularExpression p-1">
+          <ng-container *ngIf="!rule.isEditEnabled">
+            <td>{{rule.description}}
+              <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
+            </td>
+            <td>{{rule.source}}</td>
+            <td>{{rule.debitDisplayString}}</td>
+            <td>{{rule.creditDisplayString}}</td>
+            <td>{{rule.precedence}}</td>
+            <td>
+              <button type="button" class="btn btn-default py-0 px-1" (click)="onEdit(rule)">
+                <i class="fa fa-pencil"></i>
+              </button>&nbsp;
+              <button type="button" class="btn btn-default py-0 px-1" (click)="onDelete(rule)">
+                <i class="fa fa-trash"></i>
+              </button>&nbsp;
+              <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
+                <i class="fa fa-list-alt"></i>
+              </button>
+              <button type="button" class="btn btn-danger py-0 px-1" *ngIf="rule.matchingTransactions" (click)="hideMatchingTransactions(rule)">
+                <i class="fa fa-list-alt"></i>
+              </button>
+            </td>
+          </ng-container>
+          <ng-container *ngIf="rule.isEditEnabled">
+            <td>
+              <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
+              <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription"
+              />
+            </td>
+            <td>
+              <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
+            </td>
+            <td>
+              <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
+                placeholder="# &lt; x &lt; # || x = #" />
+            </td>
+            <td>
+              <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
+                placeholder="# &lt; x &lt; # || x = #" />
+            </td>
+            <td>
+              <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1"
+              />
+            </td>
+            <td>
+              <button type="button" class="btn btn-default py-0 px-1" (click)="onSave(rule)">
+                <i class="fa fa-check"></i>
+              </button>&nbsp;
+              <button type="button" class="btn btn-default py-0 px-1" (click)="onCancel(rule)">
+                <i class="fa fa-times"></i>
+              </button>&nbsp;
+              <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
+                <i class="fa fa-list-alt"></i>
+              </button>
+            </td>
+          </ng-container>
+        </tr>
+        <ng-container *ngIf="rule.matchingTransactions">
+          <tr>
+            <td colspan="6">
+              <app-transactions [transactions]="rule.matchingTransactions"></app-transactions>
+            </td>
+          </tr>
         </ng-container>
-        <ng-container *ngIf="rule.isEditEnabled">
-          <td>
-            <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
-            <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription"
-            />
-          </td>
-          <td>
-            <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
-          </td>
-          <td>
-            <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
-              placeholder="# &lt; x &lt; # || x = #" />
-          </td>
-          <td>
-            <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
-              placeholder="# &lt; x &lt; # || x = #" />
-          </td>
-          <td>
-            <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1"
-            />
-          </td>
-          <td>
-            <button type="button" class="btn btn-default py-0 px-1" (click)="onSave(rule)">
-              <i class="fa fa-check"></i>
-            </button>&nbsp;
-            <button type="button" class="btn btn-default py-0 px-1" (click)="onCancel(rule)">
-              <i class="fa fa-times"></i>
-            </button>&nbsp;
-            <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
-              <i class="fa fa-list-alt"></i>
-            </button>
-          </td>
-        </ng-container>
-      </tr>
+      </ng-container>
       <tr>
-        <td colspan="6"><h5>New Rule:</h5></td>
+        <td colspan="6">
+          <h5>New Rule:</h5>
+        </td>
       </tr>
       <tr>
         <td>

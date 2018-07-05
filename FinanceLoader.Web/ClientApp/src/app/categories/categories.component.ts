@@ -62,8 +62,8 @@ export class CategoriesComponent implements OnInit {
   }
 
   onDelete(category: CategoryViewModel): void {
-    this.categoryService.deleteCategory(category).subscribe();
-    this.categories.splice(this.categories.findIndex(c=>c.name == category.name), 1);
+    this.categoryService.deleteCategory(category).subscribe(
+      _ => this.categories.splice(this.categories.findIndex(c => c.name == category.name), 1));
   }
 
   onCancelEdit(category: CategoryViewModel): void {

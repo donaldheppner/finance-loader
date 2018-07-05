@@ -6,6 +6,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 
 import { Transaction } from '../models/transaction';
 import { environment } from '../../../environments/environment';
+import { Rule } from '../models/rule';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -16,7 +17,7 @@ const httpOptions = {
 })
 export class TransactionService {
 
-  private url = environment.serviceEndpoint + '/api/transactions';
+  private url = environment.serviceEndpoint + '/api/transaction';
 
   constructor(private http: HttpClient) { }
 
@@ -27,7 +28,15 @@ export class TransactionService {
       catchError(this.handleError('getTransactions', []))
     );
   }
-  
+
+  getTransactionsForRule(rule: Rule): Observable<Transaction[]> {
+    console.log('Getting tranasctions for rule');
+    return this.http.post<Transaction[]>(this.url + '/testRule', rule, httpOptions).pipe(
+      tap(_ => console.log('fetched transactions')),
+      catchError(this.handleError('getTransactions', []))
+    );
+  }
+    
   /**
    * Handle Http operation that failed.
    * Let the app continue.

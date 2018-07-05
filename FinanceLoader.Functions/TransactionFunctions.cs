@@ -20,7 +20,7 @@ namespace FinanceLoader.Functions
     public static class TransactionFunctions
     {
         [FunctionName("ReadTransactions")]
-        public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transactions")]HttpRequestMessage req, TraceWriter log)
+        public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
             log.Info("Reading transactions");
 
@@ -30,7 +30,7 @@ namespace FinanceLoader.Functions
             return req.CreateResponse(HttpStatusCode.OK, result.Select(t => t.ToValue()));
         }
 
-        #region Process Transactions
+        #region Process Transactions (Queue Trigger)
 
         /// <summary>
         /// Takes transactions from the queue, deduplicates them, and loads them into the transactions table
@@ -153,7 +153,7 @@ namespace FinanceLoader.Functions
 
         #endregion
 
-        #region Queue Transactions
+        #region Queue Transactions (Queue Trigger)
 
         /// <summary>
         /// Aggregates transactions into sets whose total serialized length does not exceed the limit of a queue message
@@ -271,39 +271,6 @@ namespace FinanceLoader.Functions
         #endregion
 
         #region Generate Report
-
-        [FunctionName("TestRule")]
-        public static async Task<HttpResponseMessage> TestRule(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction")] HttpRequestMessage req,
-            TraceWriter log)
-        {
-            var rule = await req.Content.ReadAsAsync<RuleValue>();
-            var matchingTransactions = new List<TransactionValue>();
-
-            if (RuleFunctions.IsValid(req, rule, out var result))
-            {
-                var transactionRule = BuildTransactionRule(rule);
-
-                var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
-                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
-
-                var enumerator = await transactionRows.GetAsyncEnumeratorAsync();
-                while (await enumerator.MoveNextAsync())
-                {
-                    var transactionValue = enumerator.Current.ToValue();
-                    if (transactionRule.IsMatch(BuildTransaction(transactionValue)))
-                    {
-                        matchingTransactions.Add(transactionValue);
-                        if (matchingTransactions.Count > 100)   // matches up to 100 transactions
-                        {
-                            break;
-                        }
-                    }
-                }
-            }
-
-            return result;
-        }
 
         // this function will either generate a new report if an existing report doesn't exist, or update an existing report (within the last month)
         // 1) create a new report
@@ -427,6 +394,45 @@ namespace FinanceLoader.Functions
         private static ValueRule BuildValueRule(ValueConstraintValue value)
         {
             return value == null ? null : new ValueRule(value.Min, value.Max, value.Value);
+        }
+
+        #endregion
+
+        #region Test Rule
+
+        [FunctionName("TestRule")]
+        public static async Task<HttpResponseMessage> TestRule(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction/testRule")] HttpRequestMessage req,
+            TraceWriter log)
+        {
+            var rule = await req.Content.ReadAsAsync<RuleValue>();
+            var matchingTransactions = new List<TransactionValue>();
+
+            if (RuleFunctions.IsValid(req, rule, out var result))
+            {
+                var transactionRule = BuildTransactionRule(rule);
+
+                var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
+                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
+
+                var enumerator = await transactionRows.GetAsyncEnumeratorAsync();
+                while (await enumerator.MoveNextAsync())
+                {
+                    var transactionValue = enumerator.Current.ToValue();
+                    if (transactionRule.IsMatch(BuildTransaction(transactionValue)))
+                    {
+                        matchingTransactions.Add(transactionValue);
+                        if (matchingTransactions.Count > 100)   // matches up to 100 transactions
+                        {
+                            break;
+                        }
+                    }
+                }
+
+                result = req.CreateResponse(HttpStatusCode.OK, matchingTransactions);
+            }
+
+            return result;
         }
 
         #endregion

@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { TransactionsComponent } from './transactions.component';
+import { TransactionsComponent } from '../shared/components/transactions/transactions.component';
 
 const routes: Routes = [
   {

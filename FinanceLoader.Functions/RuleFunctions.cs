@@ -19,7 +19,7 @@ namespace FinanceLoader.Functions
         #region Helper Methods
 
         // creates a response message containing validation errors, if any
-        private static bool IsValid(HttpRequestMessage req, RuleValue rule, out HttpResponseMessage response)
+        internal static bool IsValid(HttpRequestMessage req, RuleValue rule, out HttpResponseMessage response)
         {
             // rule validation
             if (string.IsNullOrEmpty(rule.Category))

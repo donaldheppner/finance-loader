@@ -11,7 +11,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let txn of txns" class="p-1">
+    <tr *ngFor="let txn of txns" class="monospace p-1">
       <td>{{txn.transactionDate}}</td>
       <td>{{txn.description}}</td>
       <td>{{txn.debit}}</td>
@@ -40,7 +40,7 @@
 
       <td>
         <button type="button" class="btn btn-default py-0 px-1" *ngFor="let tag of txn.tagsOverride" (click)="onDeleteTag(txn, tag)">
-          {{tag}}<i class="fa fa-times"></i>
+          {{tag}}&nbsp;<i class="fa fa-times"></i>
         </button>
         <button type="button" class="btn btn-default py-0 px-1" *ngIf="!txn.isUpdateTagsEnabled" (click)="txn.isUpdateTagsEnabled = true">
           <i class="fa fa-plus"></i>

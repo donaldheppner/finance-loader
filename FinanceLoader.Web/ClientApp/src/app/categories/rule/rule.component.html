@@ -15,7 +15,7 @@
     </thead>
     <tbody>
       <ng-container *ngFor="let rule of rules">
-        <tr class="regularExpression p-1">
+        <tr class="monospace p-1">
           <ng-container *ngIf="!rule.isEditEnabled">
             <td>{{rule.description}}
               <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>

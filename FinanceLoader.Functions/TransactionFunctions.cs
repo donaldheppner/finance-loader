@@ -380,7 +380,7 @@ namespace FinanceLoader.Functions
             var ruleConflictReports = transactionConflicts.Select(tc =>
                 new RuleConflictReportTable(AuthenticationUtil.NameIdentifier, reportId, tc.Key)
                 {
-                    MatchedRules = JsonUtil.ToJsonString(tc)
+                    MatchedRules = JsonUtil.ToJsonString(tc.Value)
                 }).ToList();
             await AzureTableHelper.Insert(RuleConflictReportTable.TableName, ruleConflictReports);
 

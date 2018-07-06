@@ -119,6 +119,13 @@
           </button>
         </td>
       </tr>
+      <ng-container *ngIf="newRule.matchingTransactions">
+        <tr>
+          <td colspan="6">
+            <app-transactions [transactions]="newRule.matchingTransactions"></app-transactions>
+          </td>
+        </tr>
+      </ng-container>
     </tbody>
   </table>
 </div>

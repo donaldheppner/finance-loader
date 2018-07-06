@@ -62,7 +62,7 @@ namespace FinanceLoader.Functions
                         ruleConditions.Add(TableQuery.GenerateFilterCondition(AzureTableHelper.RowKey, QueryComparisons.Equal, ruleId));
                     }
                 }
-                transactionConditions.Add(conflict.TransactionId);
+                transactionConditions.Add(TableQuery.GenerateFilterCondition(AzureTableHelper.RowKey, QueryComparisons.Equal, conflict.TransactionId));
             }
 
             const int conditionBlockSize = 15;

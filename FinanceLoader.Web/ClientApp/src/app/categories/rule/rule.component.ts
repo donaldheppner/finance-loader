@@ -100,6 +100,7 @@ export class RuleComponent implements OnInit {
       console.log('setting category to: ' + value.name);
       this._category = value;
       this.getRules(value);
+      this.newRule.category = value.name;
     }
   }
 
@@ -171,7 +172,7 @@ export class RuleComponent implements OnInit {
       this.ruleService.createRule(rule).subscribe((r: Rule) => {
         this.fetchedRules.push(r);
         this.rules.push(new RuleViewModel(r))
-        this.newRule = new RuleViewModel(new Rule());
+        this.newRule = new RuleViewModel({ category: this._category.name });
       });
     }
 

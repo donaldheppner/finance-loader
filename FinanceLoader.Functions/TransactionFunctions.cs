@@ -50,7 +50,7 @@ namespace FinanceLoader.Functions
             var result = await AzureTableHelper.Merge(TransactionOverrideTable.TableName,
                 new TransactionOverrideTable(AuthenticationUtil.NameIdentifier, id, overrides.CategoryOverride, overrides.TagsOverride));
 
-            return req.CreateResponse((HttpStatusCode) result.HttpStatusCode);
+            return req.CreateResponse((HttpStatusCode)result.HttpStatusCode);
         }
 
         #endregion
@@ -147,7 +147,7 @@ namespace FinanceLoader.Functions
 
         private static string BuildDeduplicationQuery(string userId, IEnumerable<TransactionValue> transactions)
         {
-            var transactionQuery = AzureTableHelper.AggregateCondition(transactions.Select(BuildDeduplicationQuery), TableOperators.Or);
+            var transactionQuery = AzureTableHelper.AggregateCondition(TableOperators.Or, transactions.Select(BuildDeduplicationQuery));
             var userIdQuery = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId);
 
             return TableQuery.CombineFilters(userIdQuery, TableOperators.And, transactionQuery);
@@ -166,7 +166,7 @@ namespace FinanceLoader.Functions
                 GenerateConditionForDouble(nameof(TransactionTable.Credit), (double?)transaction.Credit)
             };
 
-            return AzureTableHelper.AggregateCondition(queryTerms, TableOperators.And);
+            return AzureTableHelper.AggregateCondition(TableOperators.And, queryTerms);
         }
 
         private static string GenerateConditionForDouble(string name, double? value)
@@ -380,7 +380,7 @@ namespace FinanceLoader.Functions
             var ruleConflictReports = transactionConflicts.Select(tc =>
                 new RuleConflictReportTable(AuthenticationUtil.NameIdentifier, reportId, tc.Key)
                 {
-                    MatchedRules = string.Join(",", tc)
+                    MatchedRules = JsonUtil.ToJsonString(tc)
                 }).ToList();
             await AzureTableHelper.Insert(RuleConflictReportTable.TableName, ruleConflictReports);
 

@@ -13,7 +13,7 @@ namespace FinanceLoader.Functions.Tables
 
         protected AbstractReportTable(string userId, string reportId, string rowKey) : base(GetPartitionKey(userId, reportId), rowKey) { }
 
-        private static string GetPartitionKey(string userId, string reportId)
+        public static string GetPartitionKey(string userId, string reportId)
         {
             return userId + "-" + reportId;
         }

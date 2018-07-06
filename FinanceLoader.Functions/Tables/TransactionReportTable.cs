@@ -1,4 +1,5 @@
 ﻿using FinanceLoader.Functions.Rules;
+using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Tables
 {
@@ -38,6 +39,25 @@ namespace FinanceLoader.Functions.Tables
                 Tags = JsonUtil.ToJsonString(transaction.Tags),
                 TagsOverride = JsonUtil.ToJsonString(transaction.TagsOverride),
                 MatchedRuleId = transaction.MatchedRule?.Id
+            };
+        }
+
+        public TransactionReportValue ToValue()
+        {
+            return new TransactionReportValue
+            {
+                TransactionId = TransactionId,
+                TransactionDate = TransactionDate,
+                Description = Description,
+                Credit = Credit,
+                Debit = Debit,
+                Balance = Balance,
+                Source = Source,
+                Category = Category,
+                CategoryOverride = CategoryOverride,
+                Tags = JsonUtil.FromJsonString<string[]>(Tags),
+                TagsOverride = JsonUtil.FromJsonString<string[]>(TagsOverride),
+                MatchedRuleId = MatchedRuleId
             };
         }
     }

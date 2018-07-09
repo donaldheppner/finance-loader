@@ -24,13 +24,17 @@ namespace FinanceLoader.Functions
             // rule validation
             if (string.IsNullOrEmpty(rule.Category))
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule category is required");
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule category is required");
             }
             else if (string.IsNullOrEmpty(rule.Description) && string.IsNullOrEmpty(rule.Source) &&
                      rule.Credit == null &&
                      rule.Debit == null && rule.Balance == null)
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule must have at least one condition");
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule must have at least one condition");
+            }
+            else if (rule.Precedence < 1)
+            {
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule must have a precedence greater than 0");
             }
             else
             {

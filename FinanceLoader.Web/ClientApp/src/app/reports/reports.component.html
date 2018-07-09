@@ -1,14 +1,73 @@
 <h4>Reports</h4>
 <!-- TODO: Create grid for displaying the controls at the top of the page -->
-<select class="form-control input-sm" [(ngModel)]="selectedReportId">
-  <option></option>
-  <option *ngFor="let report of reports" [selected]="report.id == selectedReportId" value="{{report.id}}">{{report.date}}</option>
-</select>&nbsp;
-<button type="button" class="btn btn-primary py-0 px-1" (click)="onGetReport(selectedReportId)">
-  <i class="fa fa-play"></i>
-</button>
+
+<div class="row">
+  <div class="col-lg-3">
+    <div class="input-group">
+      <select class="form-control input-sm" [(ngModel)]="selectedReportId">
+        <option></option>
+        <option *ngFor="let report of reports" [selected]="report.id == selectedReportId" value="{{report.id}}">{{report.date}}</option>
+      </select>&nbsp;
+      <button type="button" class="btn btn-primary input-group-append" (click)="onGetReport(selectedReportId)">
+        <i class="fa fa-play"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
 <hr />
 
+<!-- conflicts -->
+<h5>Rule Conflicts</h5>
+<table class="table table-sm table-striped" *ngIf="conflicts">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Description</th>
+      <th>Debit</th>
+      <th>Credit</th>
+      <th>Source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <ng-container *ngFor="let conflict of conflicts">
+      <tr>
+        <td>{{conflict.transaction.transactionDate}}</td>
+        <td>{{conflict.transaction.description}}</td>
+        <td>{{conflict.transaction.debit}}</td>
+        <td>{{conflict.transaction.credit}}</td>
+        <td>{{conflict.transaction.source}}</td>
+      </tr>
+      <tr colspan="5">
+        <table>
+          <thead>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Source</th>
+            <th>Debit</th>
+            <th>Credit</th>
+            <th>Precedence</th>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rule of conflict.rules">
+              <td>{{rule.category}}</td>
+              <td>{{rule.description}}
+                <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
+              </td>
+              <td>{{rule.source}}</td>
+              <td>{{rule.debitDisplayString}}</td>
+              <td>{{rule.creditDisplayString}}</td>
+              <td>{{rule.precedence}}</td>
+            </tr>
+          </tbody>
+        </table>
+      </tr>
+    </ng-container>
+  </tbody>
+</table>
+
+<!-- report -->
+<h5>Report Transactions</h5>
 <table class="table table-sm" *ngIf="report">
   <thead>
     <tr>

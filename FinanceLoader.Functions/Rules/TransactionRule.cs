@@ -7,12 +7,12 @@ namespace FinanceLoader.Functions.Rules
 {
     internal class TransactionRule : ITransactionRule
     {
-        public const int DefaultPrecedence = 1;
-
         private TransactionRule()
         {
+            const int defaultPrecedence = 1;
+
             Actions = new List<IAction>();
-            Precedence = DefaultPrecedence;
+            Precedence = defaultPrecedence;
         }
 
         public TransactionRule(string id, string description, string category, params string[] tags) : this()

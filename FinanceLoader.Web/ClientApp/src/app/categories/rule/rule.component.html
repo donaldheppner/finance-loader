@@ -58,7 +58,7 @@
             </td>
             <td>
               <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1"
-              />
+                required />
             </td>
             <td>
               <button type="button" class="btn btn-default py-0 px-1" (click)="onSave(rule)">

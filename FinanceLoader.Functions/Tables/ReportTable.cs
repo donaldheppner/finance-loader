@@ -23,7 +23,7 @@ namespace FinanceLoader.Functions.Tables
 
         public ReportValue ToValue()
         {
-            return new ReportValue(ReportId, Timestamp.Date);
+            return new ReportValue(ReportId, Timestamp.DateTime);
         }
     }
 }

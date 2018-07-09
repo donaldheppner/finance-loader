@@ -3,5 +3,5 @@ import { Rule } from "./rule";
 
 export class RuleConflict {
     transaction: Transaction;
-    rule: Rule[];
+    rules: Rule[];
 }

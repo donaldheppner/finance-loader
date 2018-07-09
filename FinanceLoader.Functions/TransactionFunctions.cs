@@ -408,7 +408,7 @@ namespace FinanceLoader.Functions
             return new TransactionRule(rule.RuleId, rule.Description, rule.Category, rule.Tags)
             {
                 NotDescription = rule.NotDescription,
-                Precedence = rule.Precendence ?? TransactionRule.DefaultPrecedence,
+                Precedence = rule.Precedence,
                 Source = rule.Source,
                 Credit = BuildValueRule(rule.Credit),
                 Debit = BuildValueRule(rule.Debit),

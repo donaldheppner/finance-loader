@@ -21,7 +21,7 @@ export class Rule {
     balance: ValueRule;
 
     /** Determines which rule wins in a tie; lower number = more important */
-    precedence: number;
+    precedence: number = 1;
 
     /** Tags to apply if the rule matches */
     tags: string[];

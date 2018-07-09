@@ -64,7 +64,7 @@ export class ReportService {
     report.conflicts.forEach(c=> {
       let r: Rule[] = [];
       c.ruleIds.forEach(id=> r.push(rules[id]));
-      result.push({ transaction: c.transaction, rule: r });
+      result.push({ transaction: c.transaction, rules: r });
     });
 
     return result;

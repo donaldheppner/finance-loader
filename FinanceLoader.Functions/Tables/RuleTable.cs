@@ -22,7 +22,7 @@ namespace FinanceLoader.Functions.Tables
         public string Debit { get; set; }
         public string Balance { get; set; }
         public string Tags { get; set; }
-        public int? Precendence { get; set; }
+        public int Precedence { get; set; }
 
         public RuleValue ToValue()
         {
@@ -37,7 +37,7 @@ namespace FinanceLoader.Functions.Tables
                 Debit = JsonUtil.FromJsonString<ValueConstraintValue>(Debit),
                 Balance = JsonUtil.FromJsonString<ValueConstraintValue>(Balance),
                 Tags = string.IsNullOrEmpty(Tags) ? null : JsonUtil.FromJsonString<string[]>(Tags),
-                Precendence = Precendence
+                Precedence = Precedence
             };
         }
 
@@ -53,7 +53,7 @@ namespace FinanceLoader.Functions.Tables
                 Debit = JsonUtil.ToJsonString(value.Debit),
                 Balance = JsonUtil.ToJsonString(value.Balance),
                 Tags = JsonUtil.ToJsonString(value.Tags),
-                Precendence = value.Precendence
+                Precedence = value.Precedence
             };
         }
     }

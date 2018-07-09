@@ -33,6 +33,6 @@ namespace FinanceLoader.Functions.Values
         [JsonProperty("tags")]
         public string[] Tags { get; set; }
         [JsonProperty("precedence")]
-        public int? Precendence { get; set; }
+        public int Precedence { get; set; }
     }
 }

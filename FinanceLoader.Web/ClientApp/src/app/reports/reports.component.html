@@ -44,11 +44,11 @@
       </thead>
       <tbody>
         <ng-container *ngFor="let conflict of conflicts">
-          <tr>
+          <tr class="monospace p-1">
             <td>{{conflict.transaction.transactionDate}}</td>
             <td>{{conflict.transaction.description}}</td>
-            <td>{{conflict.transaction.debit | currency:'USD':'symbol'}}</td>
-            <td>{{conflict.transaction.credit | currency:'USD':'symbol'}}</td>
+            <td>{{conflict.transaction.debit | currency:'USD'}}</td>
+            <td>{{conflict.transaction.credit | currency:'USD'}}</td>
             <td>{{conflict.transaction.source}}</td>
           </tr>
           <tr colspan="5">
@@ -62,7 +62,7 @@
                 <th>Precedence</th>
               </thead>
               <tbody>
-                <tr *ngFor="let rule of conflict.rules">
+                <tr *ngFor="let rule of conflict.rules" class="monospace p-1">
                   <td>{{rule.category}}</td>
                   <td>{{rule.description}}
                     <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
@@ -98,8 +98,8 @@
       <tr *ngFor="let txn of report" class="monospace p-1">
         <td>{{txn.transactionDate}}</td>
         <td>{{txn.description}}</td>
-        <td>{{txn.debit}}</td>
-        <td>{{txn.credit}}</td>
+        <td>{{txn.debit | currency:'USD'}}</td>
+        <td>{{txn.credit | currency:'USD'}}</td>
         <td>{{txn.source}}</td>
         <td>
           <ng-container *ngIf="txn.categoryOverride">

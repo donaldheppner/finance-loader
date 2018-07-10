@@ -1,4 +1,5 @@
-﻿using FinanceLoader.Functions.Rules;
+﻿using System;
+using FinanceLoader.Functions.Rules;
 using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Tables
@@ -14,9 +15,9 @@ namespace FinanceLoader.Functions.Tables
 
         public int TransactionDate { get; set; }
         public string Description { get; set; }
-        public decimal? Debit { get; set; }
-        public decimal? Credit { get; set; }
-        public decimal? Balance { get; set; }
+        public double? Debit { get; set; }
+        public double? Credit { get; set; }
+        public double? Balance { get; set; }
         public string Source { get; set; }
         public string Category { get; set; }
         public string CategoryOverride { get; set; }
@@ -30,9 +31,9 @@ namespace FinanceLoader.Functions.Tables
             {
                 TransactionDate = transaction.TransactionDate,
                 Description = transaction.Description,
-                Credit = transaction.Credit,
-                Debit = transaction.Debit,
-                Balance = transaction.Balance,
+                Credit = (double?)transaction.Credit,
+                Debit = (double?)transaction.Debit,
+                Balance = (double?)transaction.Balance,
                 Source = transaction.Source,
                 Category = transaction.Category,
                 CategoryOverride = transaction.CategoryOverride,
@@ -49,9 +50,9 @@ namespace FinanceLoader.Functions.Tables
                 TransactionId = TransactionId,
                 TransactionDate = TransactionDate,
                 Description = Description,
-                Credit = Credit,
-                Debit = Debit,
-                Balance = Balance,
+                Credit = Credit.Round(2),
+                Debit = Debit.Round(2),
+                Balance = Balance.Round(2),
                 Source = Source,
                 Category = Category,
                 CategoryOverride = CategoryOverride,

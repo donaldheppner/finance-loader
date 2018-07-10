@@ -7,7 +7,6 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { Transaction } from '../models/transaction';
 import { environment } from '../../../environments/environment';
 import { Rule } from '../models/rule';
-import { transition } from '@angular/animations';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })

@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { routerTransition } from '../router.animations';
 
 import { CategoryService } from '../shared/services/category.service';
 import { Category } from '../shared/models/category';
@@ -19,8 +18,7 @@ class CategoryViewModel extends Category {
 @Component({
   selector: 'app-categories',
   templateUrl: './categories.component.html',
-  styleUrls: ['./categories.component.scss'],
-  animations: [routerTransition()]
+  styleUrls: ['./categories.component.scss']
 })
 export class CategoriesComponent implements OnInit {
 

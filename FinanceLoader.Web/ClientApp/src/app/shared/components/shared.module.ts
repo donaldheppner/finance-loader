@@ -1,7 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TransactionsComponent } from './transactions/transactions.component';
-import { FormsModule } from '@angular/forms'
+import { FormsModule } from '@angular/forms';
+import { SortableColumnComponent } from './sortable-column/sortable-column.component'
+import { SortableTableDirective } from '../directives/sortable-table.directive';
 
 
 @NgModule({
@@ -10,7 +12,9 @@ import { FormsModule } from '@angular/forms'
     FormsModule
   ],
   declarations: [
-    TransactionsComponent
+    TransactionsComponent,
+    SortableColumnComponent,
+    SortableTableDirective
   ],
   exports: [
     TransactionsComponent

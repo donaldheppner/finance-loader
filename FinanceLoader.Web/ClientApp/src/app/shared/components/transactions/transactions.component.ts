@@ -3,6 +3,7 @@ import { TransactionService } from '../../services/transaction.service';
 import { Transaction } from '../../models/transaction';
 import { CategoryService } from '../../services/category.service';
 import { Category } from '../../models/category';
+import { ColumnSortedEvent } from '../../services/sortable-column.service';
 
 class TransactionViewModel extends Transaction {
   public constructor(init: Partial<TransactionViewModel>) {
@@ -57,6 +58,13 @@ export class TransactionsComponent implements OnInit {
 
   private getCategories() {
     this.categoryService.getCategories().subscribe((categories: Category[]) => this.categories = categories.map(c => c.name));
+  }
+
+  onSorted(event: ColumnSortedEvent) {
+    this.txns.sort((a, b) => {
+      let dir = event.sortDirection === 'desc' ? 1 : -1;
+      return (a[event.sortColumn] < b[event.sortColumn]) ? dir : -dir;
+    });
   }
 
   onUpdateCategory(transaction: TransactionViewModel) {

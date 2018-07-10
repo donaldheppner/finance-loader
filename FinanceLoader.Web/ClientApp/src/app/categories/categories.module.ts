@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'
 
 import { CategoriesRoutingModule } from './categories-routing.module';
-import { RuleComponent } from './rule/rule.component';
 import { CategoriesComponent } from './categories.component';
 import { SharedModule } from '../shared/components/shared.module';
 
@@ -14,6 +13,6 @@ import { SharedModule } from '../shared/components/shared.module';
     FormsModule,
     SharedModule
   ],
-  declarations: [RuleComponent, CategoriesComponent]
+  declarations: [CategoriesComponent]
 })
 export class CategoriesModule { }

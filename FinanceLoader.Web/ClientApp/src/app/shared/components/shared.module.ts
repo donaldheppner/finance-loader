@@ -4,7 +4,7 @@ import { TransactionsComponent } from './transactions/transactions.component';
 import { FormsModule } from '@angular/forms';
 import { SortableColumnComponent } from './sortable-column/sortable-column.component'
 import { SortableTableDirective } from '../directives/sortable-table.directive';
-
+import { RuleComponent } from './rule/rule.component';
 
 @NgModule({
   imports: [
@@ -14,12 +14,14 @@ import { SortableTableDirective } from '../directives/sortable-table.directive';
   declarations: [
     TransactionsComponent,
     SortableColumnComponent,
-    SortableTableDirective
+    SortableTableDirective,
+    RuleComponent
   ],
   exports: [
     TransactionsComponent,
     SortableColumnComponent,
-    SortableTableDirective
+    SortableTableDirective,
+    RuleComponent
   ]
 })
 export class SharedModule { }

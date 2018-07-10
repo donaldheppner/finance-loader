@@ -1,12 +1,12 @@
 import { Component, OnInit, Input } from '@angular/core';
 
-import { Category } from '../../shared/models/category';
-import { Rule } from '../../shared/models/rule';
-import { Transaction } from '../../shared/models/transaction';
-import { ValueRule } from '../../shared/models/value-rule';
+import { Category } from '../../models/category';
+import { Rule } from '../../models/rule';
+import { Transaction } from '../../models/transaction';
+import { ValueRule } from '../../models/value-rule';
 
-import { RuleService } from '../../shared/services/rule.service';
-import { TransactionService } from '../../shared/services/transaction.service';
+import { RuleService } from '../../services/rule.service';
+import { TransactionService } from '../../services/transaction.service';
 
 class RuleViewModel extends Rule {
 

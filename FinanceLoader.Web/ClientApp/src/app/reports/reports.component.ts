@@ -65,4 +65,10 @@ export class ReportsComponent implements OnInit {
       );
     }
   }
+
+  onGenerateReport(): void {
+    this.reportService.generateReport().subscribe(report =>
+      this.reports.push(report)
+    );
+  }
 }

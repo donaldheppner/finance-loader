@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Rules
 {
@@ -79,6 +80,19 @@ namespace FinanceLoader.Functions.Rules
                      (Balance == null || Balance.IsMatch(transaction.Balance));
 
             return result;
+        }
+
+        public static TransactionRule FromValue(RuleValue rule)
+        {
+            return new TransactionRule(rule.RuleId, rule.Description, rule.Category, rule.Tags)
+            {
+                NotDescription = rule.NotDescription,
+                Precedence = rule.Precedence,
+                Source = rule.Source,
+                Credit = ValueRule.FromValue(rule.Credit),
+                Debit = ValueRule.FromValue(rule.Debit),
+                Balance = ValueRule.FromValue(rule.Balance)
+            };
         }
 
         public override string ToString()

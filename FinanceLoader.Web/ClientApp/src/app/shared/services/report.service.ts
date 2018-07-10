@@ -55,6 +55,14 @@ export class ReportService {
       .pipe(map(r => this.buildReportTransaction(r)));
   }
 
+  generateReport(): Observable<Report> {
+    console.log(`Generating a new report`);
+    return this.http.post<Report>(this.url, httpOptions).pipe(
+      tap(_ => console.log('Generated report')),
+      catchError(this.handleError<Report>('generateReport'))
+    );
+  }
+
   private buildReportTransaction(report: RuleConflictReport): RuleConflict[] {
     // extract the rules into a dictionary (id, rule)
     let rules: { [id: string]: Rule } = {};

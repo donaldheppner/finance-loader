@@ -28,7 +28,7 @@ export class RuleService {
     );
   }
 
-  updateRule(rule: Rule) {
+  updateRule(rule: Rule): Observable<any> {
     console.log(`Putting rule: ${rule.id}`);
     return this.http.put(this.url + '/' + rule.id, rule, httpOptions).pipe(
       tap(_ => console.log(`put rule: ${rule.id}`)),
@@ -36,12 +36,12 @@ export class RuleService {
     );
   }
 
-  createRule(rule: Rule) :  Observable<Rule> {
+  createRule(rule: Rule): Observable<Rule> {
     console.log(`Posting rule for category: ${rule.category}`);
-    return this.http.post<Rule>(this.url, rule, httpOptions)
-      .pipe(map((rule: Rule) => {
-        return rule;
-      }), catchError(this.handleError<Rule>('createRule')));
+    return this.http.post<Rule>(this.url, rule, httpOptions).pipe(
+      tap(_ => console.log(`created rule: ${rule.id}`)),
+      catchError(this.handleError<Rule>('createRule'))
+    );
   }
 
   deleteRule(rule: Rule): Observable<any> {

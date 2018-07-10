@@ -4,12 +4,14 @@ import { FormsModule } from '@angular/forms'
 
 import { ReportsRoutingModule } from './reports-routing.module';
 import { ReportsComponent } from './reports.component';
+import { SharedModule } from '../shared/components/shared.module';
 
 @NgModule({
   imports: [
     CommonModule,
     ReportsRoutingModule,
-    FormsModule
+    FormsModule,
+    SharedModule
   ],
   declarations: [
     ReportsComponent

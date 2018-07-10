@@ -3,6 +3,7 @@ import { ReportService } from '../shared/services/report.service';
 import { Report } from '../shared/models/report';
 import { ReportTransaction } from '../shared/models/reportTransaction';
 import { RuleConflict } from '../shared/models/ruleConflict';
+import { ColumnSortedEvent } from '../shared/services/sortable-column.service';
 
 class ReportViewModel extends Report {
   public constructor(init: Partial<ReportViewModel>) {
@@ -15,6 +16,10 @@ class ReportTransactionViewModel extends ReportTransaction {
   public constructor(init: Partial<ReportTransactionViewModel>) {
     super();
     Object.assign(this, init);
+  }
+
+  get combinedCategory(): string {
+    return [this.categoryOverride, this.category].join(' ');
   }
 }
 
@@ -37,6 +42,7 @@ export class ReportsComponent implements OnInit {
   conflicts: RuleConflict[]
 
   selectedReportId: string;
+  isConflictsExpanded: boolean = false;
 
   constructor(private reportService: ReportService) { }
 
@@ -48,6 +54,11 @@ export class ReportsComponent implements OnInit {
     this.reportService.getReports().subscribe(reports =>
       this.reports = reports.map(r => new ReportViewModel(r))
     );
+  }
+
+  onTransactionsSorted(event: ColumnSortedEvent) {
+    console.log("ASDFKJASDJKF");
+    event.sort(this.report);
   }
 
   onGetReport(reportId: string): void {

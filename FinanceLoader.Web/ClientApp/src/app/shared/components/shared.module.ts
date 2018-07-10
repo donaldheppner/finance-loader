@@ -17,7 +17,9 @@ import { SortableTableDirective } from '../directives/sortable-table.directive';
     SortableTableDirective
   ],
   exports: [
-    TransactionsComponent
+    TransactionsComponent,
+    SortableColumnComponent,
+    SortableTableDirective
   ]
 })
 export class SharedModule { }

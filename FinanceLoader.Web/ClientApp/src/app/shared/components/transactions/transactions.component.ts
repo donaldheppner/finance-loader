@@ -61,10 +61,7 @@ export class TransactionsComponent implements OnInit {
   }
 
   onSorted(event: ColumnSortedEvent) {
-    this.txns.sort((a, b) => {
-      let dir = event.sortDirection === 'desc' ? 1 : -1;
-      return (a[event.sortColumn] < b[event.sortColumn]) ? dir : -dir;
-    });
+    event.sort(this.txns);
   }
 
   onUpdateCategory(transaction: TransactionViewModel) {

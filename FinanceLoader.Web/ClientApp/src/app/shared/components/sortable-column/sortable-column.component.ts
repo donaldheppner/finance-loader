@@ -1,5 +1,5 @@
-import { Component, OnInit, Input, EventEmitter, OnDestroy, HostListener } from '@angular/core';
-import { SortableColumnService } from '../../services/sortable-column.service';
+import { Component, OnInit, Input, OnDestroy, HostListener } from '@angular/core';
+import { SortableColumnService, ColumnSortedEvent } from '../../services/sortable-column.service';
 import { Subscription } from 'rxjs';
 
 // sortable column as described: http://carbonatethis.com/sort-table-columns-with-angular-and-typescript/
@@ -10,7 +10,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './sortable-column.component.html',
   styleUrls: ['./sortable-column.component.scss']
 })
-export class SortableColumnComponent implements OnInit {
+export class SortableColumnComponent implements OnInit, OnDestroy {
 
   constructor(private sortableColumnService: SortableColumnService) { }
 
@@ -23,7 +23,7 @@ export class SortableColumnComponent implements OnInit {
   @HostListener('click')
   sort() {
     this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
-    this.sortableColumnService.columnSorted({ sortColumn: this.columnName, sortDirection: this.sortDirection });
+    this.sortableColumnService.columnSorted(new ColumnSortedEvent(this.columnName, this.sortDirection));
   }
 
   private columnSortedSubscription: Subscription;
@@ -32,7 +32,7 @@ export class SortableColumnComponent implements OnInit {
     // subscribe to sort changes so we can react when other columns are sorted
     this.columnSortedSubscription = this.sortableColumnService.columnSorted$.subscribe(event => {
       // reset this column's sort direction to hide the sort icons
-      if (this.columnName != event.sortColumn) {
+      if (this.columnName != event.column) {
         this.sortDirection = '';
       }
     });
@@ -41,5 +41,4 @@ export class SortableColumnComponent implements OnInit {
   ngOnDestroy() {
     this.columnSortedSubscription.unsubscribe();
   }
-
 }

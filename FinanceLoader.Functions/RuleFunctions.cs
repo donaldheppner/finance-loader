@@ -143,13 +143,12 @@ namespace FinanceLoader.Functions
 
                         log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 
-                        result = req.CreateResponse(HttpStatusCode.Created,
-                            GetRuleUri(req, rule));
+                        result = req.CreateResponse(HttpStatusCode.Accepted, rule);
                     }
                     catch (StorageException storageException)
                     {
                         result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
-                        log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}",
+                        log.Error($"Could not update rule: {rule.RuleId}, {storageException.Message}",
                             storageException);
                     }
                 }

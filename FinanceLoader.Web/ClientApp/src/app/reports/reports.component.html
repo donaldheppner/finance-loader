@@ -55,28 +55,7 @@
             <td>{{conflict.transaction.source}}</td>
           </tr>
           <tr colspan="5">
-            <table>
-              <thead>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Source</th>
-                <th>Debit</th>
-                <th>Credit</th>
-                <th>Precedence</th>
-              </thead>
-              <tbody>
-                <tr *ngFor="let rule of conflict.rules" class="monospace p-1">
-                  <td>{{rule.category}}</td>
-                  <td>{{rule.description}}
-                    <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
-                  </td>
-                  <td>{{rule.source}}</td>
-                  <td>{{rule.debitDisplayString}}</td>
-                  <td>{{rule.creditDisplayString}}</td>
-                  <td>{{rule.precedence}}</td>
-                </tr>
-              </tbody>
-            </table>
+            <app-rule [data]="conflict.rules"></app-rule>
           </tr>
         </ng-container>
       </tbody>

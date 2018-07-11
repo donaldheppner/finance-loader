@@ -1,7 +1,4 @@
-<h4>Rules
-  <span *ngIf="category">: {{category.name}}</span>
-</h4>
-<div *ngIf="category">
+<ng-container *ngIf="rules">
   <table class="table table-sm">
     <thead>
       <tr>
@@ -32,10 +29,11 @@
                 <i class="fa fa-trash"></i>
               </button>&nbsp;
               <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(rule)">
-                <i class="fa fa-list-alt"></i>
-              </button>
-              <button type="button" class="btn btn-danger py-0 px-1" *ngIf="rule.matchingTransactions" (click)="hideMatchingTransactions(rule)">
-                <i class="fa fa-list-alt"></i>
+                <i class="fa fa-play" *ngIf="!rule.matchingTransactions"></i>
+                <i class="fa fa-refresh" *ngIf="rule.matchingTransactions"></i>
+              </button>&nbsp;
+              <button type="button" class="btn btn-default py-0 px-1" *ngIf="rule.matchingTransactions" (click)="hideMatchingTransactions(rule)">
+                <i class="fa fa-chevron-up"></i>
               </button>
             </td>
           </ng-container>
@@ -83,10 +81,10 @@
       </ng-container>
       <tr>
         <td colspan="6">
-          <h5>New Rule:</h5>
+          <button type="button" class="btn btn-default" (click)="isNewRuleEnabled = !isNewRuleEnabled">New Rule</button>
         </td>
       </tr>
-      <tr>
+      <tr *ngIf="isNewRuleEnabled">
         <td>
           <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="newRule.description" />
           <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="newRule.notDescription"
@@ -128,7 +126,4 @@
       </ng-container>
     </tbody>
   </table>
-</div>
-<div *ngIf="!category">
-  No category selected
-</div>
+</ng-container>

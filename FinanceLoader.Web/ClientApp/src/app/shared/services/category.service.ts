@@ -18,20 +18,33 @@ export class CategoryService {
 
   private url = environment.serviceEndpoint + '/api/category';
 
+  private _cachedCategories: Category[];
+
   constructor(private http: HttpClient) { }
 
   getCategories(): Observable<Category[]> {
-    console.log('Getting categories');
-    return this.http.get<Category[]>(this.url).pipe(
-      tap(_ => console.log('fetched categories')),
-      catchError(this.handleError('getCategories', []))
-    );
+    if (!this._cachedCategories) {
+      console.log('Getting categories');
+      return this.http.get<Category[]>(this.url).pipe(
+        tap(c => {
+          console.log('Fetched categories');
+          this._cachedCategories = c;
+        }),
+        catchError(this.handleError('getCategories', []))
+      );
+    }
+    else {
+      return of(this._cachedCategories);
+    }
   }
 
   createCategory(category: Category): Observable<any> {
     console.log(`Posting category: ${category.name}`);
     return this.http.post(this.url, category, httpOptions).pipe(
-      tap(_ => console.log(`posted category: ${category.name}`)),
+      tap(_ => {
+        console.log(`posted category: ${category.name}`);
+        this._cachedCategories.push(category);
+      }),
       catchError(this.handleError<Category>('addCategory'))
     );
   }
@@ -39,7 +52,12 @@ export class CategoryService {
   updateCategory(category: Category, originalName: string): Observable<any> {
     console.log(`Putting category: ${category.name}`);
     return this.http.put(this.url + '/' + encodeURI(originalName), category, httpOptions).pipe(
-      tap(_ => console.log(`put category: ${category.name}`)),
+      tap(_ => {
+        console.log(`put category: ${category.name}`);
+        let i = this._cachedCategories.findIndex(c => c.name === originalName);
+        if (i >= 0) this._cachedCategories[i] = category;
+        else this._cachedCategories = null; // wipe the cache, we're corrupt or something
+      }),
       catchError(this.handleError<Category>('updateCategory'))
     );
   }
@@ -47,7 +65,12 @@ export class CategoryService {
   deleteCategory(category: Category): Observable<any> {
     console.log(`Deleting category: ${category.name}`);
     return this.http.delete(this.url + '/' + encodeURI(category.name), httpOptions).pipe(
-      tap(_ => console.log(`deleted category: ${category.name}`)),
+      tap(_ => {
+        console.log(`deleted category: ${category.name}`);
+        let i = this._cachedCategories.findIndex(c => c.name === category.name);
+        if (i >= 0) this._cachedCategories.splice(i, 1);
+        else this._cachedCategories = null; // wipe the cache, we're corrupt or something
+      }),
       catchError(this.handleError<Category>('deleteCategory'))
     );
   }

@@ -36,7 +36,11 @@ export class TransactionsComponent implements OnInit {
   }
 
   txns: TransactionViewModel[];
-  categories: string[]
+  categories: string[];
+
+  get hasTransactions(): boolean {
+    return this.txns && this.txns.length > 0;
+  }
 
   constructor(private transactionService: TransactionService, private categoryService: CategoryService) { }
 

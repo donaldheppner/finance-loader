@@ -1,4 +1,5 @@
-<table class="table table-sm" sortable-table (sorted)="onSorted($event)">
+<ng-container *ngIf="!hasTransactions"><i>No transactions</i></ng-container>
+<table class="table table-sm" sortable-table (sorted)="onSorted($event)" *ngIf="hasTransactions">
   <thead>
     <tr>
       <th sortable-column="transactionDate">Date</th>

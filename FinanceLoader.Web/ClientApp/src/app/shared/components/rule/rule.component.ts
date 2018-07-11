@@ -84,11 +84,12 @@ class RuleViewModel extends Rule {
 })
 export class RuleComponent implements OnInit {
   private _category: Category;
+  private _fetchedRules: Rule[];
 
-  fetchedRules: Rule[];
   rules: RuleViewModel[] = [];
   editingRule: RuleViewModel;
   newRule: RuleViewModel = new RuleViewModel(new Rule());
+  isNewRuleEnabled: boolean = false;
 
   get diagnostic() { return JSON.stringify(this.rules); }
 
@@ -104,37 +105,46 @@ export class RuleComponent implements OnInit {
     }
   }
 
+  @Input()
+  set data(value: Rule[]) {
+    this.loadRules(value);
+  }
+
   constructor(private ruleService: RuleService, private transactionService: TransactionService) { }
 
   private getRules(category: Category): void {
     this.ruleService.getRules(category.name).subscribe(rules => {
-      this.rules = rules.map(rule => new RuleViewModel(rule));
-      this.fetchedRules = rules;
+      this.loadRules(rules);
     });
     console.log('rules fetched');
   }
 
+  private loadRules(rules: Rule[]) {
+    this.rules = rules.map(rule => new RuleViewModel(rule));
+    this._fetchedRules = rules;
+}
+
   private restoreRule(rule: RuleViewModel) {
-    let fetchedIndex = this.fetchedRules.findIndex(r => r.id === rule.id);
+    let fetchedIndex = this._fetchedRules.findIndex(r => r.id === rule.id);
     let index = this.rules.findIndex(r => r.id === rule.id);
     if (fetchedIndex >= 0 && index >= 0) {
-      this.rules[index] = new RuleViewModel(this.fetchedRules[fetchedIndex]);  // also sets editable to false
+      this.rules[index] = new RuleViewModel(this._fetchedRules[fetchedIndex]);  // also sets editable to false
     }
   }
 
   private getFetchedRule(rule: Rule) {
-    let i = this.fetchedRules.findIndex(r => r.id === rule.id);
+    let i = this._fetchedRules.findIndex(r => r.id === rule.id);
     if (i >= 0) {
-      return this.fetchedRules[i];
+      return this._fetchedRules[i];
     }
     else return null;
   }
 
   private updateFetchedRule(rule: RuleViewModel) {
-    let fetchedIndex = this.fetchedRules.findIndex(r => r.id === rule.id);
+    let fetchedIndex = this._fetchedRules.findIndex(r => r.id === rule.id);
     let index = this.rules.findIndex(r => r.id === rule.id);
     if (fetchedIndex >= 0 && index >= 0) {
-      this.fetchedRules[index] = rule;
+      this._fetchedRules[index] = rule;
     }
   }
 
@@ -170,7 +180,7 @@ export class RuleComponent implements OnInit {
     rule.category = this._category.name;
     if (!rule.equals(this.getFetchedRule(rule))) {
       this.ruleService.createRule(rule).subscribe((r: Rule) => {
-        this.fetchedRules.push(r);
+        this._fetchedRules.push(r);
         this.rules.push(new RuleViewModel(r))
         this.newRule = new RuleViewModel({ category: this._category.name });
       });

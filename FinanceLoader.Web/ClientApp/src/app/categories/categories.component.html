@@ -15,7 +15,8 @@
                             </button>
                         </div>
                         <div *ngIf="cat.isDeleteEnabled" class="alert alert-warning text-center">
-                            Are you sure?<br />
+                            Are you sure?
+                            <br />
                             <button class="btn btn-danger" (click)="onDelete(cat)">
                                 <i class="fa fa-check"></i>
                             </button>
@@ -50,7 +51,11 @@
     <div class="col-lg-10 text-xs-center">
         <div class="card mb-3">
             <div class="card-body">
-                <app-rule [category]="selectedCategory"></app-rule>
+                <h4>Rules
+                    <span *ngIf="category">: {{selectedCategory.name}}</span>
+                </h4>
+                <app-rule [category]="selectedCategory" *ngIf="selectedCategory"></app-rule>
+                <ng-container *ngIf="!selectedCategory"><i>No category selected</i></ng-container>
             </div>
         </div>
     </div>

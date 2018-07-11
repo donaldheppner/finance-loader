@@ -52,7 +52,7 @@
         <div class="card mb-3">
             <div class="card-body">
                 <h4>Rules
-                    <span *ngIf="category">: {{selectedCategory.name}}</span>
+                    <span *ngIf="selectedCategory">: {{selectedCategory.name}}</span>
                 </h4>
                 <app-rule [category]="selectedCategory" *ngIf="selectedCategory"></app-rule>
                 <ng-container *ngIf="!selectedCategory"><i>No category selected</i></ng-container>

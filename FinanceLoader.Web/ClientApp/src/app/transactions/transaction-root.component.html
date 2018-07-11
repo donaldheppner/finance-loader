@@ -1,0 +1,8 @@
+<h4>Upload Transactions</h4>
+
+<div ng2FileDrop [ngClass]="{'drop-zone-file-over': hasFileOver}" (fileOver)="onFileOver($event)" [uploader]="uploader" class="drop-zone">
+  <div class="background-text">Drop Files Here</div>
+  <div class="content"><b>Hello World</b></div>
+</div>
+
+<app-transactions></app-transactions>

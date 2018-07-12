@@ -6,5 +6,8 @@ namespace FinanceLoader.Functions.Values
     {
         [JsonProperty("name")]
         public string Name { get; set; }
+
+        [JsonProperty("rules")]
+        public RuleValue[] Rules { get; set; }
     }
 }

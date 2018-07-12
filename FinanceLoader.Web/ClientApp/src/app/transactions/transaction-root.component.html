@@ -1,8 +1,68 @@
 <h4>Upload Transactions</h4>
 
-<div ng2FileDrop [ngClass]="{'drop-zone-file-over': hasFileOver}" (fileOver)="onFileOver($event)" [uploader]="uploader" class="drop-zone">
-  <div class="background-text">Drop Files Here</div>
-  <div class="content"><b>Hello World</b></div>
+<div class="container-fluid">
+  <div class="row justify-content-start">
+    <div class="col-md-6">
+      <div ng2FileDrop [ngClass]="{'drop-zone-file-over': hasFileOver}" (fileOver)="onFileOver($event)" [uploader]="uploader" class="drop-zone">
+        <div class="background-text">Drop Files Here</div>
+        <div class="content container">
+          <div class="row">
+            <div class="col">
+              Upload Files:
+              <input type="file" ng2FileSelect [uploader]="uploader" multiple accept="text/*" />
+              <br />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <table class="table table-sm" *ngIf="uploader.queue?.length > 0">
+                <thead>
+                  <tr>
+                    <th width="50%">Name</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of uploader.queue">
+                    <td>
+                      <strong>{{ item?.file?.name }}</strong>
+                    </td>
+                    <td>
+                      <span *ngIf="item.isSuccess">
+                        <i class="fa fa-check"></i>
+                      </span>
+                      <span *ngIf="item.isCancel">
+                        <i class="fa fa-ban"></i>
+                      </span>
+                      <span *ngIf="item.isError">
+                        <i class="fa fa-times"></i>
+                      </span>
+                      &nbsp;{{item.message}}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <button type="button" class="btn btn-success" (click)="uploader.uploadAll()" [disabled]="!uploader.getNotUploadedItems().length">
+                <i class="fa fa-upload"></i>&nbsp;Upload File<ng-container *ngIf="uploader.getNotUploadedItems().length > 1">s</ng-container>
+              </button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <div class="progress">
+                <div class="progress-bar" role="progressbar" [ngStyle]="{ 'width': uploader.progress + '%' }"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
 
 <app-transactions></app-transactions>

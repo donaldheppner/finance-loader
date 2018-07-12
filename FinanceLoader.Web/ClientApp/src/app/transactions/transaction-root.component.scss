@@ -1,12 +1,13 @@
 .drop-zone {
     border-style: dotted;
     border-width: 3px;
-    border-color: color("blue");
+    border-color: darkgray;
     background-color: lightgray;
     position: relative;
+    padding: 1em;
 }
 .drop-zone-file-over {
-    background-color: darkgray;
+    background-color: whitesmoke;
 }
 
 .background-text {
@@ -15,7 +16,6 @@
     color: white;
     font-weight: 800;
     font-size: 200%;
-    margin: 0 auto;
 }
 
 .content {

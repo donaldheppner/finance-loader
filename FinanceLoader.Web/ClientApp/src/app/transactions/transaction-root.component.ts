@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FileUploader, FileItem, ParsedResponseHeaders } from 'ng2-file-upload';
 import { ErrorMessage } from '../shared/models/errorMessage';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-transaction-root',
@@ -9,7 +10,8 @@ import { ErrorMessage } from '../shared/models/errorMessage';
 })
 export class TransactionRootComponent implements OnInit {
 
-  uploader: FileUploader = new FileUploader({ url: 'http://localhost:7071/api/transaction' });
+  private uploadUrl = environment.serviceEndpoint + '/api/transaction';
+  uploader: FileUploader = new FileUploader({ url: this.uploadUrl });
   hasFileOver: boolean = false;
 
   constructor() { }

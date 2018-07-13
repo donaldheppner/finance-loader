@@ -47,6 +47,29 @@
             <input type="text" class="form-control input-sm" #categoryName placeholder="Category Name" />
             <button class="btn btn-primary input-group-append" (click)="onCreate(categoryName.value); categoryName.value=''">Add</button>
         </div>
+        <hr />
+        <div class="container">
+            <div class="row p-1">
+                <a download href="{{downloadUrl}}" type="application/json">Export Rules</a>
+            </div>
+            <div class="row">
+                Import Rules:
+            </div>
+            <div class="row p-1">
+                <input type="file" ng2FileSelect [uploader]="uploader" multiple accept="text/*" />
+            </div>
+            <div class="row">
+                <button type="button" class="btn btn-success" (click)="uploader.uploadAll()" [disabled]="!uploader.getNotUploadedItems().length">
+                    <i class="fa fa-upload"></i>&nbsp;Upload File
+                    <ng-container *ngIf="uploader.getNotUploadedItems().length > 1">s</ng-container>
+                </button>
+            </div>
+            <div class="row">
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" [ngStyle]="{ 'width': uploader.progress + '%' }"></div>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="col-lg-10 text-xs-center">
         <div class="card mb-3">
@@ -55,7 +78,9 @@
                     <span *ngIf="selectedCategory">: {{selectedCategory.name}}</span>
                 </h4>
                 <app-rule [category]="selectedCategory" *ngIf="selectedCategory"></app-rule>
-                <ng-container *ngIf="!selectedCategory"><i>No category selected</i></ng-container>
+                <ng-container *ngIf="!selectedCategory">
+                    <i>No category selected</i>
+                </ng-container>
             </div>
         </div>
     </div>

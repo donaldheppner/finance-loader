@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Formatting;
+using System.Text;
 using System.Threading.Tasks;
 using FinanceLoader.Functions.Tables;
 using FinanceLoader.Functions.Values;
@@ -82,44 +84,12 @@ namespace FinanceLoader.Functions
         [FunctionName("CreateCategory")]
         public static async Task<HttpResponseMessage> CreateCategory([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "category")]HttpRequestMessage req, TraceWriter log)
         {
+            HttpResponseMessage result;
+
             if (req.Content.IsMimeMultipartContent())
             {
-                // imports category and rules
-                var provider = new MultipartMemoryStreamProvider();
-                await req.Content.ReadAsMultipartAsync(provider);
-
-                foreach (var file in provider.Contents)
-                {
-                    if (file.Headers.ContentType.MediaType.Contains("json"))
-                    {
-                        using (var reader = new StreamReader(await file.ReadAsStreamAsync()))
-                        using (var jsonReader = new JsonTextReader(reader))
-                        {
-                            var serializer = new JsonSerializer();
-                            var categories = serializer.Deserialize<CategoryValue[]>(jsonReader);
-                            var rules = categories.SelectMany(c => c.Rules).ToList();
-                            var newCategories = new HashSet<string>(categories.Select(c => c.Name));
-                            
-                            // deduplicate and load
-                            var userConstraint = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey,
-                                QueryComparisons.Equal, AuthenticationUtil.NameIdentifier);
-
-                            // start by getting all existing categories
-                            var categoryRows =
-                                await AzureTableHelper.Query<CategoryTable>(CategoryTable.TableName, userConstraint);
-                            var existingCategories = categoryRows.Select(c => c.Name);
-
-                            var categoriesToAdd = newCategories.Except(existingCategories);
-
-                            var ruleRows =
-                                await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, userConstraint);
-                            var existingRules = ruleRows.Select(r => r.ToValue());
-
-                            var rulesToAdd
-
-                        }
-                    }
-                }
+                // handle file upload
+                result = await ImportCategoriesAndRules(req, log);
             }
             else
             {
@@ -130,7 +100,6 @@ namespace FinanceLoader.Functions
 
                 log.Info($"Creating category: {categoryName}");
 
-                HttpResponseMessage result;
                 try
                 {
                     // insert or replace can be used safely here since the category name is the rowkey
@@ -148,9 +117,93 @@ namespace FinanceLoader.Functions
                         storageException);
                     result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
                 }
-
-                return result;
             }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Handles import requests, when files are posted to the categories endpoint
+        /// </summary>
+        private static async Task<HttpResponseMessage> ImportCategoriesAndRules(HttpRequestMessage req, TraceWriter log)
+        {
+            log.Info("Importing categories and rules");
+
+            var provider = new MultipartMemoryStreamProvider();
+            await req.Content.ReadAsMultipartAsync(provider);
+
+            foreach (var file in provider.Contents.Where(f => f.Headers.ContentType.MediaType.Contains("json")))
+            {
+                // using hashsets here strips any duplicates from the uploaded set
+                // no ID is used to ensure no functional duplication
+                // NOTE: if two functionally equiavlent rules are uploaded, one with and ID and one without, it will keep the first one encountered
+                var uploadedRules = new HashSet<RuleValue>(new RuleValue.ComparerNoId());
+                var uploadedCategories = new HashSet<string>();
+                using (var reader = new StreamReader(await file.ReadAsStreamAsync()))
+                using (var jsonReader = new JsonTextReader(reader))
+                {
+                    var serializer = new JsonSerializer();
+                    var categories = serializer.Deserialize<CategoryValue[]>(jsonReader);
+                    uploadedRules.UnionWith(categories.SelectMany(c => c.Rules));
+                    uploadedCategories.UnionWith(categories.Select(c => c.Name));
+
+                    log.Info($"{categories.Length} categories and {uploadedRules.Count} unique rules uploaded");
+                }
+
+                // deduplicate and load
+                var userConstraint = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey,
+                    QueryComparisons.Equal, AuthenticationUtil.NameIdentifier);
+
+                // start by getting all existing categories
+                var categoryRows =
+                    await AzureTableHelper.Query<CategoryTable>(CategoryTable.TableName, userConstraint);
+                var existingCategories = categoryRows.Select(c => c.Name);
+
+                uploadedCategories
+                    .ExceptWith(existingCategories); // categories are easy, they are just a name, and that name is the key
+
+                if (uploadedCategories.Count > 0)
+                {
+                    var categoryInsertResult = await AzureTableHelper.Insert(CategoryTable.TableName,
+                        uploadedCategories.Select(c => new CategoryTable(AuthenticationUtil.NameIdentifier, c))
+                            .ToList());
+
+                    log.Info($"Inserted {categoryInsertResult.Count} unique categories");
+                }
+                else
+                {
+                    log.Info("No unique categories to insert");
+                }
+
+                // there are two use-cases for rules: new rules, with no existing ID, and updates to existing rules that have an id
+                // also, we don't want to create duplicate rules if someone is loading something with the same criteria but no id
+                var ruleRows = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, userConstraint);
+                var existingRules = ruleRows.Select(r => r.ToValue());
+
+                // this gets rid of all rules that are functionally equivalent to an existing rule
+                uploadedRules.ExceptWith(existingRules);
+                if (uploadedRules.Count > 0)
+                {
+                    var rulesTables = new List<RuleTable>();
+                    foreach (var rule in uploadedRules)
+                    {
+                        if (string.IsNullOrEmpty(rule.RuleId))
+                        {
+                            rule.RuleId = AzureTableHelper.NewId;
+                        }
+                        rulesTables.Add(RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+                    }
+
+                    var rulesInsertResult = await AzureTableHelper.InsertOrMerge(RuleTable.TableName, rulesTables);
+                    log.Info($"Inserted/merged {rulesInsertResult.Count} unique rules");
+                }
+                else
+                {
+                    log.Info("No unique rules to insert");
+                }
+            }
+
+            return req.CreateResponse(HttpStatusCode.Accepted);
         }
 
         [FunctionName("DeleteCategory")]
@@ -203,11 +256,15 @@ namespace FinanceLoader.Functions
                     }
                 }
 
-                return req.CreateResponse(HttpStatusCode.OK, ruleDictionary.Select(r => new CategoryValue
+                // creating JSON content forces Chrome to download as JSON
+                var response = req.CreateResponse(HttpStatusCode.OK);
+                response.Content = JsonUtil.ToJsonContent(ruleDictionary.Select(r => new CategoryValue
                 {
                     Name = r.Key,
                     Rules = r.Value.ToArray()
                 }));
+
+                return response;
             }
             else
             {

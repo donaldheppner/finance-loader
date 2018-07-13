@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 
 import { CategoryService } from '../shared/services/category.service';
 import { Category } from '../shared/models/category';
+import { environment } from '../../environments/environment';
+import { FileUploader } from '../../../node_modules/ng2-file-upload';
 
 class CategoryViewModel extends Category {
   isEditEnabled = false;
@@ -24,6 +26,10 @@ export class CategoriesComponent implements OnInit {
 
   categories: CategoryViewModel[];
   selectedCategory: CategoryViewModel;
+  downloadUrl = environment.serviceEndpoint + '/api/category?$expand=rules';
+
+  private uploadUrl = environment.serviceEndpoint + '/api/category';
+  uploader: FileUploader = new FileUploader({ url: this.uploadUrl });
 
   constructor(private categoryService: CategoryService) { }
 

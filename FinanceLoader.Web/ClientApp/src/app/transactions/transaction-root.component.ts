@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FileUploader, FileItem, ParsedResponseHeaders } from 'ng2-file-upload';
 import { ErrorMessage } from '../shared/models/errorMessage';
 import { environment } from '../../environments/environment';
+import { AuthService } from '../shared/services/auth.service';
 
 @Component({
   selector: 'app-transaction-root',
@@ -14,11 +15,11 @@ export class TransactionRootComponent implements OnInit {
   uploader: FileUploader = new FileUploader({ url: this.uploadUrl });
   hasFileOver: boolean = false;
 
-  constructor() { }
+  constructor(private auth: AuthService) { }
 
   ngOnInit() {
-    FileUploader.prototype.onAfterAddingFile = (file: FileItem)=> {
-      file.withCredentials = false; // TODO: avoids CORS issues, may not work at all in production
+    FileUploader.prototype.onAfterAddingFile = (file: FileItem) => {
+      this.auth.getBearerToken().subscribe(token => file.headers[this.auth.authHeaderName] = token);
     }
 
     (<any>FileItem).prototype.message = "";
@@ -29,7 +30,7 @@ export class TransactionRootComponent implements OnInit {
     }
 
     FileUploader.prototype.onCompleteItem = (item: FileItem, response: string, status: number, headers: ParsedResponseHeaders) => {
-      if(status === 202 && !item['message']) {
+      if (status === 202 && !item['message']) {
         item['message'] = "File accepted";
       }
     }

@@ -15,7 +15,7 @@
         {
         }
 
-        public string RuleId => RowKey;
+        public string TransactionId => RowKey;
 
         public string MatchedRules { get; set; }
     }

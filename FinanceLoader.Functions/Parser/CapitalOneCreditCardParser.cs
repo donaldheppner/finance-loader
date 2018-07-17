@@ -31,8 +31,8 @@ namespace FinanceLoader.Functions.Parser
 
             var transactionDate = DateTime.ParseExact(row[1], "MM/dd/yyyy", CultureInfo.InvariantCulture);
             var description = row[4];
-            var debit = string.IsNullOrEmpty(row[6]) ? 0 : decimal.Parse(row[6]);
-            var credit = string.IsNullOrEmpty(row[7]) ? 0 : decimal.Parse(row[7]);
+            var debit = string.IsNullOrEmpty(row[6]) ? (decimal?)null : decimal.Parse(row[6]);
+            var credit = string.IsNullOrEmpty(row[7]) ? (decimal?)null : decimal.Parse(row[7]);
 
             return new TransactionValue
             {
@@ -40,7 +40,8 @@ namespace FinanceLoader.Functions.Parser
                 Description = description,
                 Debit = debit,
                 Credit = credit,
-                Source = Source
+                Source = Source,
+                Raw = line
             };
         }
     }

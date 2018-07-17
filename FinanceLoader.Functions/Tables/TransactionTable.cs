@@ -3,6 +3,27 @@ using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Functions.Tables
 {
+    /// <summary>
+    ///  Used in merging in value changes
+    /// </summary>
+    public class TransactionOverrideTable : TableEntity
+    {
+        public const string TableName = "Transaction";
+
+        public TransactionOverrideTable()
+        {
+        }
+
+        public TransactionOverrideTable(string partitionKey, string rowKey, string categoryOverride, string[] tagsOverride) : base(partitionKey, rowKey)
+        {
+            CategoryOverride = categoryOverride;
+            TagsOverride = JsonUtil.ToJsonString(tagsOverride);
+        }
+
+        public string CategoryOverride { get; set; }
+        public string TagsOverride { get; set; }
+    }
+
     public class TransactionTable : TableEntity
     {
         public const string TableName = "Transaction";
@@ -19,12 +40,13 @@ namespace FinanceLoader.Functions.Tables
         // date is stored as an int: 20180628
         public int TransactionDate { get; set; }
         public string Description { get; set; }
-        public double Debit { get; set; }
-        public double Credit { get; set; }
-        public double Balance { get; set; }
+        public double? Debit { get; set; }
+        public double? Credit { get; set; }
+        public double? Balance { get; set; }
         public string Source { get; set; }
         public string CategoryOverride { get; set; }
         public string TagsOverride { get; set; }
+        public string Raw { get; set; }
 
         public TransactionValue ToValue()
         {
@@ -33,12 +55,13 @@ namespace FinanceLoader.Functions.Tables
                 TransactionId = TransactionId,
                 TransactionDate = TransactionDate,
                 Description = Description,
-                Debit = (decimal)Debit,
-                Credit = (decimal)Credit,
-                Balance = (decimal)Balance,
+                Debit = (decimal?)Debit,
+                Credit = (decimal?)Credit,
+                Balance = (decimal?)Balance,
                 Source = Source,
                 CategoryOverride = CategoryOverride,
-                TagsOverride = JsonUtil.FromJsonString<string[]>(TagsOverride)
+                TagsOverride = JsonUtil.FromJsonString<string[]>(TagsOverride),
+                Raw = Raw
             };
         }
 
@@ -48,12 +71,13 @@ namespace FinanceLoader.Functions.Tables
             {
                 TransactionDate = value.TransactionDate,
                 Description = value.Description,
-                Debit = (double)value.Debit,
-                Credit = (double)value.Credit,
-                Balance = (double)value.Balance,
+                Debit = (double?)value.Debit,
+                Credit = (double?)value.Credit,
+                Balance = (double?)value.Balance,
                 Source = value.Source,
                 CategoryOverride = value.CategoryOverride,
-                TagsOverride = JsonUtil.ToJsonString(value.TagsOverride)
+                TagsOverride = JsonUtil.ToJsonString(value.TagsOverride),
+                Raw = value.Raw
             };
         }
     }

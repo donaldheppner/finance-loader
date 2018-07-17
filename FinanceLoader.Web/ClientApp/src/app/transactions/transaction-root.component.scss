@@ -1,0 +1,24 @@
+.drop-zone {
+    border-style: dotted;
+    border-width: 3px;
+    border-color: darkgray;
+    background-color: lightgray;
+    position: relative;
+    padding: 1em;
+}
+.drop-zone-file-over {
+    background-color: whitesmoke;
+}
+
+.background-text {
+    position: relative;
+    z-index: 0;
+    color: white;
+    font-weight: 800;
+    font-size: 200%;
+}
+
+.content {
+    position: relative;
+    z-index: 1;
+}

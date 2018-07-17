@@ -13,9 +13,9 @@ namespace FinanceLoader.Functions.Tables
         public string UserId => PartitionKey;
         public string Name => RowKey;
 
-        internal CategoryValue CreateValue()
+        internal CategoryValue ToValue()
         {
-            return new CategoryValue { UserId = UserId, Name = Name };
+            return new CategoryValue { Name = Name };
         }
     }
 }

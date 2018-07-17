@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Rules
 {
@@ -18,6 +19,7 @@ namespace FinanceLoader.Functions.Rules
         public List<string> Tags { get; set; }
         public List<string> TagsOverride { get; set; }
         public ITransactionRule MatchedRule { get; private set; }
+        public string Raw { get; set; }
 
         /// <summary>
         /// 
@@ -45,6 +47,22 @@ namespace FinanceLoader.Functions.Rules
             }
 
             return matchedRules;
+        }
+
+        public static Transaction FromValue(TransactionValue transaction)
+        {
+            return new Transaction
+            {
+                TransactionId = transaction.TransactionId,
+                TransactionDate = transaction.TransactionDate,
+                Description = transaction.Description,
+                Credit = transaction.Credit,
+                Debit = transaction.Debit,
+                Balance = transaction.Balance,
+                Source = transaction.Source,
+                CategoryOverride = transaction.CategoryOverride,
+                TagsOverride = transaction.TagsOverride?.ToList() ?? new List<string>()
+            };
         }
     }
 }

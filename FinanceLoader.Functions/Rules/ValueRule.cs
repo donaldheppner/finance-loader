@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using FinanceLoader.Functions.Values;
 
 namespace FinanceLoader.Functions.Rules
 {
@@ -21,6 +22,11 @@ namespace FinanceLoader.Functions.Rules
                    (Min == null || value >= Min) &&
                    (Max == null || value <= Max) &&
                    (Value == null || value == Value);
+        }
+
+        public static ValueRule FromValue(ValueConstraintValue value)
+        {
+            return value == null ? null : new ValueRule(value.Min, value.Max, value.Value);
         }
 
         public override string ToString()

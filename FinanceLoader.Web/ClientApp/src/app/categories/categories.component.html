@@ -1,21 +1,88 @@
-<div [@routerTransition]>
-    <div class="row">
-        <div class="col-lg-2 text-xs-center">
-            <h4>Categories</h4>
-            <ul class="list-group">
-                <li *ngFor="let cat of categories" class="list-group-item" (click)="onSelect(cat)">
-                    {{cat.name}}
-                </li>
-            </ul>
+<div class="row">
+    <div class="col-lg-2 text-xs-center">
+        <h4>Categories</h4>
+        <ul class="list-group">
+            <div *ngFor="let cat of categories">
+                <div *ngIf="!cat.isEditEnabled">
+                    <li class="list-group-item p-0 border-0 clearfix" (click)="onSelect(cat)">
+                        <div class="input-group">
+                            <span class="form-control">{{cat.name}}</span>
+                            <button class="btn btn-default input-group-append" (click)="onEdit(cat)">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button class="btn btn-default input-group-append" (click)="cat.isDeleteEnabled=true">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                        <div *ngIf="cat.isDeleteEnabled" class="alert alert-warning text-center">
+                            Are you sure?
+                            <br />
+                            <button class="btn btn-danger" (click)="onDelete(cat)">
+                                <i class="fa fa-check"></i>
+                            </button>
+                            <button class="btn btn-default" (click)="cat.isDeleteEnabled=false">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    </li>
+                </div>
+                <form #ruleForm="ngForm" *ngIf="cat.isEditEnabled">
+                    <li class="list-group-item p-0 border-0" (click)="onSelect(cat)">
+                        <div class="input-group">
+                            <input type="text" class="form-control input-sm" id="name" name="name" [(ngModel)]="cat.name" />
+                            <button type="button" class="btn btn-primary input-group-append" (click)="onSave(cat)">
+                                <i class="fa fa-check"></i>
+                            </button>
+                            <button type="button" class="btn btn-primary input-group-append" (click)="onCancelEdit(cat)">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    </li>
+                </form>
+            </div>
+        </ul>
+        <hr />
+        <h6>Add Category</h6>
+        <div class="input-group">
+            <input type="text" class="form-control input-sm" #categoryName placeholder="Category Name" />
+            <button class="btn btn-primary input-group-append" (click)="onCreate(categoryName.value); categoryName.value=''">Add</button>
         </div>
-        <div class="col-lg-10 text-xs-center">
-            <div class="card mb-3">
-                <div class="card-body">
-                    <app-rule [category]="selectedCategory"></app-rule>
+        <hr />
+        <div class="container">
+            <div class="row p-1">
+                <a download href="{{downloadUrl}}" type="application/json">Export Rules</a>
+            </div>
+            <div class="row">
+                Import Rules:
+            </div>
+            <div class="row p-1">
+                <input type="file" ng2FileSelect [uploader]="uploader" multiple accept="text/*" />
+            </div>
+            <div class="row">
+                <button type="button" class="btn btn-success" (click)="uploader.uploadAll()" [disabled]="!uploader.getNotUploadedItems().length">
+                    <i class="fa fa-upload"></i>&nbsp;Upload File
+                    <ng-container *ngIf="uploader.getNotUploadedItems().length > 1">s</ng-container>
+                </button>
+            </div>
+            <div class="row">
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" [ngStyle]="{ 'width': uploader.progress + '%' }"></div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- /.row -->
-
+    <div class="col-lg-10 text-xs-center">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4>Rules
+                    <span *ngIf="selectedCategory">: {{selectedCategory.name}}</span>
+                </h4>
+                <app-rule [category]="selectedCategory" *ngIf="selectedCategory"></app-rule>
+                <ng-container *ngIf="!selectedCategory">
+                    <i>No category selected</i>
+                </ng-container>
+            </div>
+        </div>
+    </div>
 </div>
+<!-- /.row -->

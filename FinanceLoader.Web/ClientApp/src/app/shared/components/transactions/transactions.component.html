@@ -1,0 +1,62 @@
+<ng-container *ngIf="!hasTransactions"><i>No transactions</i></ng-container>
+<table class="table table-sm" sortable-table (sorted)="onSorted($event)" *ngIf="hasTransactions">
+  <thead>
+    <tr>
+      <th sortable-column="transactionDate">Date</th>
+      <th sortable-column="description">Description</th>
+      <th sortable-column="debit">Debit</th>
+      <th sortable-column="credit">Credit</th>
+      <th sortable-column="source">Source</th>
+      <th sortable-column="categoryOverride">Category</th>
+      <th>Tags</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let txn of txns" class="monospace p-1">
+      <td>{{txn.transactionDate}}</td>
+      <td>{{txn.description}}</td>
+      <td>{{txn.debit | currency:'USD'}}</td>
+      <td>{{txn.credit | currency:'USD'}}</td>
+      <td>{{txn.source}}</td>
+      <td>
+        <ng-container *ngIf="!txn.isUpdateCategoryEnabled">
+          {{txn.categoryOverride}}
+          <button type="button" class="btn btn-default py-0 px-1" (click)="txn.isUpdateCategoryEnabled = true">
+            <i class="fa fa-pencil"></i>
+          </button>
+        </ng-container>
+        <ng-container *ngIf="txn.isUpdateCategoryEnabled">
+          <select class="form-control input-sm" [(ngModel)]="txn.categoryOverride">
+            <option></option>
+            <option *ngFor="let cat of categories" [selected]="cat == txn.categoryOverride" value="{{cat}}">{{cat}}</option>
+          </select>&nbsp;
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
+            <i class="fa fa-check"></i>
+          </button>
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
+            <i class="fa fa-times"></i>
+          </button>
+        </ng-container>
+      </td>
+
+      <td>
+        <button type="button" class="btn btn-default py-0 px-1" *ngFor="let tag of txn.tagsOverride" (click)="onDeleteTag(txn, tag)">
+          {{tag}}&nbsp;
+          <i class="fa fa-times"></i>
+        </button>
+        <button type="button" class="btn btn-default py-0 px-1" *ngIf="!txn.isUpdateTagsEnabled" (click)="txn.isUpdateTagsEnabled = true">
+          <i class="fa fa-plus"></i>
+        </button>
+        <ng-container *ngIf="txn.isUpdateTagsEnabled">
+          <input type="text" class="form-control input-sm" #newTag />
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onAddTag(txn, newTag.value); newTag.value = ''">
+            <i class="fa fa-check"></i>
+          </button>
+          <button type="button" class="btn btn-default py-0 px-1" (click)="newTag.value = '';txn.isUpdateTagsEnabled = false">
+            <i class="fa fa-times"></i>
+          </button>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>

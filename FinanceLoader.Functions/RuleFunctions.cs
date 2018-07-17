@@ -19,18 +19,22 @@ namespace FinanceLoader.Functions
         #region Helper Methods
 
         // creates a response message containing validation errors, if any
-        private static bool IsValid(HttpRequestMessage req, RuleValue rule, out HttpResponseMessage response)
+        internal static bool IsValid(HttpRequestMessage req, RuleValue rule, out HttpResponseMessage response)
         {
             // rule validation
             if (string.IsNullOrEmpty(rule.Category))
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule category is required");
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule category is required");
             }
             else if (string.IsNullOrEmpty(rule.Description) && string.IsNullOrEmpty(rule.Source) &&
                      rule.Credit == null &&
                      rule.Debit == null && rule.Balance == null)
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule must have at least one condition");
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule must have at least one condition");
+            }
+            else if (rule.Precedence < 1)
+            {
+                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule must have a precedence greater than 0");
             }
             else
             {
@@ -102,8 +106,7 @@ namespace FinanceLoader.Functions
 
                     log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 
-                    result = req.CreateResponse(HttpStatusCode.Created,
-                        GetRuleUri(req, rule));
+                    result = req.CreateResponse(HttpStatusCode.Created, rule);
                 }
                 catch (StorageException storageException)
                 {
@@ -134,18 +137,18 @@ namespace FinanceLoader.Functions
                     log.Info($"Updating rule: {rule.RuleId}");
                     try
                     {
-                        var tableResult = await AzureTableHelper.Replace(RuleTable.TableName,
-                            RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+                        var ruleTable = RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule);
+                        ruleTable.ETag = "*";
+                        var tableResult = await AzureTableHelper.Replace(RuleTable.TableName, ruleTable);
 
                         log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 
-                        result = req.CreateResponse(HttpStatusCode.Created,
-                            GetRuleUri(req, rule));
+                        result = req.CreateResponse(HttpStatusCode.Accepted, rule);
                     }
                     catch (StorageException storageException)
                     {
                         result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
-                        log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}",
+                        log.Error($"Could not update rule: {rule.RuleId}, {storageException.Message}",
                             storageException);
                     }
                 }

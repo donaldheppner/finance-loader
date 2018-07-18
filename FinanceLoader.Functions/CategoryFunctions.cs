@@ -4,8 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Formatting;
-using System.Text;
 using System.Threading.Tasks;
 using FinanceLoader.Functions.Tables;
 using FinanceLoader.Functions.Values;
@@ -16,10 +14,15 @@ using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Table;
 using Newtonsoft.Json;
 
+using static FinanceLoader.Functions.FunctionsUtil;
+using static FinanceLoader.Functions.AuthenticationUtil;
+
 namespace FinanceLoader.Functions
 {
     public static class CategoryFunctions
     {
+        private const string AllowedMethods = "GET, PUT, POST, DELETE, OPTIONS";
+
         /// <summary>
         /// Used to parse the category name as a post* parameter
         /// </summary>
@@ -28,11 +31,21 @@ namespace FinanceLoader.Functions
             public string Name { get; set; }
         }
 
+        [FunctionName("CategoriesPreFlight")]
+        public static HttpResponseMessage ReadCategoriesPreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "category")] HttpRequestMessage req,
+            TraceWriter log)
+        {
+            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
+        }
+
         [FunctionName("UpdateCategory")]
         public static async Task<HttpResponseMessage> UpdateCategory(
             [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "category/{name}")] HttpRequestMessage req,
             TraceWriter log, string name)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info($"Updating category: {name}");
 
             var categoryName = await req.Content.ReadAsAsync<CategoryName>();
@@ -48,16 +61,16 @@ namespace FinanceLoader.Functions
             try
             {
                 // delete the category
-                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, name));
+                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, name));
                 log.Verbose($"Category deleted as part of update: {tableResult.HttpStatusCode}");
 
                 // create a new category
-                tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, newCategory));
+                tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName, new CategoryTable(NameIdentifier, newCategory));
                 log.Verbose($"Category created as part of update: {tableResult.HttpStatusCode}");
 
                 // get the rules affected
                 var rules = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName,
-                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier),
+                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier),
                     TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, name));
 
                 foreach (var rule in rules)
@@ -84,6 +97,8 @@ namespace FinanceLoader.Functions
         [FunctionName("CreateCategory")]
         public static async Task<HttpResponseMessage> CreateCategory([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "category")]HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             HttpResponseMessage result;
 
             if (req.Content.IsMimeMultipartContent())
@@ -104,18 +119,17 @@ namespace FinanceLoader.Functions
                 {
                     // insert or replace can be used safely here since the category name is the rowkey
                     var tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName,
-                        new CategoryTable(AuthenticationUtil.NameIdentifier, categoryName.Name));
+                        new CategoryTable(NameIdentifier, categoryName.Name));
 
                     log.Info($"Created category: {categoryName} with status code: {tableResult.HttpStatusCode}");
 
-                    result = req.CreateResponse(HttpStatusCode.Created,
-                        new Uri(req.RequestUri, categoryName.Name).AbsoluteUri);
+                    result = CreateResponse(req, HttpStatusCode.Created, new Uri(req.RequestUri, categoryName.Name).AbsoluteUri);
                 }
                 catch (StorageException storageException)
                 {
                     log.Error($"Could not create category: {categoryName}, {storageException.Message}",
                         storageException);
-                    result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                    result = CreateResponse(req, (HttpStatusCode)storageException.RequestInformation.HttpStatusCode);
                 }
             }
 
@@ -127,6 +141,8 @@ namespace FinanceLoader.Functions
         /// </summary>
         private static async Task<HttpResponseMessage> ImportCategoriesAndRules(HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Importing categories and rules");
 
             var provider = new MultipartMemoryStreamProvider();
@@ -152,7 +168,7 @@ namespace FinanceLoader.Functions
 
                 // deduplicate and load
                 var userConstraint = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey,
-                    QueryComparisons.Equal, AuthenticationUtil.NameIdentifier);
+                    QueryComparisons.Equal, NameIdentifier);
 
                 // start by getting all existing categories
                 var categoryRows =
@@ -165,7 +181,7 @@ namespace FinanceLoader.Functions
                 if (uploadedCategories.Count > 0)
                 {
                     var categoryInsertResult = await AzureTableHelper.Insert(CategoryTable.TableName,
-                        uploadedCategories.Select(c => new CategoryTable(AuthenticationUtil.NameIdentifier, c))
+                        uploadedCategories.Select(c => new CategoryTable(NameIdentifier, c))
                             .ToList());
 
                     log.Info($"Inserted {categoryInsertResult.Count} unique categories");
@@ -191,7 +207,7 @@ namespace FinanceLoader.Functions
                         {
                             rule.RuleId = AzureTableHelper.NewId;
                         }
-                        rulesTables.Add(RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+                        rulesTables.Add(RuleTable.FromValue(NameIdentifier, rule));
                     }
 
                     var rulesInsertResult = await AzureTableHelper.InsertOrMerge(RuleTable.TableName, rulesTables);
@@ -203,18 +219,20 @@ namespace FinanceLoader.Functions
                 }
             }
 
-            return req.CreateResponse(HttpStatusCode.Accepted);
+            return CreateResponse(req, HttpStatusCode.Accepted);
         }
 
         [FunctionName("DeleteCategory")]
         public static async Task<HttpResponseMessage> DeleteCategory([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "category/{name}")]HttpRequestMessage req, TraceWriter log, string name)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info($"Deleting category: {name}");
 
             int statusCode;
             try
             {
-                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(AuthenticationUtil.NameIdentifier, name));
+                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, name));
                 statusCode = tableResult.HttpStatusCode;
 
                 log.Info($"Deleted category: {name}");
@@ -225,18 +243,20 @@ namespace FinanceLoader.Functions
                 statusCode = storageException.RequestInformation.HttpStatusCode;
             }
 
-            return req.CreateResponse(statusCode);
+            return CreateResponse(req, statusCode);
         }
 
         [FunctionName("ReadCategories")]
         public static async Task<HttpResponseMessage> ReadCategories([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "category")]HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Reading categories");
 
-            var userId = AuthenticationUtil.NameIdentifier;
+            HttpResponseMessage response;
 
             var pkConstraint =
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId);
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
             var categoryRows = await AzureTableHelper.Query<CategoryTable>(CategoryTable.TableName, pkConstraint);
 
             if (req.GetQueryNameValuePairs().Any(p => p.Key == "$expand" && p.Value == "rules"))
@@ -257,29 +277,31 @@ namespace FinanceLoader.Functions
                 }
 
                 // creating JSON content forces Chrome to download as JSON
-                var response = req.CreateResponse(HttpStatusCode.OK);
+                response = CreateResponse(req, HttpStatusCode.OK);
                 response.Content = JsonUtil.ToJsonContent(ruleDictionary.Select(r => new CategoryValue
                 {
                     Name = r.Key,
                     Rules = r.Value.ToArray()
                 }));
-
-                return response;
             }
             else
             {
-                return req.CreateResponse(HttpStatusCode.OK, categoryRows.Select(c => c.ToValue()));
+                response = CreateResponse(req, HttpStatusCode.OK, categoryRows.Select(c => c.ToValue()));
             }
+
+            return response;
         }
 
         [FunctionName("ReadCategory")]
         public static async Task<HttpResponseMessage> ReadCategory([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "category/{name}")]HttpRequestMessage req, TraceWriter log, string name)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info($"Reading category with name {name}");
 
-            var category = await AzureTableHelper.Get<CategoryTable>(CategoryTable.TableName, AuthenticationUtil.NameIdentifier, name);
+            var category = await AzureTableHelper.Get<CategoryTable>(CategoryTable.TableName, NameIdentifier, name);
 
-            return req.CreateResponse(HttpStatusCode.OK, category.ToValue());
+            return CreateResponse(req, HttpStatusCode.OK, category.ToValue());
         }
     }
 }

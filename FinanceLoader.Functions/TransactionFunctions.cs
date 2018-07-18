@@ -15,21 +15,36 @@ using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage.Table;
 using Newtonsoft.Json;
 
+using static FinanceLoader.Functions.FunctionsUtil;
+using static FinanceLoader.Functions.AuthenticationUtil;
+
 namespace FinanceLoader.Functions
 {
     public static class TransactionFunctions
     {
+        private const string AllowedMethods = "GET, PUT, POST, OPTIONS";
+
+        [FunctionName("TransactionsPreFlight")]
+        public static HttpResponseMessage PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "transaction/{*any}")] HttpRequestMessage req,
+            TraceWriter log)
+        {
+            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
+        }
+
         #region Transaction CRUD
 
         [FunctionName("ReadTransactions")]
         public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Reading transactions");
 
             var result = await AzureTableHelper.Query<TransactionTable>(
                 TransactionTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
-            return req.CreateResponse(HttpStatusCode.OK, result.Select(t => t.ToValue()));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+            return CreateResponse(req, HttpStatusCode.OK, result.Select(t => t.ToValue()));
         }
 
         public class TransactionOverrideValue
@@ -44,12 +59,14 @@ namespace FinanceLoader.Functions
         [FunctionName("UpdateTransaction")]
         public static async Task<HttpResponseMessage> UpdateTransaction([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "transaction/{id}")]HttpRequestMessage req, TraceWriter log, string id)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             var overrides = await req.Content.ReadAsAsync<TransactionOverrideValue>();
 
             var result = await AzureTableHelper.Merge(TransactionOverrideTable.TableName,
-                new TransactionOverrideTable(AuthenticationUtil.NameIdentifier, id, overrides.CategoryOverride, overrides.TagsOverride));
+                new TransactionOverrideTable(NameIdentifier, id, overrides.CategoryOverride, overrides.TagsOverride));
 
-            return req.CreateResponse((HttpStatusCode)result.HttpStatusCode);
+            return CreateResponse(req, result.HttpStatusCode);
         }
 
         #endregion
@@ -301,6 +318,8 @@ namespace FinanceLoader.Functions
             [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction/testRule")] HttpRequestMessage req,
             TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             var rule = await req.Content.ReadAsAsync<RuleValue>();
             var matchingTransactions = new List<TransactionValue>();
 
@@ -309,7 +328,7 @@ namespace FinanceLoader.Functions
                 var transactionRule = TransactionRule.FromValue(rule);
 
                 var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
-                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
+                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
 
                 var enumerator = await transactionRows.GetAsyncEnumeratorAsync();
                 while (await enumerator.MoveNextAsync())
@@ -325,12 +344,131 @@ namespace FinanceLoader.Functions
                     }
                 }
 
-                result = req.CreateResponse(HttpStatusCode.OK, matchingTransactions);
+                result = CreateResponse(req, HttpStatusCode.OK, matchingTransactions);
             }
 
             return result;
         }
 
         #endregion
+
+        [FunctionName("LoadTransactions")]
+        public static async Task<HttpResponseMessage> Run([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
+        {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
+            log.Info("Saving transaction upload");
+
+            HttpResponseMessage result;
+
+            if (req.Content.IsMimeMultipartContent())
+            {
+                var provider = new MultipartMemoryStreamProvider();
+                await req.Content.ReadAsMultipartAsync(provider);
+
+                if (provider.Contents.Count == 0)
+                {
+                    result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "No content found in request");
+                }
+                else
+                {
+                    result = null;
+                    foreach (var file in provider.Contents)
+                    {
+                        if (file.Headers.ContentLength > 5 * 1024 * 1024)
+                        {
+                            result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "File too large");
+                            break;
+                        }
+                        var originalFileName = file.Headers.ContentDisposition.FileName;
+                        log.Info($"filename is: {originalFileName}");
+
+                        var stream = await file.ReadAsStreamAsync();
+                        var reader = new StreamReader(stream);
+
+                        // read the first two lines
+                        var lineOne = await reader.ReadLineAsync();
+                        var lineTwo = await reader.ReadLineAsync();
+
+                        // get the parser
+                        var parser = ParserFactory.GetParser(lineOne, lineTwo);
+
+                        if (parser != null)
+                        {
+                            // the file format is supported, write the blob to the transactions collection
+                            var blobName = Guid.NewGuid().ToString("N");
+                            await WriteBlob(ResourceNames.TransactionsContainer, blobName, lineOne, lineTwo, reader);
+
+                            log.Info(
+                                $"Validated transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
+
+                            // record the blob reference in a table
+                            var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
+                                new TransactionFileTable(NameIdentifier, blobName,
+                                    originalFileName));
+
+                            log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
+
+                            // queue a message
+                            await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
+                                JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
+                                    blobName)));
+
+                            log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
+
+                            result = CreateResponse(req, HttpStatusCode.Accepted);
+                        }
+                        else
+                        {
+                            log.Warning("Format not supported");
+
+                            // the file format is NOT supported, write the blob to the transactionsUnsupported collection
+                            var blobName = Guid.NewGuid().ToString("N");
+                            await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, lineOne, lineTwo,
+                                reader);
+
+                            log.Info(
+                                $"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
+
+                            // record the blob reference in the unsupported table
+                            var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
+                                new TransactionFileTable(NameIdentifier, blobName,
+                                    originalFileName));
+
+                            log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
+
+                            result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Format not supported");
+                        }
+                    }
+                }
+            }
+            else
+            {
+                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Only mime multipart requests accepted");
+            }
+
+            return result;
+        }
+
+        private static async Task WriteBlob(string containerName, string blobName, string lineOne, string lineTwo, StreamReader reader)
+        {
+            using (var blobStream = await AzureBlockBlobHelper.GetWriteStream(containerName, blobName))
+            {
+                using (var blobStreamStream = new StreamWriter(blobStream))
+                {
+                    // write the first two lines, earlier read
+                    await blobStreamStream.WriteLineAsync(lineOne);
+                    await blobStreamStream.WriteLineAsync(lineTwo);
+                    while (!reader.EndOfStream)
+                    {
+                        var line = await reader.ReadLineAsync();
+                        await blobStreamStream.WriteLineAsync(line);
+                    }
+
+                    await blobStreamStream.FlushAsync();
+                }
+            }
+        }
+
     }
 }

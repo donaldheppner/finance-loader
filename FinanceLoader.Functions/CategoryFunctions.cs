@@ -32,8 +32,8 @@ namespace FinanceLoader.Functions
         }
 
         [FunctionName("CategoriesPreFlight")]
-        public static HttpResponseMessage ReadCategoriesPreFlight(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "category")] HttpRequestMessage req,
+        public static HttpResponseMessage PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "category/{*any}")] HttpRequestMessage req,
             TraceWriter log)
         {
             return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);

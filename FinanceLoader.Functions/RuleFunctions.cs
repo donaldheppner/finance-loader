@@ -12,10 +12,23 @@ using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Table;
 
+using static FinanceLoader.Functions.FunctionsUtil;
+using static FinanceLoader.Functions.AuthenticationUtil;
+
 namespace FinanceLoader.Functions
 {
     public static class RuleFunctions
     {
+        private const string AllowedMethods = "GET, PUT, POST, DELETE, OPTIONS";
+
+        [FunctionName("RulesPreFlight")]
+        public static HttpResponseMessage PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "rule/{*any}")] HttpRequestMessage req,
+            TraceWriter log)
+        {
+            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
+        }
+
         #region Helper Methods
 
         // creates a response message containing validation errors, if any
@@ -55,18 +68,21 @@ namespace FinanceLoader.Functions
         public static async Task<HttpResponseMessage> ReadRule([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule/{id}")]HttpRequestMessage req,
             TraceWriter log, string id)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info($"Reading rule with id: {id}");
 
-            var result = await AzureTableHelper.Get<RuleTable>(RuleTable.TableName,
-                AuthenticationUtil.NameIdentifier, id);
+            var result = await AzureTableHelper.Get<RuleTable>(RuleTable.TableName, NameIdentifier, id);
 
-            return req.CreateResponse(HttpStatusCode.OK, result.ToValue());
+            return CreateResponse(req, HttpStatusCode.OK, result.ToValue());
         }
 
         [FunctionName("ReadRules")]
         public static async Task<HttpResponseMessage> ReadRules([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule")]HttpRequestMessage req,
             TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Reading rules");
 
             var category = req.GetQueryNameValuePairs().FirstOrDefault(q => string.Compare(q.Key, "category", StringComparison.OrdinalIgnoreCase) == 0).Value;
@@ -81,12 +97,14 @@ namespace FinanceLoader.Functions
             }
 
             var result = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, conditions);
-            return req.CreateResponse(HttpStatusCode.OK, result.Select(r => r.ToValue()));
+            return CreateResponse(req, HttpStatusCode.OK, result.Select(r => r.ToValue()));
         }
 
         [FunctionName("CreateRule")]
         public static async Task<HttpResponseMessage> CreateRule([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")]HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Creating a rule");
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
@@ -106,7 +124,7 @@ namespace FinanceLoader.Functions
 
                     log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 
-                    result = req.CreateResponse(HttpStatusCode.Created, rule);
+                    result = CreateResponse(req, HttpStatusCode.Created, rule);
                 }
                 catch (StorageException storageException)
                 {
@@ -121,6 +139,8 @@ namespace FinanceLoader.Functions
         [FunctionName("UpdateRule")]
         public static async Task<HttpResponseMessage> UpdateRule([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "rule/{id}")]HttpRequestMessage req, TraceWriter log, string id)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Updating a rule");
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
@@ -137,13 +157,13 @@ namespace FinanceLoader.Functions
                     log.Info($"Updating rule: {rule.RuleId}");
                     try
                     {
-                        var ruleTable = RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule);
+                        var ruleTable = RuleTable.FromValue(NameIdentifier, rule);
                         ruleTable.ETag = "*";
                         var tableResult = await AzureTableHelper.Replace(RuleTable.TableName, ruleTable);
 
                         log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 
-                        result = req.CreateResponse(HttpStatusCode.Accepted, rule);
+                        result = CreateResponse(req, HttpStatusCode.Accepted, rule);
                     }
                     catch (StorageException storageException)
                     {
@@ -160,15 +180,17 @@ namespace FinanceLoader.Functions
         [FunctionName("DeleteRule")]
         public static async Task<HttpResponseMessage> DeleteRule([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "rule/{id}")]HttpRequestMessage req, TraceWriter log, string id)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Deleting a rule");
             HttpResponseMessage result;
 
             try
             {
-                var tableResult = await AzureTableHelper.Delete(RuleTable.TableName, new RuleTable(AuthenticationUtil.NameIdentifier, id) { ETag = "*" });
+                var tableResult = await AzureTableHelper.Delete(RuleTable.TableName, new RuleTable(NameIdentifier, id) { ETag = "*" });
                 log.Info("Deleted rule: " + id);
 
-                result = req.CreateResponse(tableResult.HttpStatusCode);
+                result = CreateResponse(req, tableResult.HttpStatusCode);
             }
             catch (StorageException storageException)
             {

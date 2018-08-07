@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
     selector: 'app-header',
@@ -9,7 +10,7 @@ import { Router, NavigationEnd } from '@angular/router';
 export class HeaderComponent implements OnInit {
     pushRightClass: string = 'push-right';
 
-    constructor(public router: Router) {
+    constructor(public router: Router, private auth: AuthService) {
         this.router.events.subscribe(val => {
             if (
                 val instanceof NavigationEnd &&
@@ -20,6 +21,8 @@ export class HeaderComponent implements OnInit {
             }
         });
     }
+
+    get userId() { return this.auth.userId; }
 
     ngOnInit() {}
 

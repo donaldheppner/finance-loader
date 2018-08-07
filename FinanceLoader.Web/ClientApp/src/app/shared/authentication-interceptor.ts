@@ -28,6 +28,11 @@ export class AuthenticationInterceptor implements HttpInterceptor {
             return next.handle(req);
         }
 
+        if (req.url === AuthService.refreshUrl) {
+            console.log('Not intercepting ' + req.url);
+            return next.handle(req);
+        }
+
         console.log('Intercepting: ' + req.url);
 
         return this.auth.getBearerToken().pipe(

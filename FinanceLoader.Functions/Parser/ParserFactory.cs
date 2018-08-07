@@ -11,7 +11,8 @@ namespace FinanceLoader.Functions.Parser
             new WellsFargoParser(),
             new CapitalOneCreditCardParser(),
             new ChaseCreditCardParserSevenColumn(),
-            new ChaseCreditCardParserFiveColumn()
+            new ChaseCreditCardParserFiveColumn(),
+            new LegacyDatabaseParser()
         };
 
         /// <summary>

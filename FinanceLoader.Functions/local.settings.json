@@ -2,9 +2,10 @@
   "IsEncrypted": false,
   "Values": {
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "Production": "false"
+    "Production": "false",
+    "Origin": "http://localhost:51388"
   },
   "Host": {
-    "CORS":  "http://localhost:51388" 
+    
   } 
 }

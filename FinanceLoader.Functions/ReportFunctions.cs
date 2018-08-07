@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Async;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,33 +12,50 @@ using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage.Table;
 
+using static FinanceLoader.Functions.FunctionsUtil;
+using static FinanceLoader.Functions.AuthenticationUtil;
+
 namespace FinanceLoader.Functions
 {
     public static class ReportFunctions
     {
+        private const string AllowedMethods = "GET, POST, OPTIONS";
+
+        [FunctionName("ReportPreFlight")]
+        public static HttpResponseMessage PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "report/{*any}")] HttpRequestMessage req,
+            TraceWriter log)
+        {
+            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
+        }
+
         [FunctionName("GetReports")]
         public static async Task<HttpResponseMessage> GetReports([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "report")]HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Getting a list of available reports");
 
             var reports = await AzureTableHelper.Query<ReportTable>(ReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
 
-            return req.CreateResponse(HttpStatusCode.OK, reports.Select(r => r.ToValue()));
+            return CreateResponse(req, HttpStatusCode.OK, reports.Select(r => r.ToValue()));
         }
 
         [FunctionName("GetReport")]
         public static async Task<HttpResponseMessage> GetReport([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "report/{id}")]HttpRequestMessage req, TraceWriter log, string id)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Getting a report");
 
-            return req.CreateResponse(HttpStatusCode.OK, await GetReportValue(id));
+            return CreateResponse(req, HttpStatusCode.OK, await GetReportValue(id));
         }
 
         private static async Task<IEnumerable<TransactionReportValue>> GetReportValue(string id)
         {
             var reportTransactions = await AzureTableHelper.Query<TransactionReportTable>(TransactionReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(AuthenticationUtil.NameIdentifier, id)));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(NameIdentifier, id)));
 
             return reportTransactions.Select(r => r.ToValue());
         }
@@ -47,10 +63,12 @@ namespace FinanceLoader.Functions
         [FunctionName("GetRuleConflictReport")]
         public static async Task<HttpResponseMessage> GetReportConflicts([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "report/{id}/conflict")]HttpRequestMessage req, TraceWriter log, string id)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Getting the rules that conflicted for a given report");
 
             var conflicts = await AzureTableHelper.Query<RuleConflictReportTable>(RuleConflictReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(AuthenticationUtil.NameIdentifier, id)));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(NameIdentifier, id)));
 
             // create conditions based on unique ids
             var uniqueRuleIds = new HashSet<string>();
@@ -71,7 +89,7 @@ namespace FinanceLoader.Functions
             const int conditionBlockSize = 15;
             // get the transactions, in batches of 15
             string transactionsPkCondition =
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier);
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
             var transactions = new Dictionary<string, TransactionValue>();
             for (var i = 0; i < transactionConditions.Count; i += conditionBlockSize)
             {
@@ -89,7 +107,7 @@ namespace FinanceLoader.Functions
 
             // get the rules, in batches of 15
             string rulesPkCondition =
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier);
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
             var rules = new List<RuleValue>();
             for (var i = 0; i < ruleConditions.Count; i += conditionBlockSize)
             {
@@ -113,7 +131,7 @@ namespace FinanceLoader.Functions
                 Rules = rules.ToArray()
             };
 
-            return req.CreateResponse(HttpStatusCode.OK, result);
+            return CreateResponse(req, HttpStatusCode.OK, result);
         }
 
         #region Generate Report
@@ -132,18 +150,20 @@ namespace FinanceLoader.Functions
         [FunctionName("GenerateReport")]
         public static async Task<HttpResponseMessage> GenerateReport([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "report")]HttpRequestMessage req, TraceWriter log)
         {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
             log.Info("Generating a report");
 
             // 1) create a new report
             var reportId = AzureTableHelper.NewId;
-            var reportTableResult = await AzureTableHelper.Insert(ReportTable.TableName, new ReportTable(AuthenticationUtil.NameIdentifier, reportId));
+            var reportTableResult = await AzureTableHelper.Insert(ReportTable.TableName, new ReportTable(NameIdentifier, reportId));
 
             var result = (ReportTable) reportTableResult.Result;
 
             // 2) run rules:
             //  a) load all the rules in memory
             var ruleRows = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
 
             var rules = ruleRows.Select(r => r.ToValue()).Select(TransactionRule.FromValue).ToList();
 
@@ -157,7 +177,7 @@ namespace FinanceLoader.Functions
             var batch = new List<TransactionReportTable>();
 
             var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
 
             async Task ProcessTransaction(TransactionTable row)
             {
@@ -178,7 +198,7 @@ namespace FinanceLoader.Functions
                 }
 
                 //  d) aggregate updates (most of the time most transactions won't be updated)
-                batch.Add(TransactionReportTable.FromTransaction(AuthenticationUtil.NameIdentifier, reportId, transaction));
+                batch.Add(TransactionReportTable.FromTransaction(NameIdentifier, reportId, transaction));
                 if (batch.Count == maxBatchSize)
                 {
                     //  e) update transactions
@@ -196,18 +216,18 @@ namespace FinanceLoader.Functions
             }
 
             // save rule counts
-            var ruleReports = ruleCount.Select(rc => new RuleReportTable(AuthenticationUtil.NameIdentifier, reportId, rc.Key) { Count = rc.Value }).ToList();
+            var ruleReports = ruleCount.Select(rc => new RuleReportTable(NameIdentifier, reportId, rc.Key) { Count = rc.Value }).ToList();
             await AzureTableHelper.Insert(RuleReportTable.TableName, ruleReports);
 
             // save rule conflicts
             var ruleConflictReports = transactionConflicts.Select(tc =>
-                new RuleConflictReportTable(AuthenticationUtil.NameIdentifier, reportId, tc.Key)
+                new RuleConflictReportTable(NameIdentifier, reportId, tc.Key)
                 {
                     MatchedRules = JsonUtil.ToJsonString(tc.Value)
                 }).ToList();
             await AzureTableHelper.Insert(RuleConflictReportTable.TableName, ruleConflictReports);
 
-            return req.CreateResponse(HttpStatusCode.OK, result.ToValue());
+            return CreateResponse(req, HttpStatusCode.OK, result.ToValue());
         }
 
         #endregion

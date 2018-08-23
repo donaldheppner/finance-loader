@@ -47,8 +47,6 @@ namespace FinanceLoader.Functions
         {
             if (IsNotAuthenticated(req, log, out var res)) return res;
 
-            log.Info($"Updating category: {name}");
-
             var categoryName = await req.Content.ReadAsAsync<CategoryName>();
             var newCategory = categoryName.Name;
             if (string.IsNullOrEmpty(newCategory))
@@ -56,43 +54,16 @@ namespace FinanceLoader.Functions
                 return req.CreateErrorResponse(HttpStatusCode.BadRequest, "new category name required");
             }
 
-            log.Info($"Updating category: {name} to {newCategory}");
-
-            HttpResponseMessage result;
             try
             {
-                // delete the category
-                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, name));
-                log.Verbose($"Category deleted as part of update: {tableResult.HttpStatusCode}");
-
-                // create a new category
-                tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName, new CategoryTable(NameIdentifier, newCategory));
-                log.Verbose($"Category created as part of update: {tableResult.HttpStatusCode}");
-
-                // get the rules affected
-                var rules = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName,
-                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier),
-                    TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, name));
-
-                foreach (var rule in rules)
-                {
-                    log.Verbose($"Updating rule: {rule.RuleId}");
-                    rule.Category = newCategory;
-                    tableResult = await AzureTableHelper.Merge(RuleTable.TableName, rule);
-                    log.Verbose($"Updated rule: {rule.RuleId}: ${tableResult.HttpStatusCode}");
-                }
-
-                log.Info($"Updated category: {name}");
-                result = req.CreateResponse(HttpStatusCode.Accepted);
+                await new CategoryOperations(new TraceWriterLog(log)).UpdateCategory(categoryName.Name, newCategory);
+                return req.CreateResponse(HttpStatusCode.Accepted);
             }
             catch (StorageException storageException)
             {
-                log.Error($"Could not update category: {name}, {storageException.Message}", storageException);
+                return req.CreateErrorResponse((HttpStatusCode)storageException.RequestInformation.HttpStatusCode, storageException.Message);
 
-                result = req.CreateErrorResponse((HttpStatusCode)storageException.RequestInformation.HttpStatusCode, storageException.Message);
             }
-
-            return result;
         }
 
         [FunctionName("CreateCategory")]

@@ -69,8 +69,10 @@
     <Compile Include="AzureBlockBlobHelper.cs" />
     <Compile Include="AzureQueueStorageHelper.cs" />
     <Compile Include="AzureTableHelper.cs" />
+    <Compile Include="CategoryOperations.cs" />
     <Compile Include="ConcatenatedStream.cs" />
     <Compile Include="CsvUtil.cs" />
+    <Compile Include="ILog.cs" />
     <Compile Include="JsonUtil.cs" />
     <Compile Include="Parser\CapitalOneCreditCardParser.cs" />
     <Compile Include="Parser\ChaseCreditCardParserFiveColumn.cs" />
@@ -102,6 +104,7 @@
     <Compile Include="Tables\TransactionFileUnsupportedTable.cs" />
     <Compile Include="Tables\TransactionReportTable.cs" />
     <Compile Include="Tables\TransactionTable.cs" />
+    <Compile Include="TransactionOperations.cs" />
     <Compile Include="Values\CategoryValue.cs" />
     <Compile Include="Values\ReportValue.cs" />
     <Compile Include="Values\RuleConflictReportValue.cs" />

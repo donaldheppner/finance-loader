@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace FinanceLoader.Functions
+namespace FinanceLoader.Common
 {
     // quickly ripped from: https://stackoverflow.com/questions/3879152/how-do-i-concatenate-two-system-io-stream-instances-into-one
     public class ConcatenatedStream : Stream

@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using FinanceLoader.Common;
 using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Queue;
 
-namespace FinanceLoader.Functions
+namespace FinanceLoader.Common
 {
     public class AzureQueueStorageHelper
     {

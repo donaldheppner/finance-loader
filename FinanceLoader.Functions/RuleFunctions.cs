@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using FinanceLoader.Common;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
 using Microsoft.Azure.WebJobs;
@@ -13,7 +14,7 @@ using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Table;
 
 using static FinanceLoader.Functions.FunctionsUtil;
-using static FinanceLoader.Functions.AuthenticationUtil;
+using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Functions
 {
@@ -88,7 +89,7 @@ namespace FinanceLoader.Functions
             var category = req.GetQueryNameValuePairs().FirstOrDefault(q => string.Compare(q.Key, "category", StringComparison.OrdinalIgnoreCase) == 0).Value;
             List<string> conditions = new List<string>
             {
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AuthenticationUtil.NameIdentifier)
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier)
             };
 
             if (!string.IsNullOrEmpty(category))
@@ -120,7 +121,7 @@ namespace FinanceLoader.Functions
                 try
                 {
                     var tableResult = await AzureTableHelper.Insert(RuleTable.TableName,
-                        RuleTable.FromValue(AuthenticationUtil.NameIdentifier, rule));
+                        RuleTable.FromValue(NameIdentifier, rule));
 
                     log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
 

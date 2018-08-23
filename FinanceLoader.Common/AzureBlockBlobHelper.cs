@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Blob;
 
-namespace FinanceLoader.Functions
+namespace FinanceLoader.Common
 {
     public static class AzureBlockBlobHelper
     {

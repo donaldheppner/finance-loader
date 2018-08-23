@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 using Microsoft.WindowsAzure.Storage;
 using Microsoft.WindowsAzure.Storage.Table;
 
-namespace FinanceLoader.Functions
+namespace FinanceLoader.Common
 {
-    internal static class AzureTableHelper
+    public static class AzureTableHelper
     {
         public const string PartitionKey = nameof(TableEntity.PartitionKey);
         public const string RowKey = nameof(TableEntity.RowKey);

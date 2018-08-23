@@ -14,7 +14,7 @@ using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage.Table;
 
 using static FinanceLoader.Functions.FunctionsUtil;
-using static FinanceLoader.Functions.AuthenticationUtil;
+using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Functions
 {

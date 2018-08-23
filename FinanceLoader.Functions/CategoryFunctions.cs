@@ -16,7 +16,7 @@ using Microsoft.WindowsAzure.Storage.Table;
 using Newtonsoft.Json;
 
 using static FinanceLoader.Functions.FunctionsUtil;
-using static FinanceLoader.Functions.AuthenticationUtil;
+using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Functions
 {

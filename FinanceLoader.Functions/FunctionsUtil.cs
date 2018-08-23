@@ -2,6 +2,8 @@
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using FinanceLoader.Common;
+using Microsoft.Azure.WebJobs.Host;
 
 namespace FinanceLoader.Functions
 {
@@ -27,6 +29,21 @@ namespace FinanceLoader.Functions
         public static HttpResponseMessage CreateResponse(HttpRequestMessage request, int code, object payload = null, string allowedMethods = null)
         {
             return CreateResponse(request, (HttpStatusCode) code, payload, allowedMethods);
+        }
+
+        public static bool IsNotAuthenticated(HttpRequestMessage request, TraceWriter log, out HttpResponseMessage response)
+        {
+            if (!AuthenticationUtil.IsAuthenticated)
+            {
+                log.Warning($"Not authenticated for: {request.RequestUri}");
+                response = request.CreateResponse(HttpStatusCode.Unauthorized);
+                return true;
+            }
+            else
+            {
+                response = null;
+                return false;
+            }
         }
     }
 }

@@ -65,6 +65,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AuthenticationUtil.cs" />
+    <Compile Include="AzureBlockBlobHelper.cs" />
+    <Compile Include="AzureQueueStorageHelper.cs" />
+    <Compile Include="AzureTableHelper.cs" />
+    <Compile Include="ConcatenatedStream.cs" />
     <Compile Include="CsvUtil.cs" />
     <Compile Include="JsonUtil.cs" />
     <Compile Include="Parser\CapitalOneCreditCardParser.cs" />
@@ -78,6 +83,7 @@
     <Compile Include="Parser\TdCreditCardParser.cs" />
     <Compile Include="Parser\WellsFargoParser.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ResourceNames.cs" />
     <Compile Include="Rules\CategorizeAction.cs" />
     <Compile Include="Rules\IAction.cs" />
     <Compile Include="Rules\ITransactionRule.cs" />

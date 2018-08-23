@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Net;
-using System.Net.Http;
 using System.Security.Authentication;
 using System.Security.Claims;
 using System.Threading;
-using Microsoft.Azure.WebJobs.Host;
 
-namespace FinanceLoader.Functions
+namespace FinanceLoader.Common
 {
     public static class AuthenticationUtil
     {
@@ -56,20 +53,5 @@ namespace FinanceLoader.Functions
         /// Accesses <c>GetCurrentPrincipal()</c> to determine if the user is authenticated
         /// </summary>
         public static bool IsAuthenticated => CurrentPrincipal.Identity.IsAuthenticated;
-
-        public static bool IsNotAuthenticated(HttpRequestMessage request, TraceWriter log, out HttpResponseMessage response)
-        {
-            if (!IsAuthenticated)
-            {
-                log.Warning($"Not authenticated for: {request.RequestUri}");
-                response = request.CreateResponse(HttpStatusCode.Unauthorized);
-                return true;
-            }
-            else
-            {
-                response = null;
-                return false;
-            }
-        }
     }
 }

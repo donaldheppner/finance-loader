@@ -1,6 +1,6 @@
-﻿namespace FinanceLoader.Functions
+﻿namespace FinanceLoader.Common
 {
-    internal static class ResourceNames
+    public static class ResourceNames
     {
         public const string StorageConfiguration = "AzureWebJobsStorage";
 

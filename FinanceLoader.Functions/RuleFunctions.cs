@@ -1,20 +1,16 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using FinanceLoader.Common;
-using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
 using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
 using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Table;
 
 using static FinanceLoader.Functions.FunctionsUtil;
-using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Functions
 {
@@ -32,32 +28,6 @@ namespace FinanceLoader.Functions
 
         #region Helper Methods
 
-        // creates a response message containing validation errors, if any
-        internal static bool IsValid(HttpRequestMessage req, RuleValue rule, out string errorMessage)
-        {
-            // rule validation
-            if (string.IsNullOrEmpty(rule.Category))
-            {
-                errorMessage = "Rule category is required";
-            }
-            else if (string.IsNullOrEmpty(rule.Description) && string.IsNullOrEmpty(rule.Source) &&
-                     rule.Credit == null &&
-                     rule.Debit == null && rule.Balance == null)
-            {
-                errorMessage = "Rule must have at least one condition";
-            }
-            else if (rule.Precedence < 1)
-            {
-                errorMessage = "Rule must have a precedence greater than 0";
-            }
-            else
-            {
-                errorMessage = null;
-            }
-
-            return errorMessage == null;
-        }
-
         private static string GetRuleUri(HttpRequestMessage req, RuleValue rule)
         {
             return new Uri(req.RequestUri, rule.RuleId).AbsoluteUri;
@@ -71,11 +41,9 @@ namespace FinanceLoader.Functions
         {
             if (IsNotAuthenticated(req, log, out var res)) return res;
 
-            log.Info($"Reading rule with id: {id}");
+            var rule = await new RuleOperations(new TraceWriterLog(log)).ReadRule(id);
 
-            var result = await AzureTableHelper.Get<RuleTable>(RuleTable.TableName, NameIdentifier, id);
-
-            return CreateResponse(req, HttpStatusCode.OK, result.ToValue());
+            return CreateResponse(req, HttpStatusCode.OK, rule);
         }
 
         [FunctionName("ReadRules")]
@@ -83,60 +51,34 @@ namespace FinanceLoader.Functions
             TraceWriter log)
         {
             if (IsNotAuthenticated(req, log, out var res)) return res;
-
-            log.Info("Reading rules");
-
             var category = req.GetQueryNameValuePairs().FirstOrDefault(q => string.Compare(q.Key, "category", StringComparison.OrdinalIgnoreCase) == 0).Value;
-            List<string> conditions = new List<string>
-            {
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier)
-            };
 
-            if (!string.IsNullOrEmpty(category))
-            {
-                conditions.Add(TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, category));
-            }
+            log.Info($"Reading rules for category {category}");
 
-            var result = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, conditions);
-            return CreateResponse(req, HttpStatusCode.OK, result.Select(r => r.ToValue()));
+            var rules = await new RuleOperations(new TraceWriterLog(log)).ReadRules(category);
+
+            return CreateResponse(req, HttpStatusCode.OK, rules);
         }
 
         [FunctionName("CreateRule")]
         public static async Task<HttpResponseMessage> CreateRule([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")]HttpRequestMessage req, TraceWriter log)
         {
             if (IsNotAuthenticated(req, log, out var res)) return res;
-
-            log.Info("Creating a rule");
             HttpResponseMessage result;
-
             var rule = await req.Content.ReadAsAsync<RuleValue>();
-            if (IsValid(req, rule, out var errorMessage))
+            try
             {
-                // provide a guid if one wasn't provided
-                if (string.IsNullOrEmpty(rule.RuleId))
-                {
-                    rule.RuleId = Guid.NewGuid().ToString("N");
-                }
-
-                log.Info($"Creating rule: {rule.RuleId} for category: {rule.Category}");
-                try
-                {
-                    var tableResult = await AzureTableHelper.Insert(RuleTable.TableName,
-                        RuleTable.FromValue(NameIdentifier, rule));
-
-                    log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
-
-                    result = CreateResponse(req, HttpStatusCode.Created, rule);
-                }
-                catch (StorageException storageException)
-                {
-                    result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
-                    log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}", storageException);
-                }
+                var createdRule = await new RuleOperations(new TraceWriterLog(log)).CreateRule(rule);
+                result = req.CreateResponse(HttpStatusCode.Created, createdRule);
             }
-            else
+            catch (StorageException storageException)
             {
-                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, errorMessage);
+                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}", storageException);
+            }
+            catch (ArgumentException argumentException)
+            {
+                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, argumentException.Message);
             }
 
             return result;
@@ -148,41 +90,23 @@ namespace FinanceLoader.Functions
             if (IsNotAuthenticated(req, log, out var res)) return res;
 
             HttpResponseMessage result;
-            log.Info("Updating a rule");
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
 
-            if (IsValid(req, rule, out var errorMessage))
+            try
             {
-                // provide a guid if one wasn't provided
-                if (string.IsNullOrEmpty(rule.RuleId))
-                {
-                    result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "rule id required");
-                }
-                else
-                {
-                    log.Info($"Updating rule: {rule.RuleId}");
-                    try
-                    {
-                        var ruleTable = RuleTable.FromValue(NameIdentifier, rule);
-                        ruleTable.ETag = "*";
-                        var tableResult = await AzureTableHelper.Replace(RuleTable.TableName, ruleTable);
-
-                        log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
-
-                        result = CreateResponse(req, HttpStatusCode.Accepted, rule);
-                    }
-                    catch (StorageException storageException)
-                    {
-                        result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
-                        log.Error($"Could not update rule: {rule.RuleId}, {storageException.Message}",
-                            storageException);
-                    }
-                }
+                await new RuleOperations(new TraceWriterLog(log)).UpdateRule(rule);
+                result = CreateResponse(req, HttpStatusCode.Accepted, rule);
             }
-            else
+            catch (StorageException storageException)
             {
-                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, errorMessage);
+                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                log.Error($"Could not update rule: {rule.RuleId}, {storageException.Message}",
+                    storageException);
+            }
+            catch (ArgumentException argumentException)
+            {
+                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, argumentException.Message);
             }
 
             return result;
@@ -198,15 +122,12 @@ namespace FinanceLoader.Functions
 
             try
             {
-                var tableResult = await AzureTableHelper.Delete(RuleTable.TableName, new RuleTable(NameIdentifier, id) { ETag = "*" });
-                log.Info("Deleted rule: " + id);
-
-                result = CreateResponse(req, tableResult.HttpStatusCode);
+                await new RuleOperations(new TraceWriterLog(log)).DeleteRule(id);
+                result = CreateResponse(req, HttpStatusCode.Accepted);
             }
             catch (StorageException storageException)
             {
                 log.Error("Could not delete rule: " + id + ", " + storageException.Message, storageException);
-
                 result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
             }
 

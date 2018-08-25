@@ -191,7 +191,7 @@ namespace FinanceLoader.Common
                 return result;
             }
 
-            public string AsJson => $"{{\"userId\":\"{_userId}\",\"transactions\":[{String.Join(",", _transactions)}]}}"; // produces {"userId":"<userId>","transactions":[t1,t2,t3]}
+            public string AsJson => $"{{\"userId\":\"{_userId}\",\"transactions\":[{string.Join(",", _transactions)}]}}"; // produces {"userId":"<userId>","transactions":[t1,t2,t3]}
 
             public bool IsEmpty => _transactions.Count == 0;
         }

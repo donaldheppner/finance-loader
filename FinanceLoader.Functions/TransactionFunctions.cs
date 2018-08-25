@@ -114,7 +114,7 @@ namespace FinanceLoader.Functions
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
 
-            if (RuleFunctions.IsValid(req, rule, out var errorMessage))
+            if (RuleOperations.IsValid(rule, out var errorMessage))
             {
                 var matchingTransactions = await new TransactionOperations(new TraceWriterLog(log)).FindMatchingTransactions(rule);
                 result = CreateResponse(req, HttpStatusCode.OK, matchingTransactions);

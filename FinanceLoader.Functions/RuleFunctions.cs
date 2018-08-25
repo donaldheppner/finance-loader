@@ -33,29 +33,29 @@ namespace FinanceLoader.Functions
         #region Helper Methods
 
         // creates a response message containing validation errors, if any
-        internal static bool IsValid(HttpRequestMessage req, RuleValue rule, out HttpResponseMessage response)
+        internal static bool IsValid(HttpRequestMessage req, RuleValue rule, out string errorMessage)
         {
             // rule validation
             if (string.IsNullOrEmpty(rule.Category))
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule category is required");
+                errorMessage = "Rule category is required";
             }
             else if (string.IsNullOrEmpty(rule.Description) && string.IsNullOrEmpty(rule.Source) &&
                      rule.Credit == null &&
                      rule.Debit == null && rule.Balance == null)
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule must have at least one condition");
+                errorMessage = "Rule must have at least one condition";
             }
             else if (rule.Precedence < 1)
             {
-                response = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Rule must have a precedence greater than 0");
+                errorMessage = "Rule must have a precedence greater than 0";
             }
             else
             {
-                response = null;
+                errorMessage = null;
             }
 
-            return response == null;
+            return errorMessage == null;
         }
 
         private static string GetRuleUri(HttpRequestMessage req, RuleValue rule)
@@ -107,9 +107,10 @@ namespace FinanceLoader.Functions
             if (IsNotAuthenticated(req, log, out var res)) return res;
 
             log.Info("Creating a rule");
+            HttpResponseMessage result;
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
-            if (IsValid(req, rule, out var result))
+            if (IsValid(req, rule, out var errorMessage))
             {
                 // provide a guid if one wasn't provided
                 if (string.IsNullOrEmpty(rule.RuleId))
@@ -133,6 +134,10 @@ namespace FinanceLoader.Functions
                     log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}", storageException);
                 }
             }
+            else
+            {
+                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, errorMessage);
+            }
 
             return result;
         }
@@ -142,11 +147,12 @@ namespace FinanceLoader.Functions
         {
             if (IsNotAuthenticated(req, log, out var res)) return res;
 
+            HttpResponseMessage result;
             log.Info("Updating a rule");
 
             var rule = await req.Content.ReadAsAsync<RuleValue>();
 
-            if (IsValid(req, rule, out var result))
+            if (IsValid(req, rule, out var errorMessage))
             {
                 // provide a guid if one wasn't provided
                 if (string.IsNullOrEmpty(rule.RuleId))
@@ -173,6 +179,10 @@ namespace FinanceLoader.Functions
                             storageException);
                     }
                 }
+            }
+            else
+            {
+                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, errorMessage);
             }
 
             return result;

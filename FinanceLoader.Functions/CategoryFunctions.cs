@@ -39,7 +39,7 @@ namespace FinanceLoader.Functions
         {
             if (IsNotAuthenticated(req, log, out var res)) return res;
 
-            // request validation
+            // read the new category name from the request
             var categoryName = await req.Content.ReadAsAsync<CategoryName>();
             var newCategory = categoryName.Name;
             if (string.IsNullOrEmpty(newCategory))

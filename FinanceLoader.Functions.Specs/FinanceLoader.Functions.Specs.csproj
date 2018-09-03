@@ -73,6 +73,10 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\FinanceLoader.Common\FinanceLoader.Common.csproj">
+      <Project>{AF6B38EE-D28B-4914-92EA-7A6872D94B26}</Project>
+      <Name>FinanceLoader.Common</Name>
+    </ProjectReference>
     <ProjectReference Include="..\FinanceLoader.Functions\FinanceLoader.Functions.csproj">
       <Project>{cd2b5506-ae43-4f6e-b213-d22ee3f0791c}</Project>
       <Name>FinanceLoader.Functions</Name>

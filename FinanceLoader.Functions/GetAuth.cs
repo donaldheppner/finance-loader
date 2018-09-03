@@ -6,7 +6,7 @@ using Microsoft.Azure.WebJobs;
 using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
 
-using static FinanceLoader.Functions.AuthenticationUtil;
+using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Functions
 {
@@ -15,7 +15,7 @@ namespace FinanceLoader.Functions
         [FunctionName("GetAuth")]
         public static HttpResponseMessage Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post", Route = null)]HttpRequestMessage req, TraceWriter log)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (FunctionsUtil.IsNotAuthenticated(req, log, out var res)) return res;
 
             log.Info("Returning authentication information");
             log.Info("Value of 'Production': " + Environment.GetEnvironmentVariable("Production"));

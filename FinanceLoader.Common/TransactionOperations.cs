@@ -1,0 +1,366 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using FinanceLoader.Common.Parser;
+using FinanceLoader.Common.Rules;
+using FinanceLoader.Common.Tables;
+using FinanceLoader.Common.Values;
+using Microsoft.WindowsAzure.Storage.Table;
+using static FinanceLoader.Common.AuthenticationUtil;
+
+
+namespace FinanceLoader.Common
+{
+    public class TransactionOperations
+    {
+        private readonly ILog _log;
+
+        public TransactionOperations(ILog log)
+        {
+            _log = log;
+        }
+
+        public async Task<IEnumerable<TransactionValue>> ReadTransactions()
+        {
+            _log.Info("Reading transactions");
+
+            var result = await AzureTableHelper.Query<TransactionTable>(
+                TransactionTable.TableName,
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+
+            return result.Select(r => r.ToValue());
+        }
+
+        public async Task UpdateTransaction(string id, string category, string[] tags)
+        {
+            _log.Info($"Updating category and tags for transaction {id}");
+
+            await AzureTableHelper.Merge(TransactionOverrideTable.TableName,
+                new TransactionOverrideTable(NameIdentifier, id, category, tags));
+        }
+
+        public async Task DeduplicateAndLoad(string userId, TransactionValue[] transactions)
+        {
+            _log.Info($"Analyzing {transactions.Length} transactions");
+
+            const int queryBatchSize = 5;
+            const int loadBatchSize = 100;
+
+            List<TransactionValue> transactionsToLoad = new List<TransactionValue>();
+
+            for (int i = 0; i < transactions.Length; i += queryBatchSize)
+            {
+                // using a bunch of OR conditions, query in <queryBatchSize> chunks for duplicates
+                List<TransactionValue> set = transactions.Skip(i).Take(queryBatchSize).ToList();
+                string query = BuildDeduplicationQuery(userId, set);
+
+                var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, query);
+                foreach (var transaction in result)
+                {
+                    // what value from set of <queryBatchSize> matches the query result?
+                    TransactionValue duplicate = Match(transaction, set);
+                    if (duplicate != null)
+                    {
+                        set.Remove(duplicate);
+                    }
+                    else
+                    {
+                        _log.Warning("Processing error, duplicate reported in set but not found with match, possible duplicates in transaction database");
+                    }
+                }
+
+                if (set.Count > 0)
+                {
+                    transactionsToLoad.AddRange(set);
+                }
+            }
+
+            _log.Info($"Found {transactionsToLoad.Count} unique transactions to load of {transactions.Length} provided.");
+
+            // generate IDs for all the transactions to load
+            foreach (var transactionValue in transactionsToLoad)
+            {
+                transactionValue.TransactionId = Guid.NewGuid().ToString("N");
+            }
+
+            // load the transactions
+            if (transactionsToLoad.Count > 0)
+            {
+                for (var i = 0; i < transactionsToLoad.Count; i += loadBatchSize)
+                {
+                    await AzureTableHelper.Insert(TransactionTable.TableName,
+                        transactionsToLoad.Skip(i).Take(loadBatchSize).Select(t => TransactionTable.FromValue(userId, t)).ToList());
+                }
+            }
+
+            _log.Info($"Loaded {transactionsToLoad.Count} unique transactions.");
+        }
+
+        // returns the item from the proposed values that matches the existing value
+
+        private TransactionValue Match(TransactionTable existing, List<TransactionValue> proposed)
+        {
+            return proposed.FirstOrDefault(p =>
+                p.TransactionDate == existing.TransactionDate &&
+                p.Description == existing.Description && MatchDouble((double?)p.Credit, existing.Credit) && MatchDouble((double?)p.Debit, existing.Debit));
+        }
+
+        private bool MatchDouble(double? one, double? two)
+        {
+            const double tolerance = 0.001;
+            return (one == null && two == null) ||
+                   (one != null && two != null && Math.Abs(one.Value - two.Value) < tolerance);
+        }
+
+        private string BuildDeduplicationQuery(string userId, IEnumerable<TransactionValue> transactions)
+        {
+            var transactionQuery = AzureTableHelper.AggregateCondition(TableOperators.Or, transactions.Select(BuildDeduplicationQuery));
+            var userIdQuery = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId);
+
+            return TableQuery.CombineFilters(userIdQuery, TableOperators.And, transactionQuery);
+        }
+
+        private string BuildDeduplicationQuery(TransactionValue transaction)
+        {
+            // duplicate transactions are those with a UserId, Transaction Date, Description, Debit and Credit that match
+            var queryTerms = new[]
+            {
+                TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate),
+                    QueryComparisons.Equal, transaction.TransactionDate),
+                TableQuery.GenerateFilterCondition(nameof(TransactionTable.Description), QueryComparisons.Equal,
+                    transaction.Description), GenerateConditionForDouble(nameof(TransactionTable.Debit), (double?)transaction.Debit), GenerateConditionForDouble(nameof(TransactionTable.Credit), (double?)transaction.Credit)
+            };
+
+            return AzureTableHelper.AggregateCondition(TableOperators.And, queryTerms);
+        }
+
+        private string GenerateConditionForDouble(string name, double? value)
+        {
+            return value != null
+                ? TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, value.Value)
+                : TableQuery.GenerateFilterCondition(name, QueryComparisons.Equal, null);
+        }
+
+
+        /// <summary>
+        /// Aggregates transactions into sets whose total serialized length does not exceed the limit of a queue message
+        /// </summary>
+        private class TransactionList
+        {
+            private const int CharLimit = 8 * 1024; // 8K characters is well below the 64KB limit on queue messages; UTF-8 characters can be up to 4 bytes
+
+            private readonly List<string> _transactions = new List<string>();
+            private int _transactionLength;
+
+            private readonly string _userId;
+
+            public TransactionList(string userId)
+            {
+                _userId = userId;
+            }
+
+            public TransactionList(string userId, TransactionValue transactionValue) : this(userId)
+            {
+                TryAddTransaction(transactionValue);
+            }
+
+            public bool TryAddTransaction(TransactionValue transactionValue)
+            {
+                var transaction = JsonUtil.ToJsonString(transactionValue);
+
+                if (transaction.Length > CharLimit - 2)
+                    throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
+
+                bool result;
+
+                // the length of this transaction plus all previous transactions must be less than the limit less the # transactions -1 (for commas) less 2 (for square brackets)
+                //[{value},{value}]
+                if (_transactionLength + transaction.Length <= CharLimit - _transactions.Count - 1 - 2)
+                {
+                    _transactions.Add(transaction);
+                    _transactionLength += transaction.Length;
+                    result = true;
+                }
+                else
+                {
+                    result = false;
+                }
+
+                return result;
+            }
+
+            public string AsJson => $"{{\"userId\":\"{_userId}\",\"transactions\":[{string.Join(",", _transactions)}]}}"; // produces {"userId":"<userId>","transactions":[t1,t2,t3]}
+
+            public bool IsEmpty => _transactions.Count == 0;
+        }
+
+        public async Task QueueTransactions(string userId, string blobName)
+        {
+            using (var stream =
+                await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, blobName))
+            {
+                using (var reader = new StreamReader(stream))
+                {
+                    var lineOne = await reader.ReadLineAsync();
+                    var lineTwo = await reader.ReadLineAsync();
+
+                    var parser = ParserFactory.GetParser(lineOne, lineTwo);
+                    // TODO: Just write this to the poison queue
+                    if (parser == null) throw new InvalidOperationException($"Could not find parser for file: {blobName}");
+
+                    // build a series of deduplication messages as a JSON array
+                    var transactionList = new TransactionList(userId);
+
+                    // if no header, handle the first line
+                    if (!parser.HasHeader)
+                    {
+                        transactionList.TryAddTransaction(parser.ParseTransaction(lineOne));
+                    }
+
+                    // handle the second line
+                    if (!transactionList.TryAddTransaction(parser.ParseTransaction(lineTwo)))
+                    {
+                        throw new InvalidOperationException("The first and/or second transactions exceed the message limit");
+                    }
+
+                    while (!reader.EndOfStream)
+                    {
+                        var line = await reader.ReadLineAsync();
+                        if (String.IsNullOrEmpty(line)) continue;   // gracefully handle blank lines; it happens (especially at the end of files)
+
+                        var transaction = parser.ParseTransaction(line);
+                        if (!transactionList.TryAddTransaction(transaction))
+                        {
+                            // post the transactions we have
+                            await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
+
+                            // start a new list
+                            transactionList = new TransactionList(userId, transaction);
+                        }
+                    }
+
+                    // post the last set of transactions if there are any
+                    if (!transactionList.IsEmpty)
+                    {
+                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
+                    }
+                }
+            }
+
+            _log.Info($"Processing {blobName} for {userId} complete");
+        }
+
+        public async Task<List<TransactionValue>> FindMatchingTransactions(RuleValue rule)
+        {
+            var matchingTransactions = new List<TransactionValue>();
+            var transactionRule = TransactionRule.FromValue(rule);
+
+            var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+
+            var enumerator = await transactionRows.GetAsyncEnumeratorAsync();
+            while (await enumerator.MoveNextAsync())
+            {
+                var transactionValue = enumerator.Current.ToValue();
+                if (transactionRule.IsMatch(Transaction.FromValue(transactionValue)))
+                {
+                    matchingTransactions.Add(transactionValue);
+                    if (matchingTransactions.Count > 100) // matches up to 100 transactions
+                    {
+                        break;
+                    }
+                }
+            }
+            return matchingTransactions;
+        }
+
+        /// <summary>
+        /// Returns true if a parser was found for the file, otherwise false
+        /// </summary>
+        public async Task<bool> LoadTransactionFile(Stream stream, string originalFileName)
+        {
+            using (var reader = new StreamReader(stream))
+            {
+                bool result;
+
+                // read the first two lines
+                var lineOne = await reader.ReadLineAsync();
+                var lineTwo = await reader.ReadLineAsync();
+
+                // get the parser
+                var parser = ParserFactory.GetParser(lineOne, lineTwo);
+
+                if (parser != null)
+                {
+                    // the file format is supported, write the blob to the transactions collection
+                    var blobName = Guid.NewGuid().ToString("N");
+                    await WriteBlob(ResourceNames.TransactionsContainer, blobName, lineOne, lineTwo, reader);
+
+                    _log.Info(
+                        $"Validated transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
+
+                    // record the blob reference in a table
+                    var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
+                        new TransactionFileTable(NameIdentifier, blobName,
+                            originalFileName));
+
+                    _log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
+
+                    // queue a message
+                    await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
+                        JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
+                            blobName)));
+
+                    _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
+
+                    result = true;
+                }
+                else
+                {
+                    _log.Warning("Format not supported");
+
+                    // the file format is NOT supported, write the blob to the transactionsUnsupported collection
+                    var blobName = Guid.NewGuid().ToString("N");
+                    await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, lineOne, lineTwo,
+                        reader);
+
+                    _log.Info(
+                        $"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
+
+                    // record the blob reference in the unsupported table
+                    var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
+                        new TransactionFileTable(NameIdentifier, blobName,
+                            originalFileName));
+
+                    _log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
+
+                    result = false;
+                }
+
+                return result;
+            }
+        }
+
+        private async Task WriteBlob(string containerName, string blobName, string lineOne, string lineTwo, StreamReader reader)
+        {
+            using (var blobStream = await AzureBlockBlobHelper.GetWriteStream(containerName, blobName))
+            {
+                using (var blobStreamStream = new StreamWriter(blobStream))
+                {
+                    // write the first two lines, earlier read
+                    await blobStreamStream.WriteLineAsync(lineOne);
+                    await blobStreamStream.WriteLineAsync(lineTwo);
+                    while (!reader.EndOfStream)
+                    {
+                        var line = await reader.ReadLineAsync();
+                        await blobStreamStream.WriteLineAsync(line);
+                    }
+
+                    await blobStreamStream.FlushAsync();
+                }
+            }
+        }
+    }
+}

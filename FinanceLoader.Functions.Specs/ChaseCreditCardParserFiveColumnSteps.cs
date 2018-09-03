@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
-using FinanceLoader.Functions.Parser;
-using FinanceLoader.Functions.Values;
+using FinanceLoader.Common.Parser;
+using FinanceLoader.Common.Values;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TechTalk.SpecFlow;
 

@@ -85,7 +85,6 @@ namespace FinanceLoader.Functions
 
         #region Queue Transactions (Queue Trigger) Puts raw records in queue
 
-
         [FunctionName("QueueTransactions")]
         public static async Task QueueTransactions([QueueTrigger(ResourceNames.TransactionFilesQueue, Connection = ResourceNames.StorageConfiguration)]string transactionFileMessage, TraceWriter log)
         {

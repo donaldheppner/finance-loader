@@ -166,7 +166,7 @@ namespace FinanceLoader.Functions
                         {
                             if (await new TransactionOperations(new TraceWriterLog(log)).LoadTransactionFile(stream, fileName))
                             {
-                                result = req.CreateResponse(HttpStatusCode.Accepted);
+                                return CreateResponse(req, HttpStatusCode.Accepted);
                             }
                             else
                             {

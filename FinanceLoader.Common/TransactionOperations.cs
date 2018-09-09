@@ -228,7 +228,7 @@ namespace FinanceLoader.Common
                     while (!reader.EndOfStream)
                     {
                         var line = await reader.ReadLineAsync();
-                        if (String.IsNullOrEmpty(line)) continue;   // gracefully handle blank lines; it happens (especially at the end of files)
+                        if (string.IsNullOrEmpty(line)) continue;   // gracefully handle blank lines; it happens (especially at the end of files)
 
                         var transaction = parser.ParseTransaction(line);
                         if (!transactionList.TryAddTransaction(transaction))
@@ -277,7 +277,7 @@ namespace FinanceLoader.Common
         }
 
         /// <summary>
-        /// Returns true if a parser was found for the file, otherwise false
+        /// Determines if we have a parser for thsi file, returns true if a parser was found for the file, otherwise false
         /// </summary>
         public async Task<bool> LoadTransactionFile(Stream stream, string originalFileName)
         {

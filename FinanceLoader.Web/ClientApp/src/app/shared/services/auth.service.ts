@@ -24,6 +24,8 @@ export class AuthService {
   get userId() { return this._userId; }
 
   private getToken(): Observable<string> {
+    console.log("Getting token");
+
     return this.http.get<any>(AuthService.url).pipe(
       tap(res => {
         console.log('read :' + res);
@@ -38,6 +40,8 @@ export class AuthService {
   }
 
   getBearerToken(): Observable<string> {
+    console.log("Getting bearer token")
+
     if (!environment.production) {
       this._userId = "DEVELOPMENT";
       return of("Bearer DEVELOPMENT");

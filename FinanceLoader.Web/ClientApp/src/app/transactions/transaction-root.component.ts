@@ -15,12 +15,15 @@ export class TransactionRootComponent implements OnInit {
   uploader: FileUploader = new FileUploader({ url: this.uploadUrl });
   hasFileOver: boolean = false;
 
-  constructor(private auth: AuthService) { }
+  constructor(private auth: AuthService) {
+  }
 
   ngOnInit() {
-    FileUploader.prototype.onAfterAddingFile = (file: FileItem) => {
-      this.auth.getBearerToken().subscribe(token => file.headers[this.auth.authHeaderName] = token);
-    }
+    this.auth.getBearerToken().subscribe(token => this.uploader.authToken = token);
+
+    // FileUploader.prototype.onAfterAddingFile = (file: FileItem) => {
+    //   this.auth.getBearerToken().subscribe(token => file.headers[this.auth.authHeaderName] = token);
+    // }
 
     (<any>FileItem).prototype.message = "";
 

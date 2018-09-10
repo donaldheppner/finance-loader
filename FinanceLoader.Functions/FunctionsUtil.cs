@@ -14,8 +14,7 @@ namespace FinanceLoader.Functions
             var allowedOrigin = Environment.GetEnvironmentVariable("Origin");
             var response = payload == null ? request.CreateResponse(code) : request.CreateResponse(code, payload);
 
-            var origin = request.Headers.GetValues("Origin").FirstOrDefault();
-            if (origin != null)
+            if(request.Headers.TryGetValues("Origin", out var origin))
             {
                 response.Headers.Add("Access-Control-Allow-Credentials", "true");
                 response.Headers.Add("Access-Control-Allow-Origin", allowedOrigin);

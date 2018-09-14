@@ -26,9 +26,14 @@ namespace FinanceLoader.Common
         {
             _log.Info("Reading transactions");
 
+            var userCondition = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+
+            // limits transactions returned to the last 3 months
+            var lastYearCondition = TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate), QueryComparisons.GreaterThan,
+                ParserUtil.GetDate(DateTime.Now.AddMonths(-3)));
+
             var result = await AzureTableHelper.Query<TransactionTable>(
-                TransactionTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+                TransactionTable.TableName, userCondition, lastYearCondition);
 
             return result.Select(r => r.ToValue());
         }

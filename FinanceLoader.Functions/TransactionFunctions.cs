@@ -120,7 +120,7 @@ namespace FinanceLoader.Functions
             }
             else
             {
-                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, errorMessage);
+                result = CreateResponse(req, HttpStatusCode.BadRequest, errorMessage);
             }
 
             return result;
@@ -147,14 +147,14 @@ namespace FinanceLoader.Functions
 
                 if (provider.Contents.Count == 0)
                 {
-                    result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "No content found in request");
+                    result = CreateResponse(req, HttpStatusCode.BadRequest, "No content found in request");
                 }
                 else
                 {
                     var file = provider.Contents.First();
                     if (file.Headers.ContentLength > 5 * 1024 * 1024)
                     {
-                        result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "File too large");
+                        result = CreateResponse(req, HttpStatusCode.BadRequest, "File too large");
                         log.Info("File is too large");
                     }
                     else
@@ -166,11 +166,11 @@ namespace FinanceLoader.Functions
                         {
                             if (await new TransactionOperations(new TraceWriterLog(log)).LoadTransactionFile(stream, fileName))
                             {
-                                return CreateResponse(req, HttpStatusCode.Accepted);
+                                result = CreateResponse(req, HttpStatusCode.Accepted);
                             }
                             else
                             {
-                                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Format not supported");
+                                result = CreateResponse(req, HttpStatusCode.BadRequest, "Format not supported");
                             }
                         }
                     }
@@ -178,7 +178,7 @@ namespace FinanceLoader.Functions
             }
             else
             {
-                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, "Only mime multipart requests accepted");
+                result = CreateResponse(req, HttpStatusCode.BadRequest, "Only mime multipart requests accepted");
             }
 
             return result;

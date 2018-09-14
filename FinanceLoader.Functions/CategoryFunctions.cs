@@ -44,17 +44,17 @@ namespace FinanceLoader.Functions
             var newCategory = categoryName.Name;
             if (string.IsNullOrEmpty(newCategory))
             {
-                return req.CreateErrorResponse(HttpStatusCode.BadRequest, "new category name required");
+                return CreateResponse(req, HttpStatusCode.BadRequest, "new category name required");
             }
 
             try
             {
                 await new CategoryOperations(new TraceWriterLog(log)).UpdateCategory(categoryName.Name, newCategory);
-                return req.CreateResponse(HttpStatusCode.Accepted);
+                return CreateResponse(req, HttpStatusCode.Accepted);
             }
             catch (StorageException storageException)
             {
-                return req.CreateErrorResponse((HttpStatusCode)storageException.RequestInformation.HttpStatusCode, storageException.Message);
+                return CreateResponse(req, (HttpStatusCode)storageException.RequestInformation.HttpStatusCode, storageException.Message);
             }
         }
 

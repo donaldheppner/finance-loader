@@ -26,15 +26,6 @@ namespace FinanceLoader.Functions
             return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
         }
 
-        #region Helper Methods
-
-        private static string GetRuleUri(HttpRequestMessage req, RuleValue rule)
-        {
-            return new Uri(req.RequestUri, rule.RuleId).AbsoluteUri;
-        }
-
-        #endregion
-
         [FunctionName("ReadRule")]
         public static async Task<HttpResponseMessage> ReadRule([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule/{id}")]HttpRequestMessage req,
             TraceWriter log, string id)
@@ -69,16 +60,16 @@ namespace FinanceLoader.Functions
             try
             {
                 var createdRule = await new RuleOperations(new TraceWriterLog(log)).CreateRule(rule);
-                result = req.CreateResponse(HttpStatusCode.Created, createdRule);
+                result = CreateResponse(req, HttpStatusCode.Created, createdRule);
             }
             catch (StorageException storageException)
             {
-                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                result = CreateResponse(req, storageException.RequestInformation.HttpStatusCode);
                 log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}", storageException);
             }
             catch (ArgumentException argumentException)
             {
-                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, argumentException.Message);
+                result = CreateResponse(req, HttpStatusCode.BadRequest, argumentException.Message);
             }
 
             return result;
@@ -100,13 +91,13 @@ namespace FinanceLoader.Functions
             }
             catch (StorageException storageException)
             {
-                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                result = CreateResponse(req, storageException.RequestInformation.HttpStatusCode);
                 log.Error($"Could not update rule: {rule.RuleId}, {storageException.Message}",
                     storageException);
             }
             catch (ArgumentException argumentException)
             {
-                result = req.CreateErrorResponse(HttpStatusCode.BadRequest, argumentException.Message);
+                result = CreateResponse(req, HttpStatusCode.BadRequest, argumentException.Message);
             }
 
             return result;
@@ -128,7 +119,7 @@ namespace FinanceLoader.Functions
             catch (StorageException storageException)
             {
                 log.Error("Could not delete rule: " + id + ", " + storageException.Message, storageException);
-                result = req.CreateResponse(storageException.RequestInformation.HttpStatusCode);
+                result = CreateResponse(req, storageException.RequestInformation.HttpStatusCode);
             }
 
             return result;

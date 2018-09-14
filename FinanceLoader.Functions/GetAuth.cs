@@ -7,6 +7,7 @@ using Microsoft.Azure.WebJobs.Extensions.Http;
 using Microsoft.Azure.WebJobs.Host;
 
 using static FinanceLoader.Common.AuthenticationUtil;
+using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
 {
@@ -27,13 +28,13 @@ namespace FinanceLoader.Functions
             if (!currentPrincipal.Identity.IsAuthenticated)
             {
                 log.Info("Principal is not authenticated");
-                result = req.CreateResponse(HttpStatusCode.OK, "Not authenticated");
+                result = CreateResponse(req, HttpStatusCode.OK, "Not authenticated");
             }
             else
             {
                 var content = "Nice to meet you: " + currentPrincipal.Identity.Name + " (also known as: " + currentPrincipal.FindFirst(ClaimTypes.NameIdentifier).Value + ")";
 
-                result = req.CreateResponse(HttpStatusCode.OK, content);
+                result = CreateResponse(req, HttpStatusCode.OK, content);
             }
 
             return result;

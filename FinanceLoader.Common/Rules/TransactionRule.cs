@@ -99,12 +99,12 @@ namespace FinanceLoader.Common.Rules
         {
             var result = new StringBuilder();
 
-            if (!string.IsNullOrEmpty(Description)) result.AppendFormat((string) "Description: {0}", (object) Description);
-            if (!string.IsNullOrEmpty(NotDescription)) result.AppendFormat((string) "Not description: {0}", (object) NotDescription);
-            if (!string.IsNullOrEmpty(Source)) result.AppendFormat((string) "Source: {0}", (object) Source);
-            if (Debit != null) result.AppendFormat((string) "Debit: {0}", (object) Debit);
-            if (Credit != null) result.AppendFormat((string) "Credit: {0}", (object) Credit);
-            if (Balance != null) result.AppendFormat((string) "Balance: {0}", (object) Balance);
+            if (!string.IsNullOrEmpty(Description)) result.AppendFormat("Description: {0}", Description);
+            if (!string.IsNullOrEmpty(NotDescription)) result.AppendFormat("Not description: {0}", NotDescription);
+            if (!string.IsNullOrEmpty(Source)) result.AppendFormat("Source: {0}", Source);
+            if (Debit != null) result.AppendFormat("Debit: {0}", Debit);
+            if (Credit != null) result.AppendFormat("Credit: {0}", Credit);
+            if (Balance != null) result.AppendFormat("Balance: {0}", Balance);
 
             return result.ToString();
         }

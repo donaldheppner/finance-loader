@@ -16,8 +16,8 @@ namespace FinanceLoader.Common.Rules
         public string Source { get; set; }
         public string Category { get; set; }
         public string CategoryOverride { get; set; }
-        public List<string> Tags { get; set; }
-        public List<string> TagsOverride { get; set; }
+        public List<string> Tags { get; } = new List<string>();
+        public List<string> TagsOverride { get; } = new List<string>();
         public ITransactionRule MatchedRule { get; private set; }
         public string Raw { get; set; }
 
@@ -51,7 +51,7 @@ namespace FinanceLoader.Common.Rules
 
         public static Transaction FromValue(TransactionValue transaction)
         {
-            return new Transaction
+            var result = new Transaction
             {
                 TransactionId = transaction.TransactionId,
                 TransactionDate = transaction.TransactionDate,
@@ -60,9 +60,15 @@ namespace FinanceLoader.Common.Rules
                 Debit = transaction.Debit,
                 Balance = transaction.Balance,
                 Source = transaction.Source,
-                CategoryOverride = transaction.CategoryOverride,
-                TagsOverride = transaction.TagsOverride?.ToList() ?? new List<string>()
+                CategoryOverride = transaction.CategoryOverride
             };
+
+            if (transaction.TagsOverride != null && transaction.TagsOverride.Length > 0)
+            {
+                result.TagsOverride.AddRange(transaction.TagsOverride);
+            }
+
+            return result;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace FinanceLoader.Common.Rules
         {
             foreach (var tag in _tags)
             {
-                if (Enumerable.All<string>(transaction.Tags, t => string.Compare(t, tag, StringComparison.InvariantCultureIgnoreCase) != 0))
+                if (transaction.Tags.All(t => string.Compare(t, tag, StringComparison.InvariantCultureIgnoreCase) != 0))
                 {
                     transaction.Tags.Add(tag);
                 }

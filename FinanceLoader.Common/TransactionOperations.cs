@@ -30,7 +30,7 @@ namespace FinanceLoader.Common
 
             // limits transactions returned to the last 3 months
             var lastYearCondition = TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate), QueryComparisons.GreaterThan,
-                ParserUtil.GetDate(DateTime.Now.AddMonths(-3)));
+                ParserUtil.GetDate(DateTime.Now.AddMonths(-12)));
 
             var result = await AzureTableHelper.Query<TransactionTable>(
                 TransactionTable.TableName, userCondition, lastYearCondition);

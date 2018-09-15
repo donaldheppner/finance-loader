@@ -17,10 +17,13 @@ class RuleViewModel extends Rule {
   public constructor(init: Partial<RuleViewModel>) {
     super();
     Object.assign(this, init);
+    this.originalTags = init.tags;
   }
 
   isEditEnabled: boolean = false;
   matchingTransactions: Transaction[];
+  isUpdateTagsEnabled: boolean = false;
+  originalTags: string[];
 
   get creditDisplayString(): string {
     return this.getValueDisplayString(this.credit);
@@ -198,6 +201,20 @@ export class RuleComponent implements OnInit {
     this.transactionService.getTransactionsForRule(rule).subscribe(txns => {
       rule.matchingTransactions = txns;
     });
+  }
+
+  onAddTag(rule: RuleViewModel, tag: string) {
+    if (rule.tags) rule.tags.push(tag);
+    else rule.tags = [tag];
+
+    rule.isUpdateTagsEnabled = false;
+
+    this.ruleService.updateRule(rule).subscribe(_ => rule.originalTags = rule.tags);
+  }
+
+  onDeleteTag(rule: RuleViewModel, tag: string) {
+    rule.tags.splice(rule.tags.indexOf(tag), 1);
+    this.ruleService.updateRule(rule).subscribe(_ => rule.originalTags = rule.tags);
   }
 
   hideMatchingTransactions(rule: RuleViewModel) {

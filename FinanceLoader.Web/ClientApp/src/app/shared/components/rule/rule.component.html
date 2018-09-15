@@ -7,12 +7,14 @@
         <th>Debit</th>
         <th>Credit</th>
         <th>Precedence</th>
+        <th>Tags</th>
         <th>--</th>
       </tr>
     </thead>
     <tbody>
       <ng-container *ngFor="let rule of rules">
         <tr class="monospace p-1">
+
           <ng-container *ngIf="!rule.isEditEnabled">
             <td>{{rule.description}}
               <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
@@ -21,6 +23,25 @@
             <td>{{rule.debitDisplayString}}</td>
             <td>{{rule.creditDisplayString}}</td>
             <td>{{rule.precedence}}</td>
+            <td>
+              <button type="button" class="btn btn-default py-0 px-1" *ngFor="let tag of rule.tags" (click)="onDeleteTag(rule, tag)">
+                {{tag}}&nbsp;
+                <i class="fa fa-times"></i>
+              </button>
+              <button type="button" class="btn btn-default py-0 px-1" *ngIf="!rule.isUpdateTagsEnabled" (click)="rule.isUpdateTagsEnabled = true">
+                <i class="fa fa-plus"></i>
+              </button>
+              <ng-container *ngIf="rule.isUpdateTagsEnabled">
+                <input type="text" class="form-control input-sm" #newTag />
+                <button type="button" class="btn btn-default py-0 px-1" (click)="onAddTag(rule, newTag.value); newTag.value = ''">
+                  <i class="fa fa-check"></i>
+                </button>
+                <button type="button" class="btn btn-default py-0 px-1" (click)="newTag.value = '';rule.isUpdateTagsEnabled = false">
+                  <i class="fa fa-times"></i>
+                </button>
+              </ng-container>
+            </td>
+
             <td>
               <button type="button" class="btn btn-default py-0 px-1" (click)="onEdit(rule)">
                 <i class="fa fa-pencil"></i>
@@ -37,27 +58,28 @@
               </button>
             </td>
           </ng-container>
+
           <ng-container *ngIf="rule.isEditEnabled">
             <td>
               <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
-              <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription"
-              />
+              <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription" />
             </td>
             <td>
               <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
             </td>
             <td>
-              <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
-                placeholder="# &lt; x &lt; # || x = #" />
+              <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString"
+                [(ngModel)]="rule.debitDisplayString" placeholder="# &lt; x &lt; # || x = #" />
             </td>
             <td>
-              <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="rule.creditDisplayString"
-                placeholder="# &lt; x &lt; # || x = #" />
+              <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString"
+                [(ngModel)]="rule.creditDisplayString" placeholder="# &lt; x &lt; # || x = #" />
             </td>
             <td>
-              <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence" min="1"
-                required />
+              <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence"
+                min="1" required />
             </td>
+            <td></td>
             <td>
               <button type="button" class="btn btn-default py-0 px-1" (click)="onSave(rule)">
                 <i class="fa fa-check"></i>
@@ -70,6 +92,7 @@
               </button>
             </td>
           </ng-container>
+
         </tr>
         <ng-container *ngIf="rule.matchingTransactions">
           <tr>
@@ -87,24 +110,24 @@
       <tr *ngIf="isNewRuleEnabled">
         <td>
           <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="newRule.description" />
-          <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="newRule.notDescription"
-          />
+          <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="newRule.notDescription" />
         </td>
         <td>
           <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="newRule.source" />
         </td>
         <td>
-          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="newRule.debitDisplayString"
-            placeholder="# &lt; x &lt; # || x = #" />
+          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString"
+            [(ngModel)]="newRule.debitDisplayString" placeholder="# &lt; x &lt; # || x = #" />
         </td>
         <td>
-          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString" [(ngModel)]="newRule.creditDisplayString"
-            placeholder="# &lt; x &lt; # || x = #" />
+          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString"
+            [(ngModel)]="newRule.creditDisplayString" placeholder="# &lt; x &lt; # || x = #" />
         </td>
         <td>
-          <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="newRule.precedence" min="1"
-          />
+          <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="newRule.precedence"
+            min="1" />
         </td>
+        <td><!--tag --></td>
         <td>
           <button type="button" class="btn btn-default py-0 px-1" (click)="onCreate(newRule)">
             <i class="fa fa-check"></i>

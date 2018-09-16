@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Common", "Fin
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Console.TestLoader", "FinanceLoader.Console.TestLoader\FinanceLoader.Console.TestLoader.csproj", "{63DDBCF0-245C-4B28-8F52-1F6D6CCFC070}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Console.DataScrubber", "FinanceLoader.Console.DataScrubber\FinanceLoader.Console.DataScrubber.csproj", "{545F2240-A8FD-4BCF-85FE-9BA8C634E6B6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -63,6 +65,10 @@ Global
 		{63DDBCF0-245C-4B28-8F52-1F6D6CCFC070}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{63DDBCF0-245C-4B28-8F52-1F6D6CCFC070}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{63DDBCF0-245C-4B28-8F52-1F6D6CCFC070}.Release|Any CPU.Build.0 = Release|Any CPU
+		{545F2240-A8FD-4BCF-85FE-9BA8C634E6B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{545F2240-A8FD-4BCF-85FE-9BA8C634E6B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{545F2240-A8FD-4BCF-85FE-9BA8C634E6B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{545F2240-A8FD-4BCF-85FE-9BA8C634E6B6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

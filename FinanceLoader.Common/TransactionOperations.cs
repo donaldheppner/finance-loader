@@ -103,20 +103,35 @@ namespace FinanceLoader.Common
             _log.Info($"Loaded {transactionsToLoad.Count} unique transactions.");
         }
 
-        // returns the item from the proposed values that matches the existing value
+        // returns the item from the proposed values that matches the existing value (excluding the existing value itself)
+        public static IEnumerable<TransactionTable> MatchAll(TransactionTable value, List<TransactionTable> collection)
+        {
+            return collection.Where(p =>
+                p.TransactionId != value.TransactionId &&
+                p.TransactionDate == value.TransactionDate &&
+                p.Description == value.Description && MatchDouble(p.Credit, value.Credit) && MatchDouble(p.Debit, value.Debit));
+        }
 
-        private TransactionValue Match(TransactionTable existing, List<TransactionValue> proposed)
+        private static TransactionValue Match(TransactionTable existing, List<TransactionValue> proposed)
         {
             return proposed.FirstOrDefault(p =>
                 p.TransactionDate == existing.TransactionDate &&
                 p.Description == existing.Description && MatchDouble((double?)p.Credit, existing.Credit) && MatchDouble((double?)p.Debit, existing.Debit));
         }
 
-        private bool MatchDouble(double? one, double? two)
+        private static bool MatchDouble(double? one, double? two)
         {
             const double tolerance = 0.001;
-            return (one == null && two == null) ||
+            // if not null and match value
+            var result = (one == null && two == null) ||
                    (one != null && two != null && Math.Abs(one.Value - two.Value) < tolerance);
+
+            // if one is null and the other is 0.00
+            result = result || (one == null && two != null && Math.Abs(two.Value - 0.0) < tolerance);
+            // if one is null and the other is 0.00
+            result = result || (two == null && one != null && Math.Abs(one.Value - 0.0) < tolerance);
+
+            return result;
         }
 
         private string BuildDeduplicationQuery(string userId, IEnumerable<TransactionValue> transactions)

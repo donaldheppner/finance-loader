@@ -1,13 +1,14 @@
-﻿using System;
+﻿using Microsoft.WindowsAzure.Storage.Table;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+
 using FinanceLoader.Common.Parser;
 using FinanceLoader.Common.Rules;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
 using static FinanceLoader.Common.AuthenticationUtil;
 
 
@@ -33,7 +34,7 @@ namespace FinanceLoader.Common
                 ParserUtil.GetDate(DateTime.Now.AddMonths(-12)));
 
             var result = await AzureTableHelper.Query<TransactionTable>(
-                TransactionTable.TableName, userCondition, lastYearCondition);
+                TransactionTable.TableName, userCondition/*, lastYearCondition*/);
 
             return result.Select(r => r.ToValue());
         }
@@ -119,17 +120,18 @@ namespace FinanceLoader.Common
                 p.Description == existing.Description && MatchDouble((double?)p.Credit, existing.Credit) && MatchDouble((double?)p.Debit, existing.Debit));
         }
 
+        private const double Tolerance = 0.001;
+
         private static bool MatchDouble(double? one, double? two)
         {
-            const double tolerance = 0.001;
             // if not null and match value
             var result = (one == null && two == null) ||
-                   (one != null && two != null && Math.Abs(one.Value - two.Value) < tolerance);
+                   (one != null && two != null && Math.Abs(one.Value - two.Value) < Tolerance);
 
             // if one is null and the other is 0.00
-            result = result || (one == null && two != null && Math.Abs(two.Value - 0.0) < tolerance);
+            result = result || (one == null && two != null && Math.Abs(two.Value - 0.0) < Tolerance);
             // if one is null and the other is 0.00
-            result = result || (two == null && one != null && Math.Abs(one.Value - 0.0) < tolerance);
+            result = result || (two == null && one != null && Math.Abs(one.Value - 0.0) < Tolerance);
 
             return result;
         }
@@ -149,20 +151,32 @@ namespace FinanceLoader.Common
             {
                 TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate),
                     QueryComparisons.Equal, transaction.TransactionDate),
-                TableQuery.GenerateFilterCondition(nameof(TransactionTable.Description), QueryComparisons.Equal,
-                    transaction.Description), GenerateConditionForDouble(nameof(TransactionTable.Debit), (double?)transaction.Debit), GenerateConditionForDouble(nameof(TransactionTable.Credit), (double?)transaction.Credit)
+                TableQuery.GenerateFilterCondition(nameof(TransactionTable.Description), QueryComparisons.Equal, transaction.Description),
+                GenerateConditionForDouble(nameof(TransactionTable.Debit), (double?)transaction.Debit),
+                GenerateConditionForDouble(nameof(TransactionTable.Credit), (double?)transaction.Credit)
             };
 
             return AzureTableHelper.AggregateCondition(TableOperators.And, queryTerms);
         }
 
+        // treats 0.0 as null
         private string GenerateConditionForDouble(string name, double? value)
         {
-            return value != null
-                ? TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, value.Value)
-                : TableQuery.GenerateFilterCondition(name, QueryComparisons.Equal, null);
-        }
+            string result;
 
+            if (value == null || Math.Abs(value.Value - 0.0) < Tolerance)
+            {
+                result = AzureTableHelper.AggregateCondition(TableOperators.Or,
+                    TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, 0.0),
+                    TableQuery.GenerateFilterCondition(name, QueryComparisons.Equal, null));
+            }
+            else
+            {
+                result = TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, value.Value);
+            }
+
+            return result;
+        }
 
         /// <summary>
         /// Aggregates transactions into sets whose total serialized length does not exceed the limit of a queue message
@@ -191,7 +205,9 @@ namespace FinanceLoader.Common
                 var transaction = JsonUtil.ToJsonString(transactionValue);
 
                 if (transaction.Length > CharLimit - 2)
+                {
                     throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
+                }
 
                 bool result;
 
@@ -228,7 +244,10 @@ namespace FinanceLoader.Common
 
                     var parser = ParserFactory.GetParser(lineOne, lineTwo);
                     // TODO: Just write this to the poison queue
-                    if (parser == null) throw new InvalidOperationException($"Could not find parser for file: {blobName}");
+                    if (parser == null)
+                    {
+                        throw new InvalidOperationException($"Could not find parser for file: {blobName}");
+                    }
 
                     // build a series of deduplication messages as a JSON array
                     var transactionList = new TransactionList(userId);
@@ -248,7 +267,10 @@ namespace FinanceLoader.Common
                     while (!reader.EndOfStream)
                     {
                         var line = await reader.ReadLineAsync();
-                        if (string.IsNullOrEmpty(line)) continue;   // gracefully handle blank lines; it happens (especially at the end of files)
+                        if (string.IsNullOrEmpty(line))
+                        {
+                            continue;   // gracefully handle blank lines; it happens (especially at the end of files)
+                        }
 
                         var transaction = parser.ParseTransaction(line);
                         if (!transactionList.TryAddTransaction(transaction))

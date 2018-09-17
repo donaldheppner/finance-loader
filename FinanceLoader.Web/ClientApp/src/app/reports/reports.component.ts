@@ -77,6 +77,13 @@ export class ReportsComponent implements OnInit {
     }
   }
 
+  onDownloadReport(reportId: string): void {
+    if (reportId) {
+      this.reportService.downloadReport(reportId).subscribe();
+      console.log(`Report downloaded: ${reportId}`);
+    }
+  }
+
   onGenerateReport(): void {
     this.reportService.generateReport().subscribe(report =>
       this.reports.push(report)

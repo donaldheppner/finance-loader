@@ -5,6 +5,7 @@ using Microsoft.WindowsAzure.Storage.Table;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Text;
 using System.Threading.Tasks;
 using FinanceLoader.Common.Rules;
 using static FinanceLoader.Common.AuthenticationUtil;
@@ -33,12 +34,35 @@ namespace FinanceLoader.Common
 
         public async Task<IEnumerable<TransactionReportValue>> GetTransactionReports(string reportId)
         {
-            _log.Info("Getting a report");
+            _log.Info($"Getting a report {reportId}");
 
             var reportTransactions = await AzureTableHelper.Query<TransactionReportTable>(TransactionReportTable.TableName,
                 TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(NameIdentifier, reportId)));
 
             return reportTransactions.Select(r => r.ToValue());
+        }
+
+        public async Task<string> DownloadReport(string reportId)
+        {
+            _log.Info($"Downloading a report {reportId}");
+
+            var report = await GetTransactionReports(reportId);
+            var result = new StringBuilder();
+
+            result.AppendLine("Date,Description,Debit,Credit,Category,Tags");
+
+            foreach (var line in report)
+            {
+                result.AppendLine(CsvUtil.WriteLine(
+                    line.TransactionDate.ToString(),
+                    line.Description,
+                    line.Debit.HasValue ? line.Debit.ToString() : string.Empty,
+                    line.Credit.HasValue ? line.Credit.ToString() : string.Empty,
+                    string.IsNullOrEmpty(line.CategoryOverride) ? line.Category : line.CategoryOverride,
+                    string.Join(",", line.Tags == null ? line.TagsOverride : (line.TagsOverride == null ? line.Tags : line.Tags.Concat(line.TagsOverride)))));
+            }
+
+            return result.ToString();
         }
 
         public async Task<RuleConflictReportValue> GetConflictReport(string reportId)

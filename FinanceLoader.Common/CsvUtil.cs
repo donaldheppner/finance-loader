@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace FinanceLoader.Common
@@ -47,6 +48,19 @@ namespace FinanceLoader.Common
             // last value
             result.Add(value.ToString());
             return result.ToArray();
+        }
+
+        public static string WriteLine(params string[] values)
+        {
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i] != null  && values[i].Contains(','))
+                {
+                    values[i] = $"\"{values[i]}\"";
+                }
+            }
+
+            return string.Join(",", values);
         }
     }
 }

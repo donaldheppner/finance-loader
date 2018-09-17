@@ -9,6 +9,7 @@ import { ReportTransaction } from '../models/reportTransaction';
 import { Transaction } from '../models/transaction';
 import { Rule } from '../models/rule';
 import { RuleConflict } from '../models/ruleConflict';
+import { FileService } from './file.service';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -29,9 +30,10 @@ class RuleConflictReport {
 })
 export class ReportService {
 
-  private url = environment.serviceEndpoint + '/api/report';
+  private reportPath = 'api/report';
+  private url = environment.serviceEndpoint + '/' + this.reportPath;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private fileService: FileService) { }
 
   getReports(): Observable<Report[]> {
     console.log('Getting reports');
@@ -47,6 +49,11 @@ export class ReportService {
       tap(_ => console.log(`fetched report: ${reportId}`)),
       catchError(this.handleError('getReports', []))
     );
+  }
+
+  downloadReport(reportId: string): Observable<any> {
+    console.log(`Downloading report: ${reportId}`);
+    return this.fileService.downloadFile(this.reportPath + '/' + encodeURI(reportId) + '/csv', 'report.csv', new HttpHeaders({ 'Accept': 'text/csv' }));
   }
 
   getReportConflicts(reportId: string): Observable<RuleConflict[]> {

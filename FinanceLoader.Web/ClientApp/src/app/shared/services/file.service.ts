@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { saveAs } from 'file-saver/FileSaver';
 import { Observable, of } from 'rxjs';
@@ -16,8 +16,8 @@ export class FileService {
 
 
   // for some reason the TS definition of responseType is limited to 'json', hence "as 'json'"
-  downloadFile(path: string, filename: string): Observable<any> {
-    return this.http.get<Blob>(`${environment.serviceEndpoint}/${path}`, { responseType: 'blob' as 'json' }).pipe(
+  downloadFile(path: string, filename: string, headers: HttpHeaders = null): Observable<any> {
+    return this.http.get<Blob>(`${environment.serviceEndpoint}/${path}`, { headers: headers, responseType: 'blob' as 'json' }).pipe(
       map(res => this.saveFile(res, filename)),
       catchError(this.handleError('downloadFile', [])));
   }

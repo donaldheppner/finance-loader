@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using FinanceLoader.Common;
 using Microsoft.Azure.WebJobs;
@@ -39,6 +40,19 @@ namespace FinanceLoader.Functions
             var report = await new ReportOperations(new TraceWriterLog(log)).GetTransactionReports(id);
 
             return CreateResponse(req, HttpStatusCode.OK, report);
+        }
+
+        [FunctionName("DownloadReport")]
+        public static async Task<HttpResponseMessage> DownloadReport([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "report/{id}/csv")]HttpRequestMessage req, TraceWriter log, string id)
+        {
+            if (IsNotAuthenticated(req, log, out var res)) return res;
+
+            var report = await new ReportOperations(new TraceWriterLog(log)).DownloadReport(id);
+            var response = CreateResponse(req, HttpStatusCode.OK);
+            response.Content = new StringContent(report);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("text/csv");
+
+            return response;
         }
 
         [FunctionName("GetRuleConflictReport")]

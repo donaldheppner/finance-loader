@@ -1,13 +1,13 @@
 ﻿using System.Collections.Async;
-using FinanceLoader.Common.Tables;
-using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.WindowsAzure.Storage.Table;
+
 using FinanceLoader.Common.Rules;
+using FinanceLoader.Common.Tables;
+using FinanceLoader.Common.Values;
 using static FinanceLoader.Common.AuthenticationUtil;
 
 

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using FinanceLoader.Common.Parser;
+using FinanceLoader.Common.Parser.Csv;
 using FinanceLoader.Common.Rules;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
@@ -129,8 +130,10 @@ namespace FinanceLoader.Common
                    (one != null && two != null && Math.Abs(one.Value - two.Value) < Tolerance);
 
             // if one is null and the other is 0.00
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalse
             result = result || (one == null && two != null && Math.Abs(two.Value - 0.0) < Tolerance);
             // if one is null and the other is 0.00
+            // ReSharper disable once ConditionIsAlwaysTrueOrFalse
             result = result || (two == null && one != null && Math.Abs(one.Value - 0.0) < Tolerance);
 
             return result;
@@ -237,56 +240,18 @@ namespace FinanceLoader.Common
             using (var stream =
                 await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, blobName))
             {
-                using (var reader = new StreamReader(stream))
+                // build a series of deduplication messages as a JSON array
+                var transactionList = new TransactionList(userId);
+
+                foreach (var transaction in new AggregateCsvParser().Parse(stream))
                 {
-                    var lineOne = await reader.ReadLineAsync();
-                    var lineTwo = await reader.ReadLineAsync();
-
-                    var parser = ParserFactory.GetParser(lineOne, lineTwo);
-                    // TODO: Just write this to the poison queue
-                    if (parser == null)
+                    if (!transactionList.TryAddTransaction(transaction))
                     {
-                        throw new InvalidOperationException($"Could not find parser for file: {blobName}");
-                    }
-
-                    // build a series of deduplication messages as a JSON array
-                    var transactionList = new TransactionList(userId);
-
-                    // if no header, handle the first line
-                    if (!parser.HasHeader)
-                    {
-                        transactionList.TryAddTransaction(parser.ParseTransaction(lineOne));
-                    }
-
-                    // handle the second line
-                    if (!transactionList.TryAddTransaction(parser.ParseTransaction(lineTwo)))
-                    {
-                        throw new InvalidOperationException("The first and/or second transactions exceed the message limit");
-                    }
-
-                    while (!reader.EndOfStream)
-                    {
-                        var line = await reader.ReadLineAsync();
-                        if (string.IsNullOrEmpty(line))
-                        {
-                            continue;   // gracefully handle blank lines; it happens (especially at the end of files)
-                        }
-
-                        var transaction = parser.ParseTransaction(line);
-                        if (!transactionList.TryAddTransaction(transaction))
-                        {
-                            // post the transactions we have
-                            await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
-
-                            // start a new list
-                            transactionList = new TransactionList(userId, transaction);
-                        }
-                    }
-
-                    // post the last set of transactions if there are any
-                    if (!transactionList.IsEmpty)
-                    {
+                        // post the transactions we have
                         await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
+
+                        // start a new list
+                        transactionList = new TransactionList(userId, transaction);
                     }
                 }
             }
@@ -332,7 +297,7 @@ namespace FinanceLoader.Common
                 var lineTwo = await reader.ReadLineAsync();
 
                 // get the parser
-                var parser = ParserFactory.GetParser(lineOne, lineTwo);
+                var parser = CsvParserFactory.GetParser(lineOne, lineTwo);
 
                 if (parser != null)
                 {
@@ -353,7 +318,7 @@ namespace FinanceLoader.Common
                     // queue a message
                     await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
                         JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
-                            blobName)));
+                            blobName, originalFileName)));
 
                     _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
 

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using FinanceLoader.Common.Parser;
+using FinanceLoader.Common.Parser.Csv;
 using FinanceLoader.Common.Values;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TechTalk.SpecFlow;
@@ -123,7 +124,7 @@ namespace FinanceLoader.Functions.Specs
         {
             string line = BuildRecord();
 
-            IParser parser = (IParser)C[Keys.Parser];
+            ICsvParser parser = (ICsvParser)C[Keys.Parser];
             C[Keys.Value] = parser.ParseTransaction(line);
         }
 

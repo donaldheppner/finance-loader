@@ -2,9 +2,9 @@
 using System.Globalization;
 using FinanceLoader.Common.Values;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
-    public class LegacyDatabaseParser : IParser
+    public class LegacyDatabaseParser : ICsvParser
     {
         public string Source => "Database";
         public bool HasHeader => true;

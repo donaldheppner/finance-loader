@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Linq;
 using FinanceLoader.Common.Values;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
-    public class ChaseCreditCardParserFiveColumn : IParser
+    public class ChaseCreditCardParserFiveColumn : ICsvParser
     {
         private const int NumberOfColumns = 5;
 

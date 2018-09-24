@@ -2,9 +2,9 @@
 using System.Globalization;
 using FinanceLoader.Common.Values;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
-    class CapitalOneCreditCardParser : IParser
+    class CapitalOneCreditCardParser : ICsvParser
     {
         public string Source => "CapitalOne CC";
         public bool HasHeader => true;

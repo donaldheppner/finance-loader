@@ -3,9 +3,9 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using FinanceLoader.Common.Values;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
-    public class WellsFargoParser : IParser
+    public class WellsFargoParser : ICsvParser
     {
         public string Source => "Wells Fargo";
         public bool HasHeader => false;

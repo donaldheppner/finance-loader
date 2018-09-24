@@ -1,10 +1,10 @@
 ﻿using System;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
-    public static class ParserFactory
+    public static class CsvParserFactory
     {
-        private static readonly IParser[] Parsers =
+        private static readonly ICsvParser[] Parsers =
         {
             new PncExportParser(),
             new TdCreditCardParser(),
@@ -18,9 +18,9 @@ namespace FinanceLoader.Common.Parser
         /// <summary>
         /// Returns a parser if one is found, otherwise <c>null</c>. Throws an exception if multiple parsers are matched.
         /// </summary>
-        public static IParser GetParser(string lineOne, string lineTwo)
+        public static ICsvParser GetParser(string lineOne, string lineTwo)
         {
-            IParser result = null;
+            ICsvParser result = null;
             foreach (var source in Parsers)
             {
                 if (source.MatchFormat(lineOne, lineTwo))

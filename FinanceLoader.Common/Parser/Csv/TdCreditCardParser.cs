@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using FinanceLoader.Common.Values;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
     // sample data
     // 09/28/2015,COSTCO.COM  *ONLINE      800-955-22,960.74,,2524.36
-    public class TdCreditCardParser : IParser
+    public class TdCreditCardParser : ICsvParser
     {
         public string Source => "TD Credit Card";
 

@@ -1,10 +1,10 @@
 ﻿using FinanceLoader.Common;
-using FinanceLoader.Common.Parser;
 using FinanceLoader.Common.Values;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using FinanceLoader.Common.Parser.Csv;
 
 namespace FinanceLoader.Console.TestLoader
 {
@@ -67,7 +67,7 @@ namespace FinanceLoader.Console.TestLoader
                 var lineOne = await reader.ReadLineAsync();
                 var lineTwo = await reader.ReadLineAsync();
 
-                var parser = ParserFactory.GetParser(lineOne, lineTwo);
+                var parser = CsvParserFactory.GetParser(lineOne, lineTwo);
                 // TODO: Just write this to the poison queue
                 if (parser == null)
                 {

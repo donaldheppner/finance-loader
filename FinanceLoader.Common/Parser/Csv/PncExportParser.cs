@@ -2,9 +2,9 @@
 using System.Globalization;
 using FinanceLoader.Common.Values;
 
-namespace FinanceLoader.Common.Parser
+namespace FinanceLoader.Common.Parser.Csv
 {
-    public class PncExportParser : IParser
+    public class PncExportParser : ICsvParser
     {
         public string Source => "PNC";
         public bool HasHeader => true;

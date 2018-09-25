@@ -19,7 +19,7 @@ namespace FinanceLoader.Common.Parser
                 // TODO: Just write this to the poison queue
                 if (parser == null)
                 {
-                    throw new InvalidOperationException($"Could not find parser for file");
+                    throw new InvalidOperationException("Could not find parser for file");
                 }
 
                 // if no header, handle the first line
@@ -42,6 +42,11 @@ namespace FinanceLoader.Common.Parser
                     yield return transaction;
                 }
             }
+        }
+
+        public bool IsMatch(string filename)
+        {
+            return filename.EndsWith(".csv");
         }
     }
 }

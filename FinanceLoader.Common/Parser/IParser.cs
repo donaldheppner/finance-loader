@@ -7,5 +7,6 @@ namespace FinanceLoader.Common.Parser
     public interface IParser
     {
         IEnumerable<TransactionValue> Parse(Stream data);
+        bool IsMatch(string filename);
     }
 }

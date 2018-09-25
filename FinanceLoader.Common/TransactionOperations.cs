@@ -284,7 +284,7 @@ namespace FinanceLoader.Common
         }
 
         /// <summary>
-        /// Determines if we have a parser for thsi file, returns true if a parser was found for the file, otherwise false
+        /// Determines if we have a parser for this file, returns true if a parser was found for the file, otherwise false
         /// </summary>
         public async Task<bool> LoadTransactionFile(Stream stream, string originalFileName)
         {

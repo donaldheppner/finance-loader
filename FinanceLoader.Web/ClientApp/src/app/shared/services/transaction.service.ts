@@ -7,6 +7,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { Transaction } from '../models/transaction';
 import { environment } from '../../../environments/environment';
 import { Rule } from '../models/rule';
+import { FileService } from './file.service';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -30,7 +31,7 @@ export class TransactionService {
 
   private url = environment.serviceEndpoint + '/api/transaction';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private fileService: FileService) { }
 
   getTransactions(): Observable<Transaction[]> {
     console.log('Getting all tranasctions');
@@ -40,6 +41,11 @@ export class TransactionService {
     );
   }
 
+  downloadTransactions(): Observable<any> {
+    console.log('Downloading transactions');
+    return this.fileService.downloadFile('/api/transaction', 'allTransactions.json');
+  }
+
   getTransactionsForRule(rule: Rule): Observable<Transaction[]> {
     console.log('Getting tranasctions for rule');
     return this.http.post<Transaction[]>(this.url + '/testRule', rule, httpOptions).pipe(
@@ -47,7 +53,7 @@ export class TransactionService {
       catchError(this.handleError('getTransactionsForRule', []))
     );
   }
-    
+
   updateTransaction(transaction: Transaction): Observable<any> {
     console.log(`Updating overrides for transaction ${transaction.id}`);
     let overrides = new TransactionOverrides(transaction.categoryOverride, transaction.tagsOverride);

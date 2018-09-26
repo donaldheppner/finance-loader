@@ -3,6 +3,7 @@ import { FileUploader, FileItem, ParsedResponseHeaders } from 'ng2-file-upload';
 import { ErrorMessage } from '../shared/models/errorMessage';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../shared/services/auth.service';
+import { TransactionService } from '../shared/services/transaction.service';
 
 @Component({
   selector: 'app-transaction-root',
@@ -15,7 +16,7 @@ export class TransactionRootComponent implements OnInit {
   uploader: FileUploader = new FileUploader({ url: this.uploadUrl });
   hasFileOver: boolean = false;
 
-  constructor(private auth: AuthService) {
+  constructor(private auth: AuthService, private transactionService: TransactionService) {
   }
 
   ngOnInit() {
@@ -41,5 +42,10 @@ export class TransactionRootComponent implements OnInit {
 
   onFileOver(event: boolean) {
     this.hasFileOver = event;
+  }
+
+  onDownloadTransactions(): void {
+    this.transactionService.downloadTransactions().subscribe();
+    console.log('Downloaded transactions');
   }
 }

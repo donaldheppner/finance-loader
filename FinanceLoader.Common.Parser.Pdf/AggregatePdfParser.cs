@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using FinanceLoader.Common.Values;
-using Spire.Pdf;
 
 namespace FinanceLoader.Common.Parser.Pdf
 {
@@ -61,23 +59,6 @@ namespace FinanceLoader.Common.Parser.Pdf
 
     class AggregatePdfParser : IParser
     {
-        private static string ExtractTextFromPdf(Stream data)
-        {
-            using (PdfDocument document = new PdfDocument())
-            {
-                //document....LoadFromFile(path);
-
-                var result = new StringBuilder();
-                foreach (PdfPageBase page in document.Pages)
-                {
-                    result.Append(page.ExtractText());
-                }
-
-                return result.ToString();
-            }
-        }
-
-
         public IEnumerable<TransactionValue> Parse(Stream data)
         {
 

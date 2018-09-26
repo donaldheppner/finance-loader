@@ -7,13 +7,22 @@ namespace FinanceLoader.Common.Parser
 {
     class TransactionParser : IParser
     {
-        public IEnumerable<TransactionValue> Parse(Stream data)
+        public bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)
         {
             var serializer = JsonSerializer.Create();
             using(var textReader = new StreamReader(data))
             using (var jsonReader = new JsonTextReader(textReader))
             {
-                return serializer.Deserialize<List<TransactionValue>>(jsonReader);
+                try
+                {
+                    transactions = serializer.Deserialize<List<TransactionValue>>(jsonReader);
+                    return true;
+                }
+                catch (JsonException)
+                {
+                    transactions = null;
+                    return false;
+                }
             }
         }
 

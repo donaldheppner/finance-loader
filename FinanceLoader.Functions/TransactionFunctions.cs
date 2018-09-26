@@ -65,8 +65,6 @@ namespace FinanceLoader.Functions
 
         #endregion
 
-        #region Process Transactions (Queue Trigger) Deduplicate and Load
-
         /// <summary>
         /// Takes transactions from the queue, deduplicates them, and loads them into the transactions table
         /// </summary>
@@ -81,10 +79,9 @@ namespace FinanceLoader.Functions
             await new TransactionOperations(new TraceWriterLog(log)).DeduplicateAndLoad(userId, userTransactionValues.Transactions);
         }
 
-        #endregion
-
-        #region Queue Transactions (Queue Trigger) Puts raw records in queue
-
+        /// <summary>
+        /// Queue Transactions (Queue Trigger from saved file queue) Puts raw records in queue
+        /// </summary>
         [FunctionName("QueueTransactions")]
         public static async Task QueueTransactions([QueueTrigger(ResourceNames.TransactionFilesQueue, Connection = ResourceNames.StorageConfiguration)]string transactionFileMessage, TraceWriter log)
         {
@@ -92,10 +89,8 @@ namespace FinanceLoader.Functions
 
             var message = JsonUtil.FromJsonString<TransactionFileMessageValue>(transactionFileMessage);
 
-            await new TransactionOperations(new TraceWriterLog(log)).QueueTransactions(message.UserId, message.BlobName);
+            await new TransactionOperations(new TraceWriterLog(log)).QueueTransactions(message.UserId, message.BlobName, message.OriginalFileName);
         }
-
-        #endregion
 
         #region Test Rule
 
@@ -128,8 +123,11 @@ namespace FinanceLoader.Functions
 
         #endregion
 
-        [FunctionName("LoadTransactions")]
-        public static async Task<HttpResponseMessage> LoadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
+        /// <summary>
+        /// Currently just saves the file and queues a message.
+        /// </summary>
+        [FunctionName("SaveTransactionFile")]
+        public static async Task<HttpResponseMessage> SaveTransactionFile([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
             if (IsNotAuthenticated(req, log, out var res))
             {
@@ -164,7 +162,7 @@ namespace FinanceLoader.Functions
 
                         using (var stream = await file.ReadAsStreamAsync())
                         {
-                            if (await new TransactionOperations(new TraceWriterLog(log)).LoadTransactionFile(stream, fileName))
+                            if (await new TransactionOperations(new TraceWriterLog(log)).SaveTransactionFile(stream, fileName))
                             {
                                 result = CreateResponse(req, HttpStatusCode.Accepted);
                             }

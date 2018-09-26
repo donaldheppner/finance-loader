@@ -6,12 +6,10 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using FinanceLoader.Common.Parser;
-using FinanceLoader.Common.Parser.Csv;
 using FinanceLoader.Common.Rules;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
 using static FinanceLoader.Common.AuthenticationUtil;
-
 
 namespace FinanceLoader.Common
 {
@@ -235,23 +233,27 @@ namespace FinanceLoader.Common
             public bool IsEmpty => _transactions.Count == 0;
         }
 
-        public async Task QueueTransactions(string userId, string blobName)
+        public async Task QueueTransactions(string userId, string blobName, string originalFileName)
         {
-            using (var stream =
-                await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, blobName))
+            var parser = ParserFactory.GetParser(originalFileName);
+
+            using (var stream = await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, blobName))
             {
                 // build a series of deduplication messages as a JSON array
                 var transactionList = new TransactionList(userId);
 
-                foreach (var transaction in new AggregateCsvParser().Parse(stream))
+                if (parser.TryParse(stream, out var transactions))
                 {
-                    if (!transactionList.TryAddTransaction(transaction))
+                    foreach (var transaction in transactions)
                     {
-                        // post the transactions we have
-                        await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
+                        if (!transactionList.TryAddTransaction(transaction))
+                        {
+                            // post the transactions we have
+                            await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
 
-                        // start a new list
-                        transactionList = new TransactionList(userId, transaction);
+                            // start a new list
+                            transactionList = new TransactionList(userId, transaction);
+                        }
                     }
                 }
             }
@@ -286,87 +288,64 @@ namespace FinanceLoader.Common
         /// <summary>
         /// Determines if we have a parser for this file, returns true if a parser was found for the file, otherwise false
         /// </summary>
-        public async Task<bool> LoadTransactionFile(Stream stream, string originalFileName)
+        public async Task<bool> SaveTransactionFile(Stream stream, string originalFileName)
         {
-            using (var reader = new StreamReader(stream))
+            bool result;
+
+            if (ParserFactory.HasParser(originalFileName))
             {
-                bool result;
+                // the file format is supported, write the blob to the transactions collection
+                var blobName = Guid.NewGuid().ToString("N");
+                await WriteBlob(ResourceNames.TransactionsContainer, blobName, stream);
 
-                // read the first two lines
-                var lineOne = await reader.ReadLineAsync();
-                var lineTwo = await reader.ReadLineAsync();
+                _log.Info(
+                    $"Validated transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
 
-                // get the parser
-                var parser = CsvParserFactory.GetParser(lineOne, lineTwo);
+                // record the blob reference in a table
+                var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
+                    new TransactionFileTable(NameIdentifier, blobName,
+                        originalFileName));
 
-                if (parser != null)
-                {
-                    // the file format is supported, write the blob to the transactions collection
-                    var blobName = Guid.NewGuid().ToString("N");
-                    await WriteBlob(ResourceNames.TransactionsContainer, blobName, lineOne, lineTwo, reader);
+                _log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
 
-                    _log.Info(
-                        $"Validated transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
+                // queue a message
+                await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
+                    JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
+                        blobName, originalFileName)));
 
-                    // record the blob reference in a table
-                    var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
-                        new TransactionFileTable(NameIdentifier, blobName,
-                            originalFileName));
+                _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
 
-                    _log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
-
-                    // queue a message
-                    await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
-                        JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
-                            blobName, originalFileName)));
-
-                    _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
-
-                    result = true;
-                }
-                else
-                {
-                    _log.Warning("Format not supported");
-
-                    // the file format is NOT supported, write the blob to the transactionsUnsupported collection
-                    var blobName = Guid.NewGuid().ToString("N");
-                    await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, lineOne, lineTwo,
-                        reader);
-
-                    _log.Info(
-                        $"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
-
-                    // record the blob reference in the unsupported table
-                    var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
-                        new TransactionFileTable(NameIdentifier, blobName,
-                            originalFileName));
-
-                    _log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
-
-                    result = false;
-                }
-
-                return result;
+                result = true;
             }
+            else
+            {
+                _log.Warning("Format not supported");
+
+                // the file format is NOT supported, write the blob to the transactionsUnsupported collection
+                var blobName = Guid.NewGuid().ToString("N");
+                await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, stream);
+
+                _log.Info(
+                    $"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
+
+                // record the blob reference in the unsupported table
+                var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
+                    new TransactionFileTable(NameIdentifier, blobName,
+                        originalFileName));
+
+                _log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
+
+                result = false;
+            }
+
+            return result;
         }
 
-        private async Task WriteBlob(string containerName, string blobName, string lineOne, string lineTwo, StreamReader reader)
+        private async Task WriteBlob(string containerName, string blobName, Stream stream)
         {
             using (var blobStream = await AzureBlockBlobHelper.GetWriteStream(containerName, blobName))
             {
-                using (var blobStreamStream = new StreamWriter(blobStream))
-                {
-                    // write the first two lines, earlier read
-                    await blobStreamStream.WriteLineAsync(lineOne);
-                    await blobStreamStream.WriteLineAsync(lineTwo);
-                    while (!reader.EndOfStream)
-                    {
-                        var line = await reader.ReadLineAsync();
-                        await blobStreamStream.WriteLineAsync(line);
-                    }
-
-                    await blobStreamStream.FlushAsync();
-                }
+                await stream.CopyToAsync(blobStream);
             }
         }
     }

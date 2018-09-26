@@ -76,9 +76,21 @@ namespace FinanceLoader.Common.Parser.Pdf
                 return result.ToString();
             }
         }
+
+
         public IEnumerable<TransactionValue> Parse(Stream data)
         {
 
+            throw new NotImplementedException();
+        }
+
+        public bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool IsMatch(string filename)
+        {
             throw new NotImplementedException();
         }
     }

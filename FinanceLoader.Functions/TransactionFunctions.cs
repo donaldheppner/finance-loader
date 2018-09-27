@@ -1,3 +1,4 @@
+using System;
 using FinanceLoader.Common;
 using FinanceLoader.Common.Values;
 using Microsoft.Azure.WebJobs;
@@ -7,6 +8,7 @@ using Newtonsoft.Json;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using static FinanceLoader.Functions.FunctionsUtil;
 
@@ -33,6 +35,20 @@ namespace FinanceLoader.Functions
             {
                 return res;
             }
+
+            var queryParameters = req.GetQueryNameValuePairs().ToDictionary(q => q.Key, q => q.Value);
+            if (queryParameters.TryGetValue("query", out var query))
+            {
+                foreach (var clause in query.Split(new[] {" and "}, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    
+                }
+                var clausesRegex = new Regex(@"")
+            }
+            // date, description, debit, credit
+            log.Verbose($"query: {queryParameters["query"]}");
+
+
 
             var transactions = await new TransactionOperations(new TraceWriterLog(log)).ReadTransactions();
 

@@ -157,7 +157,7 @@ namespace FinanceLoader.Functions
                     }
                     else
                     {
-                        var fileName = file.Headers.ContentDisposition.FileName;
+                        var fileName = file.Headers.ContentDisposition.FileName.Trim('\"', '\'', ' ');
                         log.Info($"Filename is: {fileName}");
 
                         using (var stream = await file.ReadAsStreamAsync())

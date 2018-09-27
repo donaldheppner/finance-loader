@@ -16,25 +16,25 @@ namespace FinanceLoader.Common.Values
         [JsonProperty("description")]
         public string Description { get; set; }
 
-        [JsonProperty("debit")]
+        [JsonProperty("debit", NullValueHandling = NullValueHandling.Ignore)]
         public decimal? Debit { get; set; }
 
-        [JsonProperty("credit")]
+        [JsonProperty("credit", NullValueHandling = NullValueHandling.Ignore)]
         public decimal? Credit { get; set; }
 
-        [JsonProperty("balance")]
+        [JsonProperty("balance", NullValueHandling = NullValueHandling.Ignore)]
         public decimal? Balance { get; set; }
 
-        [JsonProperty("source")]
+        [JsonProperty("source", NullValueHandling = NullValueHandling.Ignore)]
         public string Source { get; set; }
 
-        [JsonProperty("categoryOverride")]
+        [JsonProperty("categoryOverride", NullValueHandling = NullValueHandling.Ignore)]
         public string CategoryOverride { get; set; }
 
-        [JsonProperty("tagsOverride")]
+        [JsonProperty("tagsOverride", NullValueHandling = NullValueHandling.Ignore)]
         public string[] TagsOverride { get; set; }
 
-        [JsonProperty("raw")]
+        [JsonProperty("raw", NullValueHandling = NullValueHandling.Ignore)]
         public string Raw { get; set; }
     }
 }

@@ -117,15 +117,6 @@
     <Reference Include="IKVM.Runtime.JNI, Version=8.1.5717.0, Culture=neutral, PublicKeyToken=13235d27fcbfff58, processorArchitecture=MSIL">
       <HintPath>..\packages\IKVM.8.1.5717.0\lib\IKVM.Runtime.JNI.dll</HintPath>
     </Reference>
-    <Reference Include="PdfExtract, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\pdf-extract.1.0.1.0\lib\net45\PdfExtract.dll</HintPath>
-    </Reference>
-    <Reference Include="Spire.License, Version=1.3.6.40, Culture=neutral, PublicKeyToken=b1144360237c8b3f, processorArchitecture=MSIL">
-      <HintPath>..\packages\FreeSpire.PDF.4.3.1\lib\net40\Spire.License.dll</HintPath>
-    </Reference>
-    <Reference Include="Spire.Pdf, Version=4.3.0.20040, Culture=neutral, PublicKeyToken=663f351905198cb3, processorArchitecture=MSIL">
-      <HintPath>..\packages\FreeSpire.PDF.4.3.1\lib\net40\Spire.Pdf.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
@@ -145,7 +136,6 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="SpireExtractor.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="20180825-statements-x4881-.pdf">
@@ -155,6 +145,10 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\FinanceLoader.Common.Parser.Pdf\FinanceLoader.Common.Parser.Pdf.csproj">
+      <Project>{928c72f0-516d-470c-8751-68a7f53f9c56}</Project>
+      <Name>FinanceLoader.Common.Parser.Pdf</Name>
+    </ProjectReference>
     <ProjectReference Include="..\FinanceLoader.Common\FinanceLoader.Common.csproj">
       <Project>{af6b38ee-d28b-4914-92ea-7a6872d94b26}</Project>
       <Name>FinanceLoader.Common</Name>

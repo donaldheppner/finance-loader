@@ -10,6 +10,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.WindowsAzure.Storage.Table;
 using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
@@ -28,9 +29,26 @@ namespace FinanceLoader.Functions
 
         #region Transaction CRUD
 
+        private static readonly string[] EquivalentOperators = {
+            QueryComparisons.Equal,
+            QueryComparisons.GreaterThan,
+            QueryComparisons.GreaterThanOrEqual,
+            QueryComparisons.LessThan,
+            QueryComparisons.LessThanOrEqual,
+            QueryComparisons.NotEqual
+        };
+
+        private static readonly string[] StringOperators =
+        {
+            "startswith",
+            "endswith",
+            "contains"
+        };
+
         [FunctionName("ReadTransactions")]
         public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
+
             if (IsNotAuthenticated(req, log, out var res))
             {
                 return res;

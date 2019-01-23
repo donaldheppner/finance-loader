@@ -48,7 +48,6 @@ namespace FinanceLoader.Functions
         [FunctionName("ReadTransactions")]
         public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
-
             if (IsNotAuthenticated(req, log, out var res))
             {
                 return res;
@@ -61,7 +60,7 @@ namespace FinanceLoader.Functions
                 {
                     
                 }
-                var clausesRegex = new Regex(@"")
+                //var clausesRegex = new Regex(@"")
             }
             // date, description, debit, credit
             log.Verbose($"query: {queryParameters["query"]}");

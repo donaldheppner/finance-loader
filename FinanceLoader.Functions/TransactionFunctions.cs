@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using FinanceLoader.Common;
 using FinanceLoader.Common.Values;
 using Microsoft.Azure.WebJobs;
@@ -8,9 +8,7 @@ using Newtonsoft.Json;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Microsoft.WindowsAzure.Storage.Table;
 using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
@@ -29,22 +27,6 @@ namespace FinanceLoader.Functions
 
         #region Transaction CRUD
 
-        private static readonly string[] EquivalentOperators = {
-            QueryComparisons.Equal,
-            QueryComparisons.GreaterThan,
-            QueryComparisons.GreaterThanOrEqual,
-            QueryComparisons.LessThan,
-            QueryComparisons.LessThanOrEqual,
-            QueryComparisons.NotEqual
-        };
-
-        private static readonly string[] StringOperators =
-        {
-            "startswith",
-            "endswith",
-            "contains"
-        };
-
         [FunctionName("ReadTransactions")]
         public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
         {
@@ -53,23 +35,20 @@ namespace FinanceLoader.Functions
                 return res;
             }
 
+            IEnumerable<TransactionValue> result;
+            var operations = new TransactionOperations(new TraceWriterLog(log));
+
             var queryParameters = req.GetQueryNameValuePairs().ToDictionary(q => q.Key, q => q.Value);
             if (queryParameters.TryGetValue("query", out var query))
             {
-                foreach (var clause in query.Split(new[] {" and "}, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    
-                }
-                //var clausesRegex = new Regex(@"")
+                result = await operations.QueryTransactions(query);
             }
-            // date, description, debit, credit
-            log.Verbose($"query: {queryParameters["query"]}");
+            else
+            {
+                result = await operations.ReadTransactions();
+            }
 
-
-
-            var transactions = await new TransactionOperations(new TraceWriterLog(log)).ReadTransactions();
-
-            return CreateResponse(req, HttpStatusCode.OK, transactions);
+            return CreateResponse(req, HttpStatusCode.OK, result);
         }
 
         public class TransactionOverrideValue

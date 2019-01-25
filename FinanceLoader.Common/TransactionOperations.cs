@@ -1,14 +1,14 @@
-﻿using Microsoft.WindowsAzure.Storage.Table;
+﻿using FinanceLoader.Common.Parser;
+using FinanceLoader.Common.Rules;
+using FinanceLoader.Common.Tables;
+using FinanceLoader.Common.Values;
+using Microsoft.WindowsAzure.Storage.Table;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-
-using FinanceLoader.Common.Parser;
-using FinanceLoader.Common.Rules;
-using FinanceLoader.Common.Tables;
-using FinanceLoader.Common.Values;
 using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Common
@@ -22,13 +22,68 @@ namespace FinanceLoader.Common
             _log = log;
         }
 
+        // ^(?<left>.*)\s+(?<operator>and|or|eq)\s+(?<right>.*)$
+        private const string LeftGroup = "left";
+        private const string OperatorGroup = "operator";
+        private const string RightGroup = "right";
+        private static readonly string ClauseRegexString =
+            $"^(?<{LeftGroup}>.*)\\s+(?<{OperatorGroup}>{string.Join("|", AzureTableHelper.Operators)})\\s+(?<{RightGroup}>.*)$";
+
+        private static readonly Regex ClauseRegex = new Regex(ClauseRegexString);
+
+        private class Condition
+        {
+            public Condition(string left, string @operator, string right)
+            {
+                Left = left;
+                Operator = @operator.ToLowerInvariant();
+                Right = right;
+            }
+
+            public string Left { get; private set; }
+            public string Operator { get; private set; }
+            public string Right { get; private set; }
+
+            public bool IsBuiltInOperator => AzureTableHelper.BuiltInOperators.Contains(Operator);
+            public bool IsStringOperator => AzureTableHelper.StringOperators.Contains(Operator);
+            public bool IsValidOperator => AzureTableHelper.Operators.Contains(Operator);
+        }
+
+        public async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
+        {
+            _log.Info("Querying transactions");
+
+            var conditions = new List<Condition>();
+            foreach (var clause in queryString.Split(new[] { " and " }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()))
+            {
+                // separate the conditions supported by table storage from those that we would apply ourselves
+                var condition = new Condition(
+                    ClauseRegex.Match(clause).Groups[LeftGroup].Value,
+                    ClauseRegex.Match(clause).Groups[OperatorGroup].Value,
+                    ClauseRegex.Match(clause).Groups[RightGroup].Value);
+
+                if (!condition.IsValidOperator)
+                {
+                    // TODO: Could add a lot of data validation here; specifically matching field names on the left, and validating values on the right
+                    _log.Warning("Invalid condition in query: " + condition.Operator);
+                    throw new ArgumentException("Query string contains invalid operators");
+                }
+
+                conditions.Add(condition);
+            }
+
+            //conditions.Where(c=>c.IsBuiltInOperator)
+
+            return null;
+        }
+
         public async Task<IEnumerable<TransactionValue>> ReadTransactions()
         {
             _log.Info("Reading transactions");
 
             var userCondition = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
 
-            // limits transactions returned to the last 3 months
+            // limits transactions returned to the last 12 months
             var lastYearCondition = TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate), QueryComparisons.GreaterThan,
                 ParserUtil.GetDate(DateTime.Now.AddMonths(-12)));
 

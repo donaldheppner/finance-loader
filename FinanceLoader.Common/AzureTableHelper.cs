@@ -14,6 +14,24 @@ namespace FinanceLoader.Common
         public const string PartitionKey = nameof(TableEntity.PartitionKey);
         public const string RowKey = nameof(TableEntity.RowKey);
 
+        public static readonly string[] BuiltInOperators = {
+            QueryComparisons.Equal,
+            QueryComparisons.GreaterThan,
+            QueryComparisons.GreaterThanOrEqual,
+            QueryComparisons.LessThan,
+            QueryComparisons.LessThanOrEqual,
+            QueryComparisons.NotEqual,
+        };
+
+        public static readonly string[] StringOperators =
+        {
+            "startswith",
+            "endswith",
+            "contains"
+        };
+
+        public static readonly string[] Operators = BuiltInOperators.Concat(StringOperators).ToArray();
+        
         private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
 
         private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();

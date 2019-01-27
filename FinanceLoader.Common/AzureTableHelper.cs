@@ -23,11 +23,18 @@ namespace FinanceLoader.Common
             QueryComparisons.NotEqual,
         };
 
+        public static class StringComparisons
+        {
+            public const string StartsWith = "startswith";
+            public const string EndsWith = "endswith";
+            public const string Contains = "contains";
+        }
+
         public static readonly string[] StringOperators =
         {
-            "startswith",
-            "endswith",
-            "contains"
+            StringComparisons.StartsWith,
+            StringComparisons.EndsWith,
+            StringComparisons.Contains
         };
 
         public static readonly string[] Operators = BuiltInOperators.Concat(StringOperators).ToArray();

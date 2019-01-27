@@ -3,7 +3,8 @@
 <div class="container-fluid">
   <div class="row justify-content-start">
     <div class="col-md-6">
-      <div ng2FileDrop [ngClass]="{'drop-zone-file-over': hasFileOver}" (fileOver)="onFileOver($event)" [uploader]="uploader" class="drop-zone">
+      <div ng2FileDrop [ngClass]="{'drop-zone-file-over': hasFileOver}" (fileOver)="onFileOver($event)" [uploader]="uploader"
+        class="drop-zone">
         <div class="background-text">Drop Files Here</div>
         <div class="content container">
           <div class="row">
@@ -62,10 +63,10 @@
       </div>
     </div>
   </div>
+  <button type="button" class="btn btn-primary" (click)="onDownloadTransactions()">
+    Download Transactions
+  </button>
 </div>
 
-<button type="button" class="btn btn-primary" (click)="onDownloadTransactions()">
-  Download Transactions
-</button>
 
 <app-transactions></app-transactions>

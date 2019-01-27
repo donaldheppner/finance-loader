@@ -33,26 +33,90 @@ namespace FinanceLoader.Common
 
         private class Condition
         {
-            public Condition(string left, string @operator, string right)
+            private static readonly string[] QueryableFields =
             {
-                Left = left;
-                Operator = @operator.ToLowerInvariant();
-                Right = right;
+                nameof(TransactionTable.Description), nameof(TransactionTable.TransactionDate), nameof(TransactionTable.Debit), nameof(TransactionTable.Credit)
+            };
+
+            #region Validation
+
+            private static string FindLeft(string left)
+            {
+                var result = QueryableFields.FirstOrDefault(q => q.Equals(left, StringComparison.OrdinalIgnoreCase));
+                if(result == null) throw new ArgumentException($"Field is not queryable: {left}", nameof(left));
+
+                return result;
+            }
+            private static bool IsValidOperator(string @operator) => AzureTableHelper.Operators.Contains(@operator.ToLowerInvariant());
+
+            private static bool IsValueValid(string left, string value)
+            {
+                var result = true;
+
+                if (left.Equals(nameof(TransactionTable.TransactionDate), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    if (!int.TryParse(value, out var x))
+                    {
+                        result = false;
+                    }
+                }
+                else if (left.Equals(nameof(TransactionValue.Debit), StringComparison.InvariantCultureIgnoreCase) ||
+                         left.Equals(nameof(TransactionValue.Credit), StringComparison.InvariantCultureIgnoreCase))
+                {
+                    if (!double.TryParse(value, out var x))
+                    {
+                        result = false;
+                    }
+                }
+
+                return result;
             }
 
-            public string Left { get; private set; }
-            public string Operator { get; private set; }
-            public string Right { get; private set; }
+            #endregion
+
+            public Condition(string left, string @operator, string right)
+            {
+                Left = FindLeft(left);
+
+                if (IsValidOperator(@operator))
+                {
+                    Operator = @operator.ToLowerInvariant();
+                }
+                else
+                {
+                    throw new ArgumentException($"Operator is not valid: {@operator}", nameof(@operator));
+                }
+
+                if (IsValueValid(Left, right))
+                {
+                    Right = right;
+                }
+                else
+                {
+                    throw new ArgumentException($"Value: {right} is invalid for field: {Left}");
+                }
+            }
+
+            public string Left { get; }
+            public string Operator { get; }
+            public string Right { get; }
 
             public bool IsBuiltInOperator => AzureTableHelper.BuiltInOperators.Contains(Operator);
             public bool IsStringOperator => AzureTableHelper.StringOperators.Contains(Operator);
-            public bool IsValidOperator => AzureTableHelper.Operators.Contains(Operator);
+
+            public override string ToString()
+            {
+                return string.Join(" ", Left, Operator, Right);
+            }
         }
 
         public async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
         {
+
             _log.Info("Querying transactions");
 
+            var query = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            
             var conditions = new List<Condition>();
             foreach (var clause in queryString.Split(new[] { " and " }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()))
             {
@@ -62,19 +126,46 @@ namespace FinanceLoader.Common
                     ClauseRegex.Match(clause).Groups[OperatorGroup].Value,
                     ClauseRegex.Match(clause).Groups[RightGroup].Value);
 
-                if (!condition.IsValidOperator)
-                {
-                    // TODO: Could add a lot of data validation here; specifically matching field names on the left, and validating values on the right
-                    _log.Warning("Invalid condition in query: " + condition.Operator);
-                    throw new ArgumentException("Query string contains invalid operators");
-                }
-
                 conditions.Add(condition);
             }
 
-            //conditions.Where(c=>c.IsBuiltInOperator)
+            var builtInConditions = AzureTableHelper.AggregateCondition(TableOperators.And, conditions.Where(c => c.IsBuiltInOperator).Select(c => c.ToString()));
 
-            return null;
+            // aggregate built-in conditions, if any, with the existing query
+            query = builtInConditions == null ? query : AzureTableHelper.AggregateCondition(TableOperators.And, query, builtInConditions);
+
+            // run the query
+            var records = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, query);
+
+            // apply the string constraints after the fact
+            if (conditions.Any(c => c.IsStringOperator))
+            {
+                foreach (var stringCondition in conditions.Where(c => c.IsStringOperator))
+                {
+                    if (stringCondition.Left == nameof(TransactionTable.Description))
+                    {
+                        switch (stringCondition.Operator)
+                        {
+                            case AzureTableHelper.StringComparisons.StartsWith:
+                                // get rid of everything that doesn't start with...
+                                records.RemoveAll(r => !r.Description.StartsWith(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase));
+                                break;
+                            case AzureTableHelper.StringComparisons.EndsWith:
+                                // get rid of everything that doesn't contain...
+                                records.RemoveAll(r => r.Description.IndexOf(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase) == 0);
+                                break;
+                            case AzureTableHelper.StringComparisons.Contains:
+                                // get rid of everything that doesn't end with...
+                                records.RemoveAll(r => !r.Description.EndsWith(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase));
+                                break;
+                            default:
+                                throw new InvalidOperationException("Invalid string operator");
+                        }
+                    }
+                }
+            }
+
+            return records.Select(r => r.ToValue());
         }
 
         public async Task<IEnumerable<TransactionValue>> ReadTransactions()

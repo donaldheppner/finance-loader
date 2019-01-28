@@ -8,6 +8,7 @@ import { Transaction } from '../models/transaction';
 import { environment } from '../../../environments/environment';
 import { Rule } from '../models/rule';
 import { FileService } from './file.service';
+import { QueryCondition } from '../models/queryCondition';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -62,6 +63,24 @@ export class TransactionService {
       catchError(this.handleError('updateTransaction', []))
     );
   }
+
+  searchTransactions(rule: Rule): Observable<Transaction[]> {
+    console.log('Getting tranasctions for rule');
+    return this.http.post<Transaction[]>(this.url + '/testRule', rule, httpOptions).pipe(
+      tap(_ => console.log('fetched transactions for rule')),
+      catchError(this.handleError('getTransactionsForRule', []))
+    );
+  }  
+
+  queryTransactions(queryConditions: QueryCondition[]): Observable<Transaction[]> {
+    console.log('Getting tranasctions for query conditions');
+    var condition = QueryCondition.aggregateConditions(queryConditions);
+
+    return this.http.get<Transaction[]>(this.url + '?query=' + condition).pipe(
+      tap(_ => console.log(`fetched transactions for query: ${condition}`)),
+      catchError(this.handleError('queryTransactions', []))
+    );
+  }  
 
   /**
    * Handle Http operation that failed.

@@ -66,7 +66,9 @@
   <button type="button" class="btn btn-primary" (click)="onDownloadTransactions()">
     Download Transactions
   </button>
+  <app-transaction-query [queryConditions]="queryConditions"></app-transaction-query>
 </div>
 
+<button type="button" class="btn btn-primary py-0 px-1" (click)="search()"><i class="fa fa-search"></i> Search</button>
 
-<app-transactions></app-transactions>
+<app-transactions [transactions]="transactions"></app-transactions>

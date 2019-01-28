@@ -4,6 +4,8 @@ import { ErrorMessage } from '../shared/models/errorMessage';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../shared/services/auth.service';
 import { TransactionService } from '../shared/services/transaction.service';
+import { QueryCondition } from '../shared/models/queryCondition';
+import { Transaction } from '../shared/models/transaction';
 
 @Component({
   selector: 'app-transaction-root',
@@ -16,7 +18,12 @@ export class TransactionRootComponent implements OnInit {
   uploader: FileUploader = new FileUploader({ url: this.uploadUrl });
   hasFileOver: boolean = false;
 
+  queryConditions: QueryCondition[];
+  transactions: Transaction[];
+
   constructor(private auth: AuthService, private transactionService: TransactionService) {
+    this.queryConditions = [];
+    this.transactions = [];
   }
 
   ngOnInit() {
@@ -44,8 +51,16 @@ export class TransactionRootComponent implements OnInit {
     this.hasFileOver = event;
   }
 
-  onDownloadTransactions(): void {
+  onDownloadTransactions() {
     this.transactionService.downloadTransactions().subscribe();
     console.log('Downloaded transactions');
+  }
+
+  search() {
+    this.transactionService.queryTransactions(this.queryConditions).subscribe(
+      (transactions: Transaction[]) => {
+        this.transactions = transactions;
+        console.log('Transaction query complete');
+      });
   }
 }

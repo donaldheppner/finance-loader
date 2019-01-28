@@ -150,11 +150,11 @@ namespace FinanceLoader.Common
                                 // get rid of everything that doesn't start with...
                                 records.RemoveAll(r => !r.Description.StartsWith(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase));
                                 break;
-                            case AzureTableHelper.StringComparisons.EndsWith:
-                                // get rid of everything that doesn't contain...
-                                records.RemoveAll(r => r.Description.IndexOf(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase) == 0);
-                                break;
                             case AzureTableHelper.StringComparisons.Contains:
+                                // get rid of everything that doesn't contain...
+                                records.RemoveAll(r => r.Description.IndexOf(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase) == -1);
+                                break;
+                            case AzureTableHelper.StringComparisons.EndsWith:
                                 // get rid of everything that doesn't end with...
                                 records.RemoveAll(r => !r.Description.EndsWith(stringCondition.Right, StringComparison.InvariantCultureIgnoreCase));
                                 break;
@@ -179,7 +179,7 @@ namespace FinanceLoader.Common
                 ParserUtil.GetDate(DateTime.Now.AddMonths(-12)));
 
             var result = await AzureTableHelper.Query<TransactionTable>(
-                TransactionTable.TableName, userCondition/*, lastYearCondition*/);
+                TransactionTable.TableName, userCondition, lastYearCondition);
 
             return result.Select(r => r.ToValue());
         }

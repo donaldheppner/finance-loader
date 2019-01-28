@@ -1,0 +1,38 @@
+<table class="table table-sm">
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Condition</th>
+      <th>Value</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="4">
+        <button type="button" class="btn btn-default py-0 px-1" (click)="addCondition()"><i class="fa fa-plus"></i> Add
+          Condition</button>
+      </td>
+    </tr>
+    <tr *ngFor="let condition of queryConditions" class="monospace p-1">
+      <td>
+        <select class="form-control input-sm" [(ngModel)]="condition.field" (ngModelChange)="condition.onFieldSelect($event)">
+          <option></option>
+          <option *ngFor="let f of availableFields" [selected]="f.fieldName == field?.fieldName" [ngValue]="f">{{f.displayName}}</option>
+        </select>
+      </td>
+      <td>
+        <select class="form-control input-sm" [(ngModel)]="condition.operator">
+          <option></option>
+          <option *ngFor="let o of condition.availableOperators" [selected]="o.operator == condition?.operator" [ngValue]="o">{{o.displayName}}</option>
+        </select>
+      </td>
+      <td>
+        <input *ngIf="condition.fieldType == FieldType.Number" class="form-control" type="number" [(ngModel)]="condition.value" />
+        <input *ngIf="condition.fieldType == FieldType.Text" class="form-control" type="text" [(ngModel)]="condition.value" />
+      </td>
+      <td><button type="button" class="btn btn-default py-0 px-1" (click)="removeCondition(condition)"><i class="fa fa-trash"></i></button></td>
+    </tr>
+  </tbody>
+</table>
+

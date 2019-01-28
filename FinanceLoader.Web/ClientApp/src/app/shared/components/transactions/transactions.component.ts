@@ -45,7 +45,7 @@ export class TransactionsComponent implements OnInit {
   constructor(private transactionService: TransactionService, private categoryService: CategoryService) { }
 
   ngOnInit() {
-    if (!this._transactions) {
+    if (!this._transactions || this._transactions.length == 0) {
       this.getTransactions();
     }
     this.getCategories();

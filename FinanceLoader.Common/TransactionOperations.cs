@@ -381,10 +381,14 @@ namespace FinanceLoader.Common
 
         public async Task QueueTransactions(string userId, string blobName, string originalFileName)
         {
+            _log.Info($"Queueing transactions for: {userId} from {blobName}, originally {originalFileName}");
             var parser = ParserFactory.GetParser(originalFileName);
+
+            _log.Verbose($"Retreieved a parser for {blobName}: {parser.GetType().Name}");
 
             using (var stream = await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, blobName))
             {
+                _log.Verbose($"Reading and queueing transactions for {blobName}");
                 // build a series of deduplication messages as a JSON array
                 var transactionList = new TransactionList(userId);
 
@@ -396,6 +400,7 @@ namespace FinanceLoader.Common
                         {
                             // post the transactions we have
                             await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
+                            _log.Verbose($"Some transactions for {blobName} queued");
 
                             // start a new list
                             transactionList = new TransactionList(userId, transaction);
@@ -404,7 +409,7 @@ namespace FinanceLoader.Common
                 }
             }
 
-            _log.Info($"Processing {blobName} for {userId} complete");
+            _log.Info($"Queueing transactions from {blobName} for {userId} complete");
         }
 
         public async Task<List<TransactionValue>> FindMatchingTransactions(RuleValue rule)

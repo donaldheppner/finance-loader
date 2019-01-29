@@ -101,7 +101,7 @@ namespace FinanceLoader.Functions
 
             var message = JsonUtil.FromJsonString<TransactionFileMessageValue>(transactionFileMessage);
 
-            await new TransactionOperations(new TraceWriterLog(log)).QueueTransactions(message.UserId, message.BlobName, message.OriginalFileName);
+            await new TransactionOperations(new TraceWriterLog(log)).LoadTransactions(message.UserId, message.BlobName, message.OriginalFileName);
         }
 
         #region Test Rule

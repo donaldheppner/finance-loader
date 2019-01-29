@@ -1,2 +1,12 @@
 {
+    "logger": {
+        "categoryFilter": {
+            "defaultLevel": "Verbose",
+            "categoryLevels": {
+                "Host": "Error",
+                "Function": "Verbose",
+                "Host.Aggregator": "Information"
+            }
+        }
+    }
 }

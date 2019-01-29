@@ -40,23 +40,22 @@ namespace FinanceLoader.Common.Parser
 
         public bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)
         {
-            using (var reader = new StreamReader(data))
+            var reader = new StreamReader(data);
+
+            var lineOne = reader.ReadLine();
+            var lineTwo = reader.ReadLine();
+
+            var parser = CsvParserFactory.GetParser(lineOne, lineTwo);
+            // TODO: Just write this to the poison queue
+            if (parser == null)
             {
-                var lineOne = reader.ReadLine();
-                var lineTwo = reader.ReadLine();
-
-                var parser = CsvParserFactory.GetParser(lineOne, lineTwo);
-                // TODO: Just write this to the poison queue
-                if (parser == null)
-                {
-                    transactions = null;
-                    return false;
-                }
-
-                transactions = Parse(reader, lineOne, lineTwo);
-
-                return true;
+                transactions = null;
+                return false;
             }
+
+            transactions = Parse(reader, lineOne, lineTwo);
+
+            return true;
         }
 
         public bool IsMatch(string filename)

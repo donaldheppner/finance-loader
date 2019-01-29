@@ -55,7 +55,7 @@ namespace FinanceLoader.Common
 
                 if (left.Equals(nameof(TransactionTable.TransactionDate), StringComparison.InvariantCultureIgnoreCase))
                 {
-                    if (!int.TryParse(value, out var x))
+                    if (!int.TryParse(value, out var _))
                     {
                         result = false;
                     }
@@ -63,7 +63,7 @@ namespace FinanceLoader.Common
                 else if (left.Equals(nameof(TransactionValue.Debit), StringComparison.InvariantCultureIgnoreCase) ||
                          left.Equals(nameof(TransactionValue.Credit), StringComparison.InvariantCultureIgnoreCase))
                 {
-                    if (!double.TryParse(value, out var x))
+                    if (!double.TryParse(value, out var _))
                     {
                         result = false;
                     }
@@ -192,43 +192,55 @@ namespace FinanceLoader.Common
                 new TransactionOverrideTable(NameIdentifier, id, category, tags));
         }
 
-        public async Task DeduplicateAndLoad(string userId, TransactionValue[] transactions)
+        public async Task DeduplicateAndLoad(string userId, IEnumerable<TransactionValue> transactions)
         {
-            _log.Info($"Analyzing {transactions.Length} transactions");
+            _log.Info("Analyzing transactions");
 
             const int queryBatchSize = 5;
             const int loadBatchSize = 100;
+            int transactionCount = 0;
 
-            List<TransactionValue> transactionsToLoad = new List<TransactionValue>();
+            var transactionsToLoad = new List<TransactionValue>();
 
-            for (int i = 0; i < transactions.Length; i += queryBatchSize)
+            using (var enumerator = transactions.GetEnumerator())
             {
-                // using a bunch of OR conditions, query in <queryBatchSize> chunks for duplicates
-                List<TransactionValue> set = transactions.Skip(i).Take(queryBatchSize).ToList();
-                string query = BuildDeduplicationQuery(userId, set);
-
-                var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, query);
-                foreach (var transaction in result)
+                while (enumerator.MoveNext())
                 {
-                    // what value from set of <queryBatchSize> matches the query result?
-                    TransactionValue duplicate = Match(transaction, set);
-                    if (duplicate != null)
+                    // using a bunch of OR conditions, query in <queryBatchSize> chunks for duplicates
+                    List<TransactionValue> set = new List<TransactionValue>();
+                    while (set.Count < queryBatchSize)
                     {
-                        set.Remove(duplicate);
+                        transactionCount++;
+                        set.Add(enumerator.Current);
+                        if (!enumerator.MoveNext()) break;
                     }
-                    else
-                    {
-                        _log.Warning("Processing error, duplicate reported in set but not found with match, possible duplicates in transaction database");
-                    }
-                }
 
-                if (set.Count > 0)
-                {
-                    transactionsToLoad.AddRange(set);
+                    string query = BuildDeduplicationQuery(userId, set);
+
+                    var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, query);
+                    foreach (var transaction in result)
+                    {
+                        // what value from set of <queryBatchSize> matches the query result?
+                        TransactionValue duplicate = Match(transaction, set);
+                        if (duplicate != null)
+                        {
+                            set.Remove(duplicate);
+                        }
+                        else
+                        {
+                            _log.Warning(
+                                "Processing error, duplicate reported in set but not found with match, possible duplicates in transaction database");
+                        }
+                    }
+
+                    if (set.Count > 0)
+                    {
+                        transactionsToLoad.AddRange(set);
+                    }
                 }
             }
 
-            _log.Info($"Found {transactionsToLoad.Count} unique transactions to load of {transactions.Length} provided.");
+            _log.Info($"Found {transactionsToLoad.Count} unique transactions to load of {transactionCount} provided.");
 
             // generate IDs for all the transactions to load
             foreach (var transactionValue in transactionsToLoad)
@@ -325,91 +337,30 @@ namespace FinanceLoader.Common
             return result;
         }
 
-        /// <summary>
-        /// Aggregates transactions into sets whose total serialized length does not exceed the limit of a queue message
-        /// </summary>
-        private class TransactionList
+        public async Task LoadTransactions(string userId, string blobName, string originalFileName)
         {
-            private const int CharLimit = 8 * 1024; // 8K characters is well below the 64KB limit on queue messages; UTF-8 characters can be up to 4 bytes
+            _log.Info($"Loading transactions for: {userId} from {blobName}, originally {originalFileName}");
 
-            private readonly List<string> _transactions = new List<string>();
-            private int _transactionLength;
-
-            private readonly string _userId;
-
-            public TransactionList(string userId)
-            {
-                _userId = userId;
-            }
-
-            public TransactionList(string userId, TransactionValue transactionValue) : this(userId)
-            {
-                TryAddTransaction(transactionValue);
-            }
-
-            public bool TryAddTransaction(TransactionValue transactionValue)
-            {
-                var transaction = JsonUtil.ToJsonString(transactionValue);
-
-                if (transaction.Length > CharLimit - 2)
-                {
-                    throw new ArgumentException("Transaction length exceeds limit", nameof(transaction));
-                }
-
-                bool result;
-
-                // the length of this transaction plus all previous transactions must be less than the limit less the # transactions -1 (for commas) less 2 (for square brackets)
-                //[{value},{value}]
-                if (_transactionLength + transaction.Length <= CharLimit - _transactions.Count - 1 - 2)
-                {
-                    _transactions.Add(transaction);
-                    _transactionLength += transaction.Length;
-                    result = true;
-                }
-                else
-                {
-                    result = false;
-                }
-
-                return result;
-            }
-
-            public string AsJson => $"{{\"userId\":\"{_userId}\",\"transactions\":[{string.Join(",", _transactions)}]}}"; // produces {"userId":"<userId>","transactions":[t1,t2,t3]}
-
-            public bool IsEmpty => _transactions.Count == 0;
-        }
-
-        public async Task QueueTransactions(string userId, string blobName, string originalFileName)
-        {
-            _log.Info($"Queueing transactions for: {userId} from {blobName}, originally {originalFileName}");
             var parser = ParserFactory.GetParser(originalFileName);
 
-            _log.Verbose($"Retreieved a parser for {blobName}: {parser.GetType().Name}");
+            _log.Info($"Retreieved a parser for {blobName}: {parser.GetType().Name}");
 
-            using (var stream = await AzureBlockBlobHelper.GetReadStream(ResourceNames.TransactionsContainer, blobName))
+            IEnumerable<TransactionValue> transactions;
+            using (var stream = new MemoryStream())
             {
-                _log.Verbose($"Reading and queueing transactions for {blobName}");
-                // build a series of deduplication messages as a JSON array
-                var transactionList = new TransactionList(userId);
+                _log.Verbose($"Downloading blob: {blobName} to stream");
 
-                if (parser.TryParse(stream, out var transactions))
-                {
-                    foreach (var transaction in transactions)
-                    {
-                        if (!transactionList.TryAddTransaction(transaction))
-                        {
-                            // post the transactions we have
-                            await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionRecordsQueue, transactionList.AsJson);
-                            _log.Verbose($"Some transactions for {blobName} queued");
+                await AzureBlockBlobHelper.DownloadToStream(stream, ResourceNames.TransactionsContainer, blobName);
+                stream.Position = 0;
 
-                            // start a new list
-                            transactionList = new TransactionList(userId, transaction);
-                        }
-                    }
-                }
+                _log.Info($"Downloaded blob: {blobName} to stream");
+
+                parser.TryParse(stream, out transactions);
+
+                _log.Verbose($"Parsed transactions for blob: {blobName}");
+
+                await DeduplicateAndLoad(userId, transactions);
             }
-
-            _log.Info($"Queueing transactions from {blobName} for {userId} complete");
         }
 
         public async Task<List<TransactionValue>> FindMatchingTransactions(RuleValue rule)

@@ -1,4 +1,6 @@
 ﻿using Newtonsoft.Json;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace FinanceLoader.Common.Values
 {
@@ -36,5 +38,20 @@ namespace FinanceLoader.Common.Values
 
         [JsonProperty("raw", NullValueHandling = NullValueHandling.Ignore)]
         public string Raw { get; set; }
+
+        public void UpdateTransactionId()
+        {
+            TransactionId = GenerateTransactionId(TransactionDate, Description, Debit, Credit);
+        }
+
+        public static string GenerateTransactionId(int transactionDate, string description, decimal? debit, decimal? credit)
+        {
+            var document = $"{transactionDate}{description.ToUpperInvariant()}D{debit ?? 0:F2}C{credit ?? 0:F2}";
+            using (var hash = SHA256.Create())
+            {
+                var bytes = Encoding.UTF8.GetBytes(document);
+                return $"{transactionDate:D8}{System.Convert.ToBase64String(hash.ComputeHash(bytes))}";
+            }
+        }
     }
 }

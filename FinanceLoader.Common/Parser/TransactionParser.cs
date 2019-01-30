@@ -1,16 +1,16 @@
-﻿using System.Collections.Generic;
-using System.IO;
-using FinanceLoader.Common.Values;
+﻿using FinanceLoader.Common.Values;
 using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 
 namespace FinanceLoader.Common.Parser
 {
-    class TransactionParser : IParser
+    internal class TransactionParser : IParser
     {
         public bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)
         {
             var serializer = JsonSerializer.Create();
-            using(var textReader = new StreamReader(data))
+            using (var textReader = new StreamReader(data))
             using (var jsonReader = new JsonTextReader(textReader))
             {
                 try

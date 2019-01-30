@@ -40,27 +40,12 @@ namespace FinanceLoader.Common
             return await blob.OpenWriteAsync();
         }
 
-        public static async Task ReleaseLease(string containerName, string blobName, string leaseId)
-        {
-            var container = await GetContainer(containerName);
-            var blob = container.GetBlockBlobReference(blobName);
-            await blob.ReleaseLeaseAsync(new AccessCondition { LeaseId = leaseId });
-        }
-
         public static async Task<Stream> GetReadStream(string containerName, string blobName)
         {
             var container = await GetContainer(containerName);
             var blob = container.GetBlockBlobReference(blobName);
             return await blob.OpenReadAsync();
         }
-
-        public static async Task<string> GetLease(string containerName, string blobName)
-        {
-            var container = await GetContainer(containerName);
-            var blob = container.GetBlockBlobReference(blobName);
-            return await blob.AcquireLeaseAsync(TimeSpan.FromMinutes(5));
-        }
-
 
         public static async Task DownloadToStream(Stream target, string containerName, string blobName)
         {

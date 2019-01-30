@@ -112,7 +112,6 @@ namespace FinanceLoader.Common
 
         public async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
         {
-
             _log.Info("Querying transactions");
 
             var query = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
@@ -192,149 +191,36 @@ namespace FinanceLoader.Common
                 new TransactionOverrideTable(NameIdentifier, id, category, tags));
         }
 
-        public async Task DeduplicateAndLoad(string userId, IEnumerable<TransactionValue> transactions)
+        public async Task Load(string userId, IEnumerable<TransactionValue> transactions)
         {
-            _log.Info("Analyzing transactions");
+            _log.Info("Loading transactions");
 
-            const int queryBatchSize = 5;
             const int loadBatchSize = 100;
-            int transactionCount = 0;
-
-            var transactionsToLoad = new List<TransactionValue>();
 
             using (var enumerator = transactions.GetEnumerator())
             {
                 while (enumerator.MoveNext())
                 {
-                    // using a bunch of OR conditions, query in <queryBatchSize> chunks for duplicates
-                    List<TransactionValue> set = new List<TransactionValue>();
-                    while (set.Count < queryBatchSize)
+                    // batch transactions
+                    var transactionsToLoad = new List<TransactionValue>(loadBatchSize);
+                    do
                     {
-                        transactionCount++;
-                        set.Add(enumerator.Current);
-                        if (!enumerator.MoveNext()) break;
-                    }
-
-                    string query = BuildDeduplicationQuery(userId, set);
-
-                    var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, query);
-                    foreach (var transaction in result)
-                    {
-                        // what value from set of <queryBatchSize> matches the query result?
-                        TransactionValue duplicate = Match(transaction, set);
-                        if (duplicate != null)
+                        var transaction = enumerator.Current;
+                        if (transaction == null)
                         {
-                            set.Remove(duplicate);
+                            continue;
                         }
-                        else
-                        {
-                            _log.Warning(
-                                "Processing error, duplicate reported in set but not found with match, possible duplicates in transaction database");
-                        }
-                    }
 
-                    if (set.Count > 0)
-                    {
-                        transactionsToLoad.AddRange(set);
-                    }
+                        transaction.UpdateTransactionId();
+                        transactionsToLoad.Add(transaction);
+                    } while (transactionsToLoad.Count < loadBatchSize && enumerator.MoveNext());
+
+                    var tableResults = await AzureTableHelper.Insert(TransactionTable.TableName, transactionsToLoad.Select(t => TransactionTable.FromValue(userId, t)).ToList());
+                    _log.Info($"{tableResults.Count} results received for {transactionsToLoad} transactions");
                 }
             }
 
-            _log.Info($"Found {transactionsToLoad.Count} unique transactions to load of {transactionCount} provided.");
-
-            // generate IDs for all the transactions to load
-            foreach (var transactionValue in transactionsToLoad)
-            {
-                transactionValue.TransactionId = Guid.NewGuid().ToString("N");
-            }
-
-            // load the transactions
-            if (transactionsToLoad.Count > 0)
-            {
-                for (var i = 0; i < transactionsToLoad.Count; i += loadBatchSize)
-                {
-                    await AzureTableHelper.Insert(TransactionTable.TableName,
-                        transactionsToLoad.Skip(i).Take(loadBatchSize).Select(t => TransactionTable.FromValue(userId, t)).ToList());
-                }
-            }
-
-            _log.Info($"Loaded {transactionsToLoad.Count} unique transactions.");
-        }
-
-        // returns the item from the proposed values that matches the existing value (excluding the existing value itself)
-        public static IEnumerable<TransactionTable> MatchAll(TransactionTable value, List<TransactionTable> collection)
-        {
-            return collection.Where(p =>
-                p.TransactionId != value.TransactionId &&
-                p.TransactionDate == value.TransactionDate &&
-                p.Description == value.Description && MatchDouble(p.Credit, value.Credit) && MatchDouble(p.Debit, value.Debit));
-        }
-
-        private static TransactionValue Match(TransactionTable existing, List<TransactionValue> proposed)
-        {
-            return proposed.FirstOrDefault(p =>
-                p.TransactionDate == existing.TransactionDate &&
-                p.Description == existing.Description && MatchDouble((double?)p.Credit, existing.Credit) && MatchDouble((double?)p.Debit, existing.Debit));
-        }
-
-        private const double Tolerance = 0.001;
-
-        private static bool MatchDouble(double? one, double? two)
-        {
-            // if not null and match value
-            var result = (one == null && two == null) ||
-                   (one != null && two != null && Math.Abs(one.Value - two.Value) < Tolerance);
-
-            // if one is null and the other is 0.00
-            // ReSharper disable once ConditionIsAlwaysTrueOrFalse
-            result = result || (one == null && two != null && Math.Abs(two.Value - 0.0) < Tolerance);
-            // if one is null and the other is 0.00
-            // ReSharper disable once ConditionIsAlwaysTrueOrFalse
-            result = result || (two == null && one != null && Math.Abs(one.Value - 0.0) < Tolerance);
-
-            return result;
-        }
-
-        private string BuildDeduplicationQuery(string userId, IEnumerable<TransactionValue> transactions)
-        {
-            var transactionQuery = AzureTableHelper.AggregateCondition(TableOperators.Or, transactions.Select(BuildDeduplicationQuery));
-            var userIdQuery = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, userId);
-
-            return TableQuery.CombineFilters(userIdQuery, TableOperators.And, transactionQuery);
-        }
-
-        private string BuildDeduplicationQuery(TransactionValue transaction)
-        {
-            // duplicate transactions are those with a UserId, Transaction Date, Description, Debit and Credit that match
-            var queryTerms = new[]
-            {
-                TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate),
-                    QueryComparisons.Equal, transaction.TransactionDate),
-                TableQuery.GenerateFilterCondition(nameof(TransactionTable.Description), QueryComparisons.Equal, transaction.Description),
-                GenerateConditionForDouble(nameof(TransactionTable.Debit), (double?)transaction.Debit),
-                GenerateConditionForDouble(nameof(TransactionTable.Credit), (double?)transaction.Credit)
-            };
-
-            return AzureTableHelper.AggregateCondition(TableOperators.And, queryTerms);
-        }
-
-        // treats 0.0 as null
-        private string GenerateConditionForDouble(string name, double? value)
-        {
-            string result;
-
-            if (value == null || Math.Abs(value.Value - 0.0) < Tolerance)
-            {
-                result = AzureTableHelper.AggregateCondition(TableOperators.Or,
-                    TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, 0.0),
-                    TableQuery.GenerateFilterCondition(name, QueryComparisons.Equal, null));
-            }
-            else
-            {
-                result = TableQuery.GenerateFilterConditionForDouble(name, QueryComparisons.Equal, value.Value);
-            }
-
-            return result;
+            _log.Info("Transactions loaded");
         }
 
         public async Task LoadTransactions(string userId, string blobName, string originalFileName)
@@ -345,7 +231,6 @@ namespace FinanceLoader.Common
 
             _log.Info($"Retreieved a parser for {blobName}: {parser.GetType().Name}");
 
-            IEnumerable<TransactionValue> transactions;
             using (var stream = new MemoryStream())
             {
                 _log.Verbose($"Downloading blob: {blobName} to stream");
@@ -355,11 +240,11 @@ namespace FinanceLoader.Common
 
                 _log.Info($"Downloaded blob: {blobName} to stream");
 
-                parser.TryParse(stream, out transactions);
+                parser.TryParse(stream, out var transactions);
 
                 _log.Verbose($"Parsed transactions for blob: {blobName}");
 
-                await DeduplicateAndLoad(userId, transactions);
+                await Load(userId, transactions);
             }
         }
 

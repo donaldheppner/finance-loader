@@ -195,46 +195,32 @@ namespace FinanceLoader.Common
         /// <returns>All the table results (for each entity)</returns>
         public static async Task<List<TableResult>> Insert<T>(string tableName, List<T> entities) where T : class, ITableEntity
         {
-            HandleETags(entities);
-
-            const int batchSize = 100;
-
-            var results = new List<TableResult>();
-            var table = GetTable(tableName);
-
-            // ensure all entities have the same partition key
-            if (entities.Count > 0)
-            {
-                string key = entities[0].PartitionKey;
-                foreach (var entity in entities)
-                {
-                    if (entity.PartitionKey != key) throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
-                }
-            }
-
-            int index = 0;
-            while (index < entities.Count)
-            {
-                var batch = new TableBatchOperation();
-                foreach (var entity in entities.Skip(index).Take(batchSize))
-                {
-                    batch.Add(TableOperation.Insert(entity));
-                    index++;
-                }
-
-                results.AddRange(await table.ExecuteBatchAsync(batch));
-            }
-
-            return results;
+            return await AbstractBatchOperation(tableName, entities, TableOperation.Insert);
         }
 
         /// <summary>
-        /// Merges entities in batches of 100; all must have the same partition key
-        /// 
-        /// TODO: this a copy and paste of Insert except for the table operation
+        /// Inserts or Merges entities in batches of 100; all must have the same partition key
         /// </summary>
         /// <returns>All the table results (for each entity)</returns>
         public static async Task<List<TableResult>> InsertOrMerge<T>(string tableName, List<T> entities) where T : class, ITableEntity
+        {
+            return await AbstractBatchOperation(tableName, entities, TableOperation.InsertOrMerge);
+        }
+
+        /// <summary>
+        /// Inserts or Replaces entities in batches of 100; all must have the same partition key
+        /// </summary>
+        /// <returns>All the table results (for each entity)</returns>
+        public static async Task<List<TableResult>> InsertOrReplace<T>(string tableName, List<T> entities) where T : class, ITableEntity
+        {
+            return await AbstractBatchOperation(tableName, entities, TableOperation.InsertOrReplace);
+        }
+
+        /// <summary>
+        /// Batches the specified operation
+        /// </summary>
+        /// <returns>All the table results (for each entity)</returns>
+        public static async Task<List<TableResult>> AbstractBatchOperation<T>(string tableName, List<T> entities, Func<T, TableOperation> operation) where T : class, ITableEntity
         {
             HandleETags(entities);
 
@@ -259,7 +245,7 @@ namespace FinanceLoader.Common
                 var batch = new TableBatchOperation();
                 foreach (var entity in entities.Skip(index).Take(batchSize))
                 {
-                    batch.Add(TableOperation.InsertOrMerge(entity));
+                    batch.Add(operation(entity));
                     index++;
                 }
 

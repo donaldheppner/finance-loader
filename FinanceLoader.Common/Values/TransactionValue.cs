@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using System.Net;
+using Newtonsoft.Json;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -50,7 +51,7 @@ namespace FinanceLoader.Common.Values
             using (var hash = SHA256.Create())
             {
                 var bytes = Encoding.UTF8.GetBytes(document);
-                return $"{transactionDate:D8}{System.Convert.ToBase64String(hash.ComputeHash(bytes))}";
+                return $"{transactionDate:D8}{WebUtility.UrlEncode(System.Convert.ToBase64String(hash.ComputeHash(bytes)))}";
             }
         }
     }

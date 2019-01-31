@@ -43,7 +43,10 @@ namespace FinanceLoader.Common
             private static string FindLeft(string left)
             {
                 var result = QueryableFields.FirstOrDefault(q => q.Equals(left, StringComparison.OrdinalIgnoreCase));
-                if(result == null) throw new ArgumentException($"Field is not queryable: {left}", nameof(left));
+                if (result == null)
+                {
+                    throw new ArgumentException($"Field is not queryable: {left}", nameof(left));
+                }
 
                 return result;
             }
@@ -115,7 +118,7 @@ namespace FinanceLoader.Common
             _log.Info("Querying transactions");
 
             var query = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
-            
+
             var conditions = new List<Condition>();
             foreach (var clause in queryString.Split(new[] { " and " }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()))
             {
@@ -173,12 +176,7 @@ namespace FinanceLoader.Common
 
             var userCondition = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
 
-            // limits transactions returned to the last 12 months
-            var lastYearCondition = TableQuery.GenerateFilterConditionForInt(nameof(TransactionTable.TransactionDate), QueryComparisons.GreaterThan,
-                ParserUtil.GetDate(DateTime.Now.AddMonths(-12)));
-
-            var result = await AzureTableHelper.Query<TransactionTable>(
-                TransactionTable.TableName, userCondition, lastYearCondition);
+            var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, userCondition);
 
             return result.Select(r => r.ToValue());
         }
@@ -215,7 +213,8 @@ namespace FinanceLoader.Common
                         transactionsToLoad.Add(transaction);
                     } while (transactionsToLoad.Count < loadBatchSize && enumerator.MoveNext());
 
-                    var tableResults = await AzureTableHelper.Insert(TransactionTable.TableName, transactionsToLoad.Select(t => TransactionTable.FromValue(userId, t)).ToList());
+                    var tableResults = await AzureTableHelper.InsertOrReplace(TransactionTable.TableName,
+                        transactionsToLoad.Select(t => TransactionTable.FromValue(userId, t)).ToList());
                     _log.Info($"{tableResults.Count} results received for {transactionsToLoad} transactions");
                 }
             }

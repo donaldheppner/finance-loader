@@ -10,24 +10,30 @@ export class QueryOperator {
 
 export enum FieldType { Text, Number }
 
+export class QueryOperators {
+    public static readonly Eq = new QueryOperator('eq', '=');
+    public static readonly Gt = new QueryOperator('gt', '>');
+    public static readonly Ge = new QueryOperator('ge', '>=');
+    public static readonly Lt = new QueryOperator('lt', '<');
+    public static readonly Le = new QueryOperator('le', '<=');
+    public static readonly Ne = new QueryOperator('ne', '!=');
+
+    public static readonly StartsWith = new QueryOperator('startswith', 'Starts With');
+    public static readonly EndsWith = new QueryOperator('endswith', 'Ends With');
+    public static readonly Contains = new QueryOperator('contains', 'Contains');
+}
+
 export class QueryField {
     type: FieldType;
     fieldName: string;
     displayName: string;
 
-    public static readonly NumberConstraints: QueryOperator[] = [
-        new QueryOperator('eq', '='),
-        new QueryOperator('gt', '>'),
-        new QueryOperator('ge', '>='),
-        new QueryOperator('lt', '<'),
-        new QueryOperator('le', '<='),
-        new QueryOperator('ne', '!=')
+    public static readonly NumberConstraints: QueryOperator[] = [ 
+        QueryOperators.Eq, QueryOperators.Gt, QueryOperators.Ge, QueryOperators.Lt, QueryOperators.Le, QueryOperators.Ne        
     ];
 
     public static readonly StringConstraints: QueryOperator[] = [
-        new QueryOperator('startswith', 'Starts With'),
-        new QueryOperator('endswith', 'Ends With'),
-        new QueryOperator('contains', 'Contains')
+        QueryOperators.StartsWith, QueryOperators.EndsWith, QueryOperators.Contains
     ];
 
     constructor(type: FieldType, fieldName: string, displayName?: string) {
@@ -37,12 +43,19 @@ export class QueryField {
     }
 }
 
+export class QueryFields {
+    public static readonly Description = new QueryField(FieldType.Text, 'Description');
+    public static readonly TransactionDate = new QueryField(FieldType.Number, 'TransactionDate', 'Transaction Date');
+    public static readonly Debit = new QueryField(FieldType.Number, 'Debit');
+    public static readonly Credit = new QueryField(FieldType.Number, 'Credit');
+}
+
 export class QueryCondition {
     public static readonly QueryFields: QueryField[] = [
-        new QueryField(FieldType.Text, 'Description'),
-        new QueryField(FieldType.Number, 'TransactionDate', 'Transaction Date'),
-        new QueryField(FieldType.Number, 'Debit'),
-        new QueryField(FieldType.Number, 'Credit')
+        QueryFields.Description,
+        QueryFields.TransactionDate,
+        QueryFields.Debit,
+        QueryFields.Credit,
     ];
 
     field: QueryField;

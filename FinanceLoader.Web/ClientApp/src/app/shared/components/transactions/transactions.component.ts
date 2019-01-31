@@ -4,6 +4,7 @@ import { Transaction } from '../../models/transaction';
 import { CategoryService } from '../../services/category.service';
 import { Category } from '../../models/category';
 import { ColumnSortedEvent } from '../../services/sortable-column.service';
+import { QueryFields, QueryCondition, QueryOperators } from '../../models/queryCondition';
 
 class TransactionViewModel extends Transaction {
   public constructor(init: Partial<TransactionViewModel>) {
@@ -51,8 +52,19 @@ export class TransactionsComponent implements OnInit {
     this.getCategories();
   }
 
+  private padStart(length:number, number:number):string {
+    return number.toString().padStart(length, '0');
+  }
+
   private getTransactions() {
-    this.transactionService.getTransactions().subscribe(
+    var condition = new QueryCondition();
+    condition.field = QueryFields.TransactionDate;
+    condition.operator = QueryOperators.Gt;
+    var date = new Date();
+    date.setFullYear(date.getFullYear() - 1);
+    condition.value = `${date.getFullYear()}${this.padStart(2, date.getMonth() + 1)}${this.padStart(2, date.getDate())}`
+
+    this.transactionService.queryTransactions([condition]).subscribe(
       (transactions: Transaction[]) => {
         this.txns = transactions.map(t => new TransactionViewModel(t));
         this._transactions = transactions;

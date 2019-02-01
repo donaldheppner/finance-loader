@@ -60,7 +60,7 @@ namespace FinanceLoader.Common.Parser
 
         public bool IsMatch(string filename)
         {
-            return filename.EndsWith(".csv");
+            return filename.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

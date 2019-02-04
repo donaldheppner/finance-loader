@@ -31,6 +31,8 @@ namespace FinanceLoader.Common
 
         private static readonly Regex ClauseRegex = new Regex(ClauseRegexString);
 
+        #region Querying
+
         private class Condition
         {
             private static readonly string[] QueryableFields =
@@ -113,7 +115,7 @@ namespace FinanceLoader.Common
             }
         }
 
-        public async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
+        private async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
         {
             _log.Info("Querying transactions");
 
@@ -170,12 +172,13 @@ namespace FinanceLoader.Common
             return records.Select(r => r.ToValue());
         }
 
+        #endregion
+
         public async Task<IEnumerable<TransactionValue>> ReadTransactions()
         {
             _log.Info("Reading transactions");
 
             var userCondition = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
-
             var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, userCondition);
 
             return result.Select(r => r.ToValue());
@@ -189,7 +192,7 @@ namespace FinanceLoader.Common
                 new TransactionOverrideTable(NameIdentifier, id, category, tags));
         }
 
-        public async Task Load(string userId, IEnumerable<TransactionValue> transactions)
+        private async Task LoadTransactions(string userId, IEnumerable<TransactionValue> transactions)
         {
             _log.Info("Loading transactions");
 
@@ -213,7 +216,7 @@ namespace FinanceLoader.Common
                         transactionsToLoad.Add(transaction);
                     } while (transactionsToLoad.Count < loadBatchSize && enumerator.MoveNext());
 
-                    var tableResults = await AzureTableHelper.InsertOrReplace(TransactionTable.TableName,
+                    var tableResults = await AzureTableHelper.InsertOrMerge(TransactionTable.TableName,
                         transactionsToLoad.Select(t => TransactionTable.FromValue(userId, t)).ToList());
                     _log.Info($"{tableResults.Count} results received for {transactionsToLoad} transactions");
                 }
@@ -243,7 +246,7 @@ namespace FinanceLoader.Common
 
                 _log.Verbose($"Parsed transactions for blob: {blobName}");
 
-                await Load(userId, transactions);
+                await LoadTransactions(userId, transactions);
             }
         }
 

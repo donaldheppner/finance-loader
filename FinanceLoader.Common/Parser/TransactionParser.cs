@@ -1,4 +1,5 @@
-﻿using FinanceLoader.Common.Values;
+﻿using System;
+using FinanceLoader.Common.Values;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -28,7 +29,7 @@ namespace FinanceLoader.Common.Parser
 
         public bool IsMatch(string filename)
         {
-            return filename.EndsWith(".json");
+            return filename.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
         }
     }
 }

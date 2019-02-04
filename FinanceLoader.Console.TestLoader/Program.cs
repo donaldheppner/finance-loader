@@ -53,7 +53,7 @@ namespace FinanceLoader.Console.TestLoader
                 transactions = ReadTransactions(AuthenticationUtil.NameIdentifier, stream).Result;
             }
 
-            new TransactionOperations(new ConsoleLog()).Load(AuthenticationUtil.NameIdentifier, transactions.ToArray()).Wait();
+            new TransactionOperations(new ConsoleLog()).LoadTransactions(AuthenticationUtil.NameIdentifier, transactions.ToArray()).Wait();
             System.Console.WriteLine("DONE!");
             System.Console.ReadKey(true);
         }

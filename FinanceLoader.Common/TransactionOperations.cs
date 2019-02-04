@@ -115,7 +115,7 @@ namespace FinanceLoader.Common
             }
         }
 
-        private async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
+        public async Task<IEnumerable<TransactionValue>> QueryTransactions(string queryString)
         {
             _log.Info("Querying transactions");
 
@@ -192,7 +192,7 @@ namespace FinanceLoader.Common
                 new TransactionOverrideTable(NameIdentifier, id, category, tags));
         }
 
-        private async Task LoadTransactions(string userId, IEnumerable<TransactionValue> transactions)
+        public async Task LoadTransactions(string userId, IEnumerable<TransactionValue> transactions)
         {
             _log.Info("Loading transactions");
 

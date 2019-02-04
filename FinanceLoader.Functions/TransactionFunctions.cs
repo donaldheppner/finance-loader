@@ -88,7 +88,7 @@ namespace FinanceLoader.Functions
             var userTransactionValues = JsonUtil.FromJsonString<UserTransactionsValue>(myQueueItem);
             var userId = userTransactionValues.UserId;
 
-            await new TransactionOperations(new TraceWriterLog(log)).Load(userId, userTransactionValues.Transactions);
+            await new TransactionOperations(new TraceWriterLog(log)).LoadTransactions(userId, userTransactionValues.Transactions);
         }
 
         /// <summary>

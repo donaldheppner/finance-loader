@@ -112,12 +112,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\FinanceLoader.Core\FinanceLoader.Core.csproj">
-      <Project>{A3877EA4-4A3E-424E-BE9E-6519B55E3AB0}</Project>
-      <Name>FinanceLoader.Core</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="ClearData.sql" />
     <Content Include="DropTables.sql" />
     <Content Include="ViewQuery.sql" />

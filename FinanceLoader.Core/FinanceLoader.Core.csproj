@@ -60,6 +60,7 @@
     <Compile Include="Entities\Category.cs" />
     <Compile Include="Entities\FinanceLoaderDbContext.cs" />
     <Compile Include="Loader.cs" />
+    <Compile Include="Parser\ChaseCreditCardPigParser.cs" />
     <Compile Include="Parser\AggregateParser.cs" />
     <Compile Include="Parser\CapitalOneCreditCardParser.cs" />
     <Compile Include="Parser\ChaseCreditCardParser.cs" />

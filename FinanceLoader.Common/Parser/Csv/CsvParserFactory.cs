@@ -12,6 +12,7 @@ namespace FinanceLoader.Common.Parser.Csv
             new CapitalOneCreditCardParser(),
             new ChaseCreditCardParserSevenColumn(),
             new ChaseCreditCardParserFiveColumn(),
+            new ChaseCreditCardPigParser(),
             new LegacyDatabaseParser()
         };
 

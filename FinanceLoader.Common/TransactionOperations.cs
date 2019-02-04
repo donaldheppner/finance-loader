@@ -204,6 +204,7 @@ namespace FinanceLoader.Common
                 {
                     // batch transactions
                     var transactionsToLoad = new List<TransactionValue>(loadBatchSize);
+                    var transactionIds = new HashSet<string>();
                     do
                     {
                         var transaction = enumerator.Current;
@@ -213,7 +214,11 @@ namespace FinanceLoader.Common
                         }
 
                         transaction.UpdateTransactionId();
-                        transactionsToLoad.Add(transaction);
+                        // filters out duplicates within a batch
+                        if (transactionIds.Add(transaction.TransactionId))
+                        {
+                            transactionsToLoad.Add(transaction);
+                        }
                     } while (transactionsToLoad.Count < loadBatchSize && enumerator.MoveNext());
 
                     var tableResults = await AzureTableHelper.InsertOrMerge(TransactionTable.TableName,

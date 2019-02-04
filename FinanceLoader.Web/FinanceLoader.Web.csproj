@@ -10,6 +10,7 @@
 
     <!-- Set this to true if you enable server-side prerendering -->
     <BuildServerSideRenderer>false</BuildServerSideRenderer>
+    <UserSecretsId>b10d7884-f993-4da5-9c4b-7d4dbcb79308</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

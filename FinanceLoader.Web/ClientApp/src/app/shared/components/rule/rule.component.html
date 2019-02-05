@@ -13,7 +13,7 @@
     </thead>
     <tbody>
       <ng-container *ngFor="let rule of rules">
-        <tr class="monospace p-1">
+        <tr class="monospace p-1 border">
 
           <ng-container *ngIf="!rule.isEditEnabled">
             <td>{{rule.description}}
@@ -96,14 +96,14 @@
         </tr>
         <ng-container *ngIf="rule.matchingTransactions">
           <tr>
-            <td colspan="6">
+            <td colspan="7">
               <app-transactions [transactions]="rule.matchingTransactions"></app-transactions>
             </td>
           </tr>
         </ng-container>
       </ng-container>
       <tr>
-        <td colspan="6">
+        <td colspan="7">
           <button type="button" class="btn btn-default" (click)="isNewRuleEnabled = !isNewRuleEnabled">New Rule</button>
         </td>
       </tr>

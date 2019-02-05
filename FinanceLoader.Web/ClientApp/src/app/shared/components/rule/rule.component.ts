@@ -123,7 +123,7 @@ export class RuleComponent implements OnInit {
   }
 
   private loadRules(rules: Rule[]) {
-    this.rules = rules.map(rule => new RuleViewModel(rule));
+    this.rules = rules.map(rule => new RuleViewModel(rule)).sort((a, b)=>a.description.localeCompare(b.description));
     this._fetchedRules = rules;
 }
 

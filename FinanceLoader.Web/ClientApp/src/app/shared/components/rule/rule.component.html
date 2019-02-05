@@ -1,4 +1,8 @@
 <ng-container *ngIf="rules">
+
+  <button *ngIf="isNewRuleAllowed" type="button" class="btn btn-default" (click)="isNewRuleEnabled = !isNewRuleEnabled">New Rule</button>
+  <app-new-rule *ngIf="isNewRuleEnabled" (onSave)="onCreate($event)"></app-new-rule>
+
   <table class="table table-sm">
     <thead>
       <tr>
@@ -95,7 +99,6 @@
               </button>
             </td>
           </ng-container>
-
         </tr>
         <ng-container *ngIf="rule.matchingTransactions">
           <tr>
@@ -104,51 +107,6 @@
             </td>
           </tr>
         </ng-container>
-      </ng-container>
-      <tr>
-        <td [attr.colspan]="numberOfColumns">
-          <button type="button" class="btn btn-default" (click)="isNewRuleEnabled = !isNewRuleEnabled">New Rule</button>
-        </td>
-      </tr>
-      <tr *ngIf="isNewRuleEnabled">
-        <td>
-          <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="newRule.description" />
-          <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="newRule.notDescription" />
-        </td>
-        <td>
-          <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="newRule.source" />
-        </td>
-        <td>
-          <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString"
-            [(ngModel)]="newRule.debitDisplayString" placeholder="# &lt; x &lt; # || x = #" />
-        </td>
-        <td>
-          <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString"
-            [(ngModel)]="newRule.creditDisplayString" placeholder="# &lt; x &lt; # || x = #" />
-        </td>
-        <td>
-          <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="newRule.precedence"
-            min="1" />
-        </td>
-        <td><!--tag --></td>
-        <td>
-          <button type="button" class="btn btn-default py-0 px-1" (click)="onCreate(newRule)">
-            <i class="fa fa-check"></i>
-          </button>&nbsp;
-          <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelCreate()">
-            <i class="fa fa-times"></i>
-          </button>&nbsp;
-          <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions(newRule)">
-            <i class="fa fa-list-alt"></i>
-          </button>
-        </td>
-      </tr>
-      <ng-container *ngIf="newRule.matchingTransactions">
-        <tr>
-          <td colspan="6">
-            <app-transactions [transactions]="newRule.matchingTransactions"></app-transactions>
-          </td>
-        </tr>
       </ng-container>
     </tbody>
   </table>

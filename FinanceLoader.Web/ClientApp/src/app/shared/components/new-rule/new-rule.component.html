@@ -1,0 +1,57 @@
+<table class="table table-sm">
+  <thead>
+    <tr>
+      <th>Description</th>
+      <th>Source</th>
+      <th>Debit</th>
+      <th>Credit</th>
+      <th>Precedence</th>
+      <th>Tags</th>
+      <th>--</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
+        <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription" />
+      </td>
+      <td>
+        <input type="text" class="form-control input-sm" id="source" name="source" [(ngModel)]="rule.source" />
+      </td>
+      <td>
+        <input type="text" class="form-control input-sm" id="debitDisplayString" name="debitDisplayString" [(ngModel)]="rule.debitDisplayString"
+          placeholder="# &lt; x &lt; # || x = #" />
+      </td>
+      <td>
+        <input type="text" class="form-control input-sm" id="creditDisplayString" name="creditDisplayString"
+          [(ngModel)]="rule.creditDisplayString" placeholder="# &lt; x &lt; # || x = #" />
+      </td>
+      <td>
+        <input type="number" class="form-control input-sm" id="precedence" name="precedence" [(ngModel)]="rule.precedence"
+          min="1" />
+      </td>
+      <td>
+        <!--tag -->
+      </td>
+      <td>
+        <button type="button" class="btn btn-default py-0 px-1" (click)="onCreate(rule)">
+          <i class="fa fa-check"></i>
+        </button>&nbsp;
+        <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelCreate()">
+          <i class="fa fa-times"></i>
+        </button>&nbsp;
+        <button type="button" class="btn btn-default py-0 px-1" (click)="showMatchingTransactions()">
+          <i class="fa fa-list-alt"></i>
+        </button>
+      </td>
+    </tr>
+    <ng-container *ngIf="rule.matchingTransactions">
+      <tr>
+        <td colspan="7">
+          <app-transactions [transactions]="rule.matchingTransactions"></app-transactions>
+        </td>
+      </tr>
+    </ng-container>
+  </tbody>
+</table>

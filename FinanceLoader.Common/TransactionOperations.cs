@@ -223,7 +223,7 @@ namespace FinanceLoader.Common
 
                     var tableResults = await AzureTableHelper.InsertOrMerge(TransactionTable.TableName,
                         transactionsToLoad.Select(t => TransactionTable.FromValue(userId, t)).ToList());
-                    _log.Info($"{tableResults.Count} results received for {transactionsToLoad} transactions");
+                    _log.Info($"{tableResults.Count} results received for {transactionsToLoad.Count} transactions");
                 }
             }
 

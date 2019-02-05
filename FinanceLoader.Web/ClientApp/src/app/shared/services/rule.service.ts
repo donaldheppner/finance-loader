@@ -39,7 +39,7 @@ export class RuleService {
   createRule(rule: Rule): Observable<Rule> {
     console.log(`Posting rule for category: ${rule.category}`);
     return this.http.post<Rule>(this.url, rule, httpOptions).pipe(
-      tap(_ => console.log(`created rule: ${rule.id}`)),
+      tap(_ => console.log(`Created rule: ${rule.description}`)),
       catchError(this.handleError<Rule>('createRule'))
     );
   }

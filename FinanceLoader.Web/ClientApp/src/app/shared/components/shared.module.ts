@@ -6,6 +6,7 @@ import { SortableColumnComponent } from './sortable-column/sortable-column.compo
 import { SortableTableDirective } from '../directives/sortable-table.directive';
 import { RuleComponent } from './rule/rule.component';
 import { TransactionQueryComponent } from './transaction-query/transaction-query.component';
+import { NewRuleComponent } from './new-rule/new-rule.component';
 
 @NgModule({
   imports: [
@@ -17,14 +18,16 @@ import { TransactionQueryComponent } from './transaction-query/transaction-query
     SortableColumnComponent,
     SortableTableDirective,
     RuleComponent,
-    TransactionQueryComponent
+    TransactionQueryComponent,
+    NewRuleComponent
   ],
   exports: [
     TransactionsComponent,
     SortableColumnComponent,
     SortableTableDirective,
     RuleComponent,
-    TransactionQueryComponent
+    TransactionQueryComponent,
+    NewRuleComponent
   ]
 })
 export class SharedModule { }

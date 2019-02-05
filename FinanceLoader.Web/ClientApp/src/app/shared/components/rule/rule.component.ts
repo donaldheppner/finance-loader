@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild } from '@angular/core';
 
 import { Category } from '../../models/category';
 import { Rule } from '../../models/rule';
@@ -7,8 +7,9 @@ import { ValueRule } from '../../models/value-rule';
 
 import { RuleService } from '../../services/rule.service';
 import { TransactionService } from '../../services/transaction.service';
+import { NewRuleComponent } from '../new-rule/new-rule.component';
 
-class RuleViewModel extends Rule {
+export class RuleViewModel extends Rule {
 
   readonly minRegex: RegExp = /(-?\d+(\.\d{0,2})?)\s*<\s*x/;   // 5.00 < x
   readonly maxRegex: RegExp = /x\s*<\s*(-?\d+(\.\d{0,2})?)/;   // x < 5.00
@@ -91,12 +92,15 @@ export class RuleComponent implements OnInit {
 
   rules: RuleViewModel[] = [];
   editingRule: RuleViewModel;
-  newRule: RuleViewModel = new RuleViewModel(new Rule());
+
   isNewRuleEnabled: boolean = false;
+  @ViewChild(NewRuleComponent) newRuleView: NewRuleComponent;
 
   get diagnostic() { return JSON.stringify(this.rules); }
 
   get category(): Category { return this._category; }
+
+  @Input()isNewRuleAllowed: boolean = true;
 
   @Input() isCategoryIncluded: boolean = false;
   get numberOfColumns(): number {
@@ -109,7 +113,6 @@ export class RuleComponent implements OnInit {
       console.log('setting category to: ' + value.name);
       this._category = value;
       this.getRules(value);
-      this.newRule.category = value.name;
     }
   }
 
@@ -180,17 +183,15 @@ export class RuleComponent implements OnInit {
     rule.isEditEnabled = false;
   }
 
-  onCancelCreate() {
-    this.newRule = new RuleViewModel(new Rule());
-  }
-
   onCreate(rule: RuleViewModel) {
+    console.log("Creating new rule")
     rule.category = this._category.name;
     if (!rule.equals(this.getFetchedRule(rule))) {
       this.ruleService.createRule(rule).subscribe((r: Rule) => {
         this._fetchedRules.push(r);
         this.rules.push(new RuleViewModel(r))
-        this.newRule = new RuleViewModel({ category: this._category.name });
+        this.newRuleView.reset();
+        this.isNewRuleEnabled = false;
       });
     }
 

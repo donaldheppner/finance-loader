@@ -98,6 +98,11 @@ export class RuleComponent implements OnInit {
 
   get category(): Category { return this._category; }
 
+  @Input() isCategoryIncluded: boolean = false;
+  get numberOfColumns(): number {
+    return this.isCategoryIncluded ? 8 : 7;
+  }
+
   @Input()
   set category(value: Category) {
     if (value) {

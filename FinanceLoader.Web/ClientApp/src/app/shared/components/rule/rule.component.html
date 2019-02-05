@@ -2,6 +2,7 @@
   <table class="table table-sm">
     <thead>
       <tr>
+        <th *ngIf="isCategoryIncluded">Category</th>
         <th>Description</th>
         <th>Source</th>
         <th>Debit</th>
@@ -16,6 +17,7 @@
         <tr class="monospace p-1 border">
 
           <ng-container *ngIf="!rule.isEditEnabled">
+            <td *ngIf="isCategoryIncluded">{{rule.category}}</td>
             <td>{{rule.description}}
               <span *ngIf="rule.notDescription" class="text-danger">, !{{rule.notDescription}}</span>
             </td>
@@ -60,6 +62,7 @@
           </ng-container>
 
           <ng-container *ngIf="rule.isEditEnabled">
+            <td *ngIf="isCategoryIncluded">{{rule.category}}</td>
             <td>
               <input type="text" class="form-control input-sm" id="description" name="description" [(ngModel)]="rule.description" />
               <input type="text" class="form-control input-sm" id="notDescription" name="notDescription" [(ngModel)]="rule.notDescription" />
@@ -96,14 +99,14 @@
         </tr>
         <ng-container *ngIf="rule.matchingTransactions">
           <tr>
-            <td colspan="7">
+            <td [attr.colspan]="numberOfColumns">
               <app-transactions [transactions]="rule.matchingTransactions"></app-transactions>
             </td>
           </tr>
         </ng-container>
       </ng-container>
       <tr>
-        <td colspan="7">
+        <td [attr.colspan]="numberOfColumns">
           <button type="button" class="btn btn-default" (click)="isNewRuleEnabled = !isNewRuleEnabled">New Rule</button>
         </td>
       </tr>

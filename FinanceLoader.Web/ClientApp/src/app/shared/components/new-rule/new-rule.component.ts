@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
-import { RuleViewModel } from '../rule/rule.component';
+import { RuleViewModel } from '../rule/ruleViewModel';
 import { TransactionService } from '../../services/transaction.service';
 import { Rule } from '../../models/rule';
 

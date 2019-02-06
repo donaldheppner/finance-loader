@@ -4,6 +4,9 @@ import { Report } from '../shared/models/report';
 import { ReportTransaction } from '../shared/models/reportTransaction';
 import { RuleConflict } from '../shared/models/ruleConflict';
 import { ColumnSortedEvent } from '../shared/services/sortable-column.service';
+import { TransactionService } from '../shared/services/transaction.service';
+import { CategoryService } from '../shared/services/category.service';
+import { Category } from '../shared/models/category';
 
 class ReportViewModel extends Report {
   public constructor(init: Partial<ReportViewModel>) {
@@ -13,9 +16,13 @@ class ReportViewModel extends Report {
 }
 
 class ReportTransactionViewModel extends ReportTransaction {
+  isUpdateCategoryEnabled: boolean = false; 
+  originalCategoryOverride: string;
+
   public constructor(init: Partial<ReportTransactionViewModel>) {
     super();
     Object.assign(this, init);
+    this.originalCategoryOverride = init.categoryOverride;
   }
 
   get combinedCategory(): string {
@@ -40,14 +47,16 @@ export class ReportsComponent implements OnInit {
   reports: ReportViewModel[];
   report: ReportTransaction[];
   conflicts: RuleConflict[]
+  categories: string[];
 
   selectedReportId: string;
   isConflictsExpanded: boolean = false;
 
-  constructor(private reportService: ReportService) { }
+  constructor(private transactionService: TransactionService, private categoryService: CategoryService, private reportService: ReportService) { }
 
   ngOnInit() {
     this.getReports();
+    this.getCategories();
   }
 
   getReports(): void {
@@ -56,8 +65,11 @@ export class ReportsComponent implements OnInit {
     );
   }
 
+  private getCategories() {
+    this.categoryService.getCategories().subscribe((categories: Category[]) => this.categories = categories.map(c => c.name));
+  }
+
   onTransactionsSorted(event: ColumnSortedEvent) {
-    console.log("ASDFKJASDJKF");
     event.sort(this.report);
   }
 
@@ -88,5 +100,13 @@ export class ReportsComponent implements OnInit {
     this.reportService.generateReport().subscribe(report =>
       this.reports.push(report)
     );
+  }
+
+  onUpdateCategory(transaction: ReportTransactionViewModel) {
+    this.transactionService.updateTransaction(transaction).subscribe(_ => transaction.categoryOverride = transaction.categoryOverride);
+  }
+
+  onCancelUpdateCategory(transaction: ReportTransactionViewModel) {
+    transaction.categoryOverride = transaction.originalCategoryOverride;
   }
 }

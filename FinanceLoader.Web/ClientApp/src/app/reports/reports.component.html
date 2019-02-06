@@ -87,13 +87,33 @@
         <td>{{txn.credit | currency:'USD'}}</td>
         <td>{{txn.source}}</td>
         <td>
-          <ng-container *ngIf="txn.categoryOverride">
-            {{txn.categoryOverride}}&nbsp;
-            <span class="text-muted">({{txn.category}})</span>
-          </ng-container>
-          <ng-container *ngIf="!txn.categoryOverride">
-            {{txn.category}}
-          </ng-container>
+        <ng-container *ngIf="!txn.isUpdateCategoryEnabled">
+            <ng-container *ngIf="txn.categoryOverride">
+                {{txn.categoryOverride}}&nbsp;
+                <span class="text-muted">({{txn.category}})</span>
+              </ng-container>
+              <ng-container *ngIf="!txn.categoryOverride">
+                {{txn.category}}
+              </ng-container>
+          <button type="button" class="btn btn-default py-0 px-1" (click)="txn.isUpdateCategoryEnabled = true">
+            <i class="fa fa-pencil"></i>
+          </button>
+        </ng-container>
+        <ng-container *ngIf="txn.isUpdateCategoryEnabled">
+          {{txn.category}}
+          <select class="form-control input-sm" [(ngModel)]="txn.categoryOverride">
+            <option></option>
+            <option *ngFor="let cat of categories" [selected]="cat == txn.categoryOverride" value="{{cat}}">{{cat}}</option>
+          </select>&nbsp;
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
+            <i class="fa fa-check"></i>
+          </button>
+          <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
+            <i class="fa fa-times"></i>
+          </button>
+        </ng-container>
+      </td>
+        <td>
         </td>
         <td>
           {{txn.tags}} + {{txn.tagsOverride}}

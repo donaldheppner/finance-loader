@@ -58,7 +58,7 @@ export class TransactionService {
   updateTransaction(transaction: Transaction): Observable<any> {
     console.log(`Updating overrides for transaction ${transaction.id}`);
     let overrides = new TransactionOverrides(transaction.categoryOverride, transaction.tagsOverride);
-    return this.http.put<Transaction[]>(this.url + '/' + encodeURI(transaction.id), overrides, httpOptions).pipe(
+    return this.http.put<Transaction[]>(this.url + '/' + encodeURIComponent(transaction.id), overrides, httpOptions).pipe(
       tap(_ => console.log('updated transaction overrides')),
       catchError(this.handleError('updateTransaction', []))
     );

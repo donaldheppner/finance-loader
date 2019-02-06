@@ -61,7 +61,7 @@ namespace FinanceLoader.Functions
         }
 
         [FunctionName("UpdateTransaction")]
-        public static async Task<HttpResponseMessage> UpdateTransaction([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "transaction/{*id}")]HttpRequestMessage req, TraceWriter log, string id)
+        public static async Task<HttpResponseMessage> UpdateTransaction([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "transaction/{id}")]HttpRequestMessage req, TraceWriter log, string id)
         {
             if (IsNotAuthenticated(req, log, out var res))
             {

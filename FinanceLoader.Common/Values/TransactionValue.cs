@@ -50,10 +50,8 @@ namespace FinanceLoader.Common.Values
             using (var hash = SHA256.Create())
             {
                 var bytes = Encoding.UTF8.GetBytes(document);
-                var base64String = System.Convert.ToBase64String(hash.ComputeHash(bytes));
+                var base64String = System.Convert.ToBase64String(hash.ComputeHash(bytes)).Replace('/', '_').Replace('+', '-').TrimEnd('=');
                 // make it friendly
-                base64String = base64String.Replace('/', '_');
-                base64String = base64String.Replace('+', '-');
                 return $"{transactionDate:D8}{base64String}";
             }
         }

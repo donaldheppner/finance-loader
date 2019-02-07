@@ -1,13 +1,12 @@
-﻿using System.Collections.Async;
+﻿using FinanceLoader.Common.Rules;
+using FinanceLoader.Common.Tables;
+using FinanceLoader.Common.Values;
+using Microsoft.WindowsAzure.Storage.Table;
+using System.Collections.Async;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.WindowsAzure.Storage.Table;
-
-using FinanceLoader.Common.Rules;
-using FinanceLoader.Common.Tables;
-using FinanceLoader.Common.Values;
 using static FinanceLoader.Common.AuthenticationUtil;
 
 
@@ -22,31 +21,21 @@ namespace FinanceLoader.Common
             _log = log;
         }
 
-        public async Task<IEnumerable<ReportValue>> GetReports()
+        public async Task<IEnumerable<TransactionReportValue>> GetReport()
         {
-            _log.Info("Getting a list of available reports");
-
-            var reports = await AzureTableHelper.Query<ReportTable>(ReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
-
-            return reports.Select(r => r.ToValue());
-        }
-
-        public async Task<IEnumerable<TransactionReportValue>> GetTransactionReports(string reportId)
-        {
-            _log.Info($"Getting a report {reportId}");
+            _log.Info("Getting the report.");
 
             var reportTransactions = await AzureTableHelper.Query<TransactionReportTable>(TransactionReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(NameIdentifier, reportId)));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
 
             return reportTransactions.Select(r => r.ToValue());
         }
 
-        public async Task<string> DownloadReport(string reportId)
+        public async Task<string> DownloadReport()
         {
-            _log.Info($"Downloading a report {reportId}");
+            _log.Info($"Downloading the report");
 
-            var report = await GetTransactionReports(reportId);
+            var report = await GetReport();
             var result = new StringBuilder();
 
             result.AppendLine("Date,Description,Debit,Credit,Category,Tags");
@@ -65,12 +54,12 @@ namespace FinanceLoader.Common
             return result.ToString();
         }
 
-        public async Task<RuleConflictReportValue> GetConflictReport(string reportId)
+        public async Task<RuleConflictReportValue> GetConflictReport()
         {
             _log.Info("Getting the rules that conflicted for a given report");
 
             var conflicts = await AzureTableHelper.Query<RuleConflictReportTable>(RuleConflictReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, AbstractReportTable.GetPartitionKey(NameIdentifier, reportId)));
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
 
             // create conditions based on unique ids
             var uniqueRuleIds = new HashSet<string>();
@@ -137,7 +126,7 @@ namespace FinanceLoader.Common
         }
 
         // this function will either generate a new report if an existing report doesn't exist, or update an existing report (within the last month)
-        // 1) create a new report
+        // 1) clean out the old report
         // 2) run rules:
         //  a) load all the rules in memory
         //  b) query/stream all transactions
@@ -147,15 +136,9 @@ namespace FinanceLoader.Common
         //   c-2a) including rule conflicts
         //  d) aggregate updates (most of the time most transactions won't be updated)
         //  e) update transactions
-        public async Task<ReportValue> GenerateReport()
+        public async Task GenerateReport()
         {
             _log.Info("Generating a report");
-
-            // 1) create a new report
-            var reportId = AzureTableHelper.NewId;
-            var reportTableResult = await AzureTableHelper.Insert(ReportTable.TableName, new ReportTable(NameIdentifier, reportId));
-
-            var result = (ReportTable)reportTableResult.Result;
 
             // 2) run rules:
             //  a) load all the rules in memory
@@ -186,8 +169,14 @@ namespace FinanceLoader.Common
 
                 if (appliedRules.Count == 1)
                 {
-                    if (ruleCount.ContainsKey(appliedRules[0].Id)) ruleCount[appliedRules[0].Id]++;
-                    else ruleCount[appliedRules[0].Id] = 1;
+                    if (ruleCount.ContainsKey(appliedRules[0].Id))
+                    {
+                        ruleCount[appliedRules[0].Id]++;
+                    }
+                    else
+                    {
+                        ruleCount[appliedRules[0].Id] = 1;
+                    }
                 }
                 else if (appliedRules.Count > 0)
                 {
@@ -195,11 +184,11 @@ namespace FinanceLoader.Common
                 }
 
                 //  d) aggregate updates (most of the time most transactions won't be updated)
-                batch.Add(TransactionReportTable.FromTransaction(NameIdentifier, reportId, transaction));
+                batch.Add(TransactionReportTable.FromTransaction(NameIdentifier, transaction));
                 if (batch.Count == maxBatchSize)
                 {
                     //  e) update transactions
-                    await AzureTableHelper.Insert(TransactionReportTable.TableName, batch);
+                    await AzureTableHelper.InsertOrReplace(TransactionReportTable.TableName, batch);
                     batch.Clear();
                 }
             }
@@ -209,22 +198,32 @@ namespace FinanceLoader.Common
             // save last batch
             if (batch.Count > 0)
             {
-                await AzureTableHelper.Insert(TransactionReportTable.TableName, batch);
+                await AzureTableHelper.InsertOrReplace(TransactionReportTable.TableName, batch);
             }
 
             // save rule counts
-            var ruleReports = ruleCount.Select(rc => new RuleReportTable(NameIdentifier, reportId, rc.Key) { Count = rc.Value }).ToList();
+            // ... clear out the previous rule counts
+            var oldRuleReports = await AzureTableHelper.Query<RuleReportTable>(RuleReportTable.TableName,
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal,
+                    NameIdentifier));
+            await AzureTableHelper.Delete(RuleReportTable.TableName, oldRuleReports);
+            // ... create new rule counts
+            var ruleReports = ruleCount.Select(rc => new RuleReportTable(NameIdentifier, rc.Key) { Count = rc.Value }).ToList();
             await AzureTableHelper.Insert(RuleReportTable.TableName, ruleReports);
+
+            // ... clear out the previous rule counts
+            var oldRuleConflicts = await AzureTableHelper.Query<RuleConflictReportTable>(RuleConflictReportTable.TableName,
+                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal,
+                    NameIdentifier));
+            await AzureTableHelper.Delete(RuleConflictReportTable.TableName, oldRuleConflicts);
 
             // save rule conflicts
             var ruleConflictReports = transactionConflicts.Select(tc =>
-                new RuleConflictReportTable(NameIdentifier, reportId, tc.Key)
+                new RuleConflictReportTable(NameIdentifier, tc.Key)
                 {
                     MatchedRules = JsonUtil.ToJsonString(tc.Value)
                 }).ToList();
             await AzureTableHelper.Insert(RuleConflictReportTable.TableName, ruleConflictReports);
-
-            return result.ToValue();
         }
     }
 }

@@ -11,7 +11,7 @@
         {
         }
 
-        public RuleConflictReportTable(string userId, string reportId, string transactionId) : base(userId, reportId, transactionId)
+        public RuleConflictReportTable(string userId, string transactionId) : base(userId, transactionId)
         {
         }
 

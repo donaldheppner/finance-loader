@@ -102,7 +102,6 @@
     <Compile Include="Rules\ValueRule.cs" />
     <Compile Include="Tables\AbstractReportTable.cs" />
     <Compile Include="Tables\CategoryTable.cs" />
-    <Compile Include="Tables\ReportTable.cs" />
     <Compile Include="Tables\RuleConflictReportTable.cs" />
     <Compile Include="Tables\RuleReportTable.cs" />
     <Compile Include="Tables\RuleTable.cs" />

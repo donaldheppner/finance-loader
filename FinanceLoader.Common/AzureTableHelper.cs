@@ -217,6 +217,15 @@ namespace FinanceLoader.Common
         }
 
         /// <summary>
+        /// Deletes entities in batches of 100; all must have the same partition key
+        /// </summary>
+        /// <returns>All the table results (for each entity)</returns>
+        public static async Task<List<TableResult>> Delete<T>(string tableName, List<T> entities) where T : class, ITableEntity
+        {
+            return await AbstractBatchOperation(tableName, entities, TableOperation.Delete);
+        }
+
+        /// <summary>
         /// Batches the specified operation
         /// </summary>
         /// <returns>All the table results (for each entity)</returns>

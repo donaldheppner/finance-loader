@@ -8,7 +8,7 @@ namespace FinanceLoader.Common.Tables
         public const string TableName = "TransactionReport";
 
         public TransactionReportTable() { }
-        public TransactionReportTable(string userId, string reportId, string transactionId) : base(userId, reportId, transactionId) { }
+        public TransactionReportTable(string userId, string transactionId) : base(userId, transactionId) { }
 
         public string TransactionId => RowKey;
 
@@ -24,9 +24,9 @@ namespace FinanceLoader.Common.Tables
         public string TagsOverride { get; set; }
         public string MatchedRuleId { get; set; }
 
-        public static TransactionReportTable FromTransaction(string userId, string reportId, Transaction transaction)
+        public static TransactionReportTable FromTransaction(string userId, Transaction transaction)
         {
-            return new TransactionReportTable(userId, reportId, transaction.TransactionId)
+            return new TransactionReportTable(userId, transaction.TransactionId)
             {
                 TransactionDate = transaction.TransactionDate,
                 Description = transaction.Description,

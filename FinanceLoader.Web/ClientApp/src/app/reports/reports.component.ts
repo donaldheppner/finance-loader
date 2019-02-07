@@ -8,15 +8,8 @@ import { TransactionService } from '../shared/services/transaction.service';
 import { CategoryService } from '../shared/services/category.service';
 import { Category } from '../shared/models/category';
 
-class ReportViewModel extends Report {
-  public constructor(init: Partial<ReportViewModel>) {
-    super();
-    Object.assign(this, init);
-  }
-}
-
 class ReportTransactionViewModel extends ReportTransaction {
-  isUpdateCategoryEnabled: boolean = false; 
+  isUpdateCategoryEnabled: boolean = false;
   originalCategoryOverride: string;
 
   public constructor(init: Partial<ReportTransactionViewModel>) {
@@ -44,25 +37,17 @@ class RuleConflictViewModel extends RuleConflict {
 })
 export class ReportsComponent implements OnInit {
 
-  reports: ReportViewModel[];
-  report: ReportTransaction[];
+  report: ReportTransactionViewModel[];
   conflicts: RuleConflict[]
   categories: string[];
 
-  selectedReportId: string;
   isConflictsExpanded: boolean = false;
 
   constructor(private transactionService: TransactionService, private categoryService: CategoryService, private reportService: ReportService) { }
 
   ngOnInit() {
-    this.getReports();
     this.getCategories();
-  }
-
-  getReports(): void {
-    this.reportService.getReports().subscribe(reports =>
-      this.reports = reports.map(r => new ReportViewModel(r))
-    );
+    this.getReport();
   }
 
   private getCategories() {
@@ -73,33 +58,27 @@ export class ReportsComponent implements OnInit {
     event.sort(this.report);
   }
 
-  onGetReport(reportId: string): void {
-    if (reportId) {
-      console.log(`Getting report: ${reportId}`);
+  getReport(): void {
+    console.log(`Getting report`);
 
-      this.report = []; // clear last report, if any
-      this.reportService.getReport(reportId).subscribe(transactions =>
-        transactions.map(t => this.report.push(new ReportTransactionViewModel(t)))
-      );
-
-      this.conflicts = [];  // clear last set of conflicts, if any
-      this.reportService.getReportConflicts(reportId).subscribe(conflicts =>
-        conflicts.map(c => this.conflicts.push(new RuleConflictViewModel(c)))
-      );
-    }
-  }
-
-  onDownloadReport(reportId: string): void {
-    if (reportId) {
-      this.reportService.downloadReport(reportId).subscribe();
-      console.log(`Report downloaded: ${reportId}`);
-    }
-  }
-
-  onGenerateReport(): void {
-    this.reportService.generateReport().subscribe(report =>
-      this.reports.push(report)
+    this.report = []; // clear last report, if any
+    this.reportService.getReport().subscribe(transactions =>
+      transactions.map(t => this.report.push(new ReportTransactionViewModel(t)))
     );
+
+    this.conflicts = [];  // clear last set of conflicts, if any
+    this.reportService.getReportConflicts().subscribe(conflicts =>
+      conflicts.map(c => this.conflicts.push(new RuleConflictViewModel(c)))
+    );
+  }
+
+  downloadReport(): void {
+    this.reportService.downloadReport().subscribe();
+    console.log('Report downloaded');
+  }
+
+  refreshReport(): void {
+    this.reportService.generateReport().subscribe(_ => this.getReport());
   }
 
   onUpdateCategory(transaction: ReportTransactionViewModel) {

@@ -35,36 +35,28 @@ export class ReportService {
 
   constructor(private http: HttpClient, private fileService: FileService) { }
 
-  getReports(): Observable<Report[]> {
-    console.log('Getting reports');
-    return this.http.get<Report[]>(this.url, httpOptions).pipe(
-      tap(_ => console.log('fetched reports')),
+  getReport(): Observable<ReportTransaction[]> {
+    console.log('Getting report');
+    return this.http.get<ReportTransaction[]>(this.url, httpOptions).pipe(
+      tap(_ => console.log('Fetched report')),
       catchError(this.handleError('getReports', []))
     );
   }
 
-  getReport(reportId: string): Observable<ReportTransaction[]> {
-    console.log(`Getting report: ${reportId}`);
-    return this.http.get<ReportTransaction[]>(this.url + '/' + encodeURI(reportId), httpOptions).pipe(
-      tap(_ => console.log(`fetched report: ${reportId}`)),
-      catchError(this.handleError('getReports', []))
-    );
+  downloadReport(): Observable<any> {
+    console.log('Downloading report');
+    return this.fileService.downloadFile(this.reportPath + '/csv', 'report.csv', new HttpHeaders({ 'Accept': 'text/csv' }));
   }
 
-  downloadReport(reportId: string): Observable<any> {
-    console.log(`Downloading report: ${reportId}`);
-    return this.fileService.downloadFile(this.reportPath + '/' + encodeURI(reportId) + '/csv', 'report.csv', new HttpHeaders({ 'Accept': 'text/csv' }));
-  }
-
-  getReportConflicts(reportId: string): Observable<RuleConflict[]> {
-    console.log(`Getting report conflicts for: ${reportId}`);
-    return this.http.get<RuleConflictReport>(this.url + '/' + encodeURI(reportId) + '/conflict', httpOptions)
+  getReportConflicts(): Observable<RuleConflict[]> {
+    console.log('Getting report conflicts for');
+    return this.http.get<RuleConflictReport>(this.url + '/conflict', httpOptions)
       .pipe(map(r => this.buildReportTransaction(r)));
   }
 
-  generateReport(): Observable<Report> {
-    console.log(`Generating a new report`);
-    return this.http.post<Report>(this.url, httpOptions).pipe(
+  generateReport(): Observable<any> {
+    console.log('Generating a new report');
+    return this.http.post(this.url, httpOptions).pipe(
       tap(_ => console.log('Generated report')),
       catchError(this.handleError<Report>('generateReport'))
     );

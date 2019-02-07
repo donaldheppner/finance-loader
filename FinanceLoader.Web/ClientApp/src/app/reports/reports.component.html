@@ -4,30 +4,18 @@
 <div class="row">
   <div class="col-lg-3">
     <div class="input-group">
-      <select class="form-control input-sm" [(ngModel)]="selectedReportId">
-        <option></option>
-        <option *ngFor="let report of reports" [selected]="report.id == selectedReportId" value="{{report.id}}">{{report.date}}</option>
-      </select>&nbsp;
-      <button type="button" class="btn btn-primary input-group-append" (click)="onGetReport(selectedReportId)">
-        <i class="fa fa-play"></i>
+      <button type="button" class="btn btn-primary input-group-append" (click)="refreshReport()">
+        <i class="fa fa-refresh"></i>
       </button>
-      <button type="button" class="btn btn-primary input-group-append" (click)="onDownloadReport(selectedReportId)">
+      <button type="button" class="btn btn-primary input-group-append" (click)="downloadReport()">
         <i class="fa fa-download"></i>
       </button>
-      </div>
-  </div>
-  <div class="col-lg-1">
-    <button type="button" class="btn btn-primary" (click)="onGenerateReport()">
-      Generate Report
-    </button>
+    </div>
   </div>
 </div>
 
 <hr />
 
-<ng-container *ngIf="!report">
-  <i>No report selected</i>
-</ng-container>
 <ng-container *ngIf="conflicts || report">
   <ng-container *ngIf="!conflicts">
     <i>No conflicts :)</i>
@@ -35,8 +23,10 @@
   <ng-container *ngIf="conflicts">
     <!-- conflicts -->
     <h5>Rule Conflicts ({{conflicts.length}})
-      <button input="button" class="btn default-btn" *ngIf="!isConflictsExpanded" (click)="isConflictsExpanded = true"><i class="fa fa-plus"></i></button>
-      <button input="button" class="btn default-btn" *ngIf="isConflictsExpanded" (click)="isConflictsExpanded = false"><i class="fa fa-minus"></i></button>
+      <button input="button" class="btn default-btn" *ngIf="!isConflictsExpanded" (click)="isConflictsExpanded = true"><i
+          class="fa fa-plus"></i></button>
+      <button input="button" class="btn default-btn" *ngIf="isConflictsExpanded" (click)="isConflictsExpanded = false"><i
+          class="fa fa-minus"></i></button>
     </h5>
     <table class="table table-sm table-striped" *ngIf="conflicts && isConflictsExpanded">
       <thead>
@@ -58,7 +48,9 @@
             <td>{{conflict.transaction.source}}</td>
           </tr>
           <tr>
-            <td colspan="5" style="border: thin solid"><app-rule [data]="conflict.rules" [isCategoryIncluded]="true" [isNewRuleAllowed]="false"></app-rule></td>
+            <td colspan="5" style="border: thin solid">
+              <app-rule [data]="conflict.rules" [isCategoryIncluded]="true" [isNewRuleAllowed]="false"></app-rule>
+            </td>
           </tr>
         </ng-container>
       </tbody>
@@ -87,32 +79,32 @@
         <td>{{txn.credit | currency:'USD'}}</td>
         <td>{{txn.source}}</td>
         <td>
-        <ng-container *ngIf="!txn.isUpdateCategoryEnabled">
+          <ng-container *ngIf="!txn.isUpdateCategoryEnabled">
             <ng-container *ngIf="txn.categoryOverride">
-                {{txn.categoryOverride}}&nbsp;
-                <span class="text-muted">({{txn.category}})</span>
-              </ng-container>
-              <ng-container *ngIf="!txn.categoryOverride">
-                {{txn.category}}
-              </ng-container>
-          <button type="button" class="btn btn-default py-0 px-1" (click)="txn.isUpdateCategoryEnabled = true">
-            <i class="fa fa-pencil"></i>
-          </button>
-        </ng-container>
-        <ng-container *ngIf="txn.isUpdateCategoryEnabled">
-          {{txn.category}}
-          <select class="form-control input-sm" [(ngModel)]="txn.categoryOverride">
-            <option></option>
-            <option *ngFor="let cat of categories" [selected]="cat == txn.categoryOverride" value="{{cat}}">{{cat}}</option>
-          </select>&nbsp;
-          <button type="button" class="btn btn-default py-0 px-1" (click)="onUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
-            <i class="fa fa-check"></i>
-          </button>
-          <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
-            <i class="fa fa-times"></i>
-          </button>
-        </ng-container>
-      </td>
+              {{txn.categoryOverride}}&nbsp;
+              <span class="text-muted">({{txn.category}})</span>
+            </ng-container>
+            <ng-container *ngIf="!txn.categoryOverride">
+              {{txn.category}}
+            </ng-container>
+            <button type="button" class="btn btn-default py-0 px-1" (click)="txn.isUpdateCategoryEnabled = true">
+              <i class="fa fa-pencil"></i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="txn.isUpdateCategoryEnabled">
+            {{txn.category}}
+            <select class="form-control input-sm" [(ngModel)]="txn.categoryOverride">
+              <option></option>
+              <option *ngFor="let cat of categories" [selected]="cat == txn.categoryOverride" value="{{cat}}">{{cat}}</option>
+            </select>&nbsp;
+            <button type="button" class="btn btn-default py-0 px-1" (click)="onUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
+              <i class="fa fa-check"></i>
+            </button>
+            <button type="button" class="btn btn-default py-0 px-1" (click)="onCancelUpdateCategory(txn);txn.isUpdateCategoryEnabled = false">
+              <i class="fa fa-times"></i>
+            </button>
+          </ng-container>
+        </td>
         <td>
         </td>
         <td>

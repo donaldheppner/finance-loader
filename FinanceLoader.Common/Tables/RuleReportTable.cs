@@ -7,7 +7,9 @@
     {
         public const string TableName = "RuleReport";
 
-        public RuleReportTable(string userId, string reportId, string ruleId) : base(userId, reportId, ruleId) { }
+        public RuleReportTable() { }
+
+        public RuleReportTable(string userId, string ruleId) : base(userId, ruleId) { }
 
         public string RuleId => RowKey;
 

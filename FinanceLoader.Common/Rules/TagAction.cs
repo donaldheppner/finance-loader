@@ -9,7 +9,7 @@ namespace FinanceLoader.Common.Rules
 
         public TagAction(params string[] tags)
         {
-            _tags = tags;
+            _tags = tags.Select(t => t.ToLowerInvariant()).ToArray();
         }
 
         public void ApplyAction(Transaction transaction)

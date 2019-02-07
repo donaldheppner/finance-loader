@@ -1,4 +1,5 @@
-﻿using FinanceLoader.Common.Values;
+﻿using System.Linq;
+using FinanceLoader.Common.Values;
 using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Common.Tables
@@ -17,7 +18,7 @@ namespace FinanceLoader.Common.Tables
         public TransactionOverrideTable(string partitionKey, string rowKey, string categoryOverride, string[] tagsOverride) : base(partitionKey, rowKey)
         {
             CategoryOverride = categoryOverride;
-            TagsOverride = JsonUtil.ToJsonString(tagsOverride);
+            TagsOverride = JsonUtil.ToJsonString(tagsOverride.Select(t=>t.ToLowerInvariant()));
         }
 
         public string CategoryOverride { get; set; }
@@ -76,7 +77,7 @@ namespace FinanceLoader.Common.Tables
                 Balance = (double?)value.Balance,
                 Source = value.Source,
                 CategoryOverride = value.CategoryOverride,
-                TagsOverride = JsonUtil.ToJsonString(value.TagsOverride),
+                TagsOverride = JsonUtil.ToJsonString(value.TagsOverride.Select(t=>t.ToLowerInvariant())),
                 Raw = value.Raw
             };
         }

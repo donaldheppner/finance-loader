@@ -52,17 +52,17 @@ export class TransactionsComponent implements OnInit {
     this.getCategories();
   }
 
-  private padStart(length:number, number:number):string {
-    return number.toString().padStart(length, '0');
-  }
-
   private getTransactions() {
+    var ps = (length:number, number:number):string => {
+      return number.toString().padStart(length, '0');
+    }
+  
     var condition = new QueryCondition();
     condition.field = QueryFields.TransactionDate;
     condition.operator = QueryOperators.Gt;
     var date = new Date();
     date.setFullYear(date.getFullYear() - 1);
-    condition.value = `${date.getFullYear()}${this.padStart(2, date.getMonth() + 1)}${this.padStart(2, date.getDate())}`
+    condition.value = `${date.getFullYear()}${ps(2, date.getMonth() + 1)}${ps(2, date.getDate())}`;
 
     this.transactionService.queryTransactions([condition]).subscribe(
       (transactions: Transaction[]) => {

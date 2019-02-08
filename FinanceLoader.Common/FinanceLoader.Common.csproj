@@ -71,6 +71,7 @@
     <Compile Include="AzureTableHelper.cs" />
     <Compile Include="CategoryOperations.cs" />
     <Compile Include="ConcatenatedStream.cs" />
+    <Compile Include="Condition.cs" />
     <Compile Include="CsvUtil.cs" />
     <Compile Include="ILog.cs" />
     <Compile Include="JsonUtil.cs" />

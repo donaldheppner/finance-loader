@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ReportService } from '../shared/services/report.service';
-import { Report } from '../shared/models/report';
 import { ReportTransaction } from '../shared/models/reportTransaction';
 import { RuleConflict } from '../shared/models/ruleConflict';
 import { ColumnSortedEvent } from '../shared/services/sortable-column.service';
 import { TransactionService } from '../shared/services/transaction.service';
 import { CategoryService } from '../shared/services/category.service';
 import { Category } from '../shared/models/category';
+import { QueryCondition, QueryFields, QueryOperators } from '../shared/models/queryCondition';
 
 class ReportTransactionViewModel extends ReportTransaction {
   isUpdateCategoryEnabled: boolean = false;
@@ -40,10 +40,13 @@ export class ReportsComponent implements OnInit {
   report: ReportTransactionViewModel[];
   conflicts: RuleConflict[]
   categories: string[];
+  queryConditions: QueryCondition[];
 
   isConflictsExpanded: boolean = false;
 
-  constructor(private transactionService: TransactionService, private categoryService: CategoryService, private reportService: ReportService) { }
+  constructor(private transactionService: TransactionService, private categoryService: CategoryService, private reportService: ReportService) {
+    this.queryConditions = [];    
+  }
 
   ngOnInit() {
     this.getCategories();
@@ -59,12 +62,25 @@ export class ReportsComponent implements OnInit {
   }
 
   getReport(): void {
+    var ps = (length:number, number:number):string => {
+      return number.toString().padStart(length, '0');
+    };
+
     console.log(`Getting report`);
 
     this.report = []; // clear last report, if any
-    this.reportService.getReport().subscribe(transactions =>
-      transactions.map(t => this.report.push(new ReportTransactionViewModel(t)))
-    );
+
+    var condition = new QueryCondition();
+    condition.field = QueryFields.TransactionDate;
+    condition.operator = QueryOperators.Gt;
+    var date = new Date();
+    date.setFullYear(date.getFullYear() - 1);
+    condition.value = `${date.getFullYear()}${ps(2, date.getMonth() + 1)}${ps(2, date.getDate())}`
+
+    this.reportService.queryTransactions([condition]).subscribe(transactions => {
+      transactions.map(t => this.report.push(new ReportTransactionViewModel(t)));
+      console.log('Transaction reports fetched');
+    });
 
     this.conflicts = [];  // clear last set of conflicts, if any
     this.reportService.getReportConflicts().subscribe(conflicts =>
@@ -87,5 +103,15 @@ export class ReportsComponent implements OnInit {
 
   onCancelUpdateCategory(transaction: ReportTransactionViewModel) {
     transaction.categoryOverride = transaction.originalCategoryOverride;
+  }
+
+  search() {
+    this.report = [];
+
+    this.reportService.queryTransactions(this.queryConditions).subscribe(
+      (transactions: ReportTransaction[]) => {
+        transactions.map(t => this.report.push(new ReportTransactionViewModel(t)));
+        console.log('Transaction report query complete');
+      });
   }
 }

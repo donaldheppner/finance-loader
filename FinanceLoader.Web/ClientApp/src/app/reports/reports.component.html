@@ -16,6 +16,9 @@
 
 <hr />
 
+<app-transaction-query [queryConditions]="queryConditions"></app-transaction-query>
+<button type="button" class="btn btn-primary py-0 px-1" (click)="search()"><i class="fa fa-search"></i> Search</button>
+
 <ng-container *ngIf="conflicts || report">
   <ng-container *ngIf="!conflicts">
     <i>No conflicts :)</i>

@@ -31,6 +31,27 @@ namespace FinanceLoader.Common
             return reportTransactions.Select(r => r.ToValue());
         }
 
+        public async Task<IEnumerable<TransactionReportValue>> QueryReport(string queryString)
+        {
+            _log.Info("Querying report transactions");
+
+            var query = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+
+            var conditions = Condition.CreateConditions(queryString);
+            var builtInConditions = Condition.CreateBuildInCondition(conditions);
+
+            // aggregate built-in conditions, if any, with the existing query
+            query = builtInConditions == null ? query : AzureTableHelper.AggregateCondition(TableOperators.And, query, builtInConditions);
+
+            // run the query
+            var records = await AzureTableHelper.Query<TransactionReportTable>(TransactionReportTable.TableName, query);
+            var values = records.Select(r => r.ToValue()).ToList();
+
+            Condition.FilterRecords(conditions, values);
+
+            return values;
+        }
+
         public async Task<string> DownloadReport()
         {
             _log.Info($"Downloading the report");

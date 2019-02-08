@@ -10,6 +10,7 @@ import { Transaction } from '../models/transaction';
 import { Rule } from '../models/rule';
 import { RuleConflict } from '../models/ruleConflict';
 import { FileService } from './file.service';
+import { QueryCondition } from '../models/queryCondition';
 
 const httpOptions = {
   headers: new HttpHeaders({ 'Content-Type': 'application/json' })
@@ -62,6 +63,16 @@ export class ReportService {
     );
   }
 
+  queryTransactions(queryConditions: QueryCondition[]): Observable<ReportTransaction[]> {
+    console.log('Getting tranasction reports for query conditions');
+    var condition = QueryCondition.aggregateConditions(queryConditions);
+
+    return this.http.get<ReportTransaction[]>(this.url + '?query=' + condition).pipe(
+      tap(_ => console.log(`fetched transaction reports for query: ${condition}`)),
+      catchError(this.handleError('queryTransactions', []))
+    );
+  }  
+  
   private buildReportTransaction(report: RuleConflictReport): RuleConflict[] {
     // extract the rules into a dictionary (id, rule)
     let rules: { [id: string]: Rule } = {};

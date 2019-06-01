@@ -76,6 +76,7 @@
     <Compile Include="ILog.cs" />
     <Compile Include="JsonUtil.cs" />
     <Compile Include="Parser\AggregateCsvParser.cs" />
+    <Compile Include="Parser\Csv\AllyBankParser.cs" />
     <Compile Include="Parser\Csv\CapitalOneCreditCardParser.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardParserFiveColumn.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardParserSevenColumn.cs" />

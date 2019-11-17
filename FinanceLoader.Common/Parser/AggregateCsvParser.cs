@@ -46,21 +46,16 @@ namespace FinanceLoader.Common.Parser
             var lineTwo = reader.ReadLine();
 
             var parser = CsvParserFactory.GetParser(lineOne, lineTwo);
-            // TODO: Just write this to the poison queue
             if (parser == null)
             {
                 transactions = null;
                 return false;
             }
-
-            transactions = Parse(reader, lineOne, lineTwo);
-
-            return true;
-        }
-
-        public bool IsMatch(string filename)
-        {
-            return filename.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
+            else
+            {
+                transactions = Parse(reader, lineOne, lineTwo);
+                return true;
+            }
         }
     }
 }

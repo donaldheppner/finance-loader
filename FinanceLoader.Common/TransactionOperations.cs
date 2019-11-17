@@ -102,29 +102,47 @@ namespace FinanceLoader.Common
             _log.Info("Transactions loaded");
         }
 
-        public async Task LoadTransactions(string userId, string blobName, string originalFileName)
+        public async Task<bool> LoadTransactions(string userId, string blobName, string originalFileName)
         {
+            bool result;
             _log.Info($"Loading transactions for: {userId} from {blobName}, originally {originalFileName}");
-
-            var parser = ParserFactory.GetParser(originalFileName);
-
-            _log.Info($"Retreieved a parser for {blobName}: {parser.GetType().Name}");
 
             using (var stream = new MemoryStream())
             {
                 _log.Verbose($"Downloading blob: {blobName} to stream");
 
                 await AzureBlockBlobHelper.DownloadToStream(stream, ResourceNames.TransactionsContainer, blobName);
-                stream.Position = 0;
 
                 _log.Info($"Downloaded blob: {blobName} to stream");
 
-                parser.TryParse(stream, out var transactions);
+                if (ParserFactory.TryParse(stream, out var transactions))
+                {
+                    _log.Verbose($"Parsed transactions for blob: {blobName}");
+                    await LoadTransactions(userId, transactions);
 
-                _log.Verbose($"Parsed transactions for blob: {blobName}");
+                    result = true;
+                }
+                else
+                {
+                    _log.Info($"Could not find parser for blob: {blobName}, saving as unsupported transaction blob");
 
-                await LoadTransactions(userId, transactions);
+                    // the file format is NOT supported, write the blob to the transactionsUnsupported collection
+                    await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, stream);
+
+                    _log.Info($"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
+
+                    // record the blob reference in the unsupported table
+                    var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
+                        new TransactionFileTable(NameIdentifier, blobName,
+                            originalFileName));
+
+                    _log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
+
+                    result = false;
+                }
             }
+
+            return result;
         }
 
         public async Task<List<TransactionValue>> FindMatchingTransactions(RuleValue rule)
@@ -154,57 +172,27 @@ namespace FinanceLoader.Common
         /// <summary>
         /// Determines if we have a parser for this file, returns true if a parser was found for the file, otherwise false
         /// </summary>
-        public async Task<bool> SaveTransactionFile(Stream stream, string originalFileName)
+        public async Task SaveTransactionFile(Stream stream, string originalFileName)
         {
-            bool result;
+            // the file format is supported, write the blob to the transactions collection
+            var blobName = Guid.NewGuid().ToString("N");
+            await WriteBlob(ResourceNames.TransactionsContainer, blobName, stream);
 
-            if (ParserFactory.HasParser(originalFileName))
-            {
-                // the file format is supported, write the blob to the transactions collection
-                var blobName = Guid.NewGuid().ToString("N");
-                await WriteBlob(ResourceNames.TransactionsContainer, blobName, stream);
+            _log.Info($"Transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
 
-                _log.Info(
-                    $"Validated transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
+            // record the blob reference in a table
+            var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
+                new TransactionFileTable(NameIdentifier, blobName,
+                    originalFileName));
 
-                // record the blob reference in a table
-                var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
-                    new TransactionFileTable(NameIdentifier, blobName,
-                        originalFileName));
+            _log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
 
-                _log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
+            // queue a message
+            await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
+                JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
+                    blobName, originalFileName)));
 
-                // queue a message
-                await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
-                    JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
-                        blobName, originalFileName)));
-
-                _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
-
-                result = true;
-            }
-            else
-            {
-                _log.Warning("Format not supported");
-
-                // the file format is NOT supported, write the blob to the transactionsUnsupported collection
-                var blobName = Guid.NewGuid().ToString("N");
-                await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, stream);
-
-                _log.Info(
-                    $"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
-
-                // record the blob reference in the unsupported table
-                var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
-                    new TransactionFileTable(NameIdentifier, blobName,
-                        originalFileName));
-
-                _log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
-
-                result = false;
-            }
-
-            return result;
+            _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
         }
 
         private async Task WriteBlob(string containerName, string blobName, Stream stream)

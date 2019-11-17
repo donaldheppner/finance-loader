@@ -125,11 +125,6 @@ namespace FinanceLoader.Console.ChasePdf
 
             return result;
         }
-
-        public bool IsMatch(string filename)
-        {
-            return filename.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
-        }
     }
 
     class Program

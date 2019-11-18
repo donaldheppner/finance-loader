@@ -86,6 +86,7 @@
     <Compile Include="Parser\Csv\CsvParserFactory.cs" />
     <Compile Include="Parser\IParser.cs" />
     <Compile Include="Parser\ParserFactory.cs" />
+    <Compile Include="Parser\RevolutParser.cs" />
     <Compile Include="Parser\TransactionParser.cs" />
     <Compile Include="Parser\ParserUtil.cs" />
     <Compile Include="Parser\Csv\PncExportParser.cs" />

@@ -7,8 +7,10 @@ using FinanceLoader.Common.Values;
 
 namespace FinanceLoader.Common.Parser
 {
-    class RevolutParser : IParser
+    internal class RevolutParser : IParser
     {
+        private const string Source = "Revolut";
+
         private bool MatchFormat(string lineOne)
         {
             return lineOne.Equals("Completed Date ; Description ; Paid Out (USD) ; Paid In (USD) ; Exchange Out; Exchange In; Balance (USD); Category; Notes");
@@ -30,6 +32,7 @@ namespace FinanceLoader.Common.Parser
                 var transaction = new TransactionValue()
                 {
                     TransactionDate = ParserUtil.GetDate(DateTime.ParseExact(row[0], @"MM/dd/yyyy", CultureInfo.InvariantCulture)),
+                    Source = Source,
                     Description = row[1],
                     Debit = string.IsNullOrEmpty(row[2]) ? (decimal?)null : decimal.Parse(row[2]),
                     Credit = string.IsNullOrEmpty(row[3]) ? (decimal?)null : decimal.Parse(row[3]),

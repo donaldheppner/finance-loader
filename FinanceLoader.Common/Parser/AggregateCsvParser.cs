@@ -6,7 +6,7 @@ using System.IO;
 
 namespace FinanceLoader.Common.Parser
 {
-    class AggregateCsvParser : IParser
+    internal class AggregateCsvParser : IParser
     {
         private IEnumerable<TransactionValue> Parse(StreamReader reader, string lineOne, string lineTwo)
         {

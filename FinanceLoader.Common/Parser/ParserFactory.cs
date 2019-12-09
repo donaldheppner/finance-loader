@@ -5,7 +5,7 @@ using System.IO;
 
 namespace FinanceLoader.Common.Parser
 {
-    static class ParserFactory
+    internal static class ParserFactory
     {
         private static readonly IParser[] Parsers =
         {

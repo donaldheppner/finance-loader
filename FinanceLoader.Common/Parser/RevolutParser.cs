@@ -31,7 +31,7 @@ namespace FinanceLoader.Common.Parser
                 var row = line.Split(';').Select(_ => _.Trim()).ToArray();
                 var transaction = new TransactionValue()
                 {
-                    TransactionDate = ParserUtil.GetDate(DateTime.ParseExact(row[0], @"MM/dd/yyyy", CultureInfo.InvariantCulture)),
+                    TransactionDate = ParserUtil.GetDate(DateTime.ParseExact(row[0], @"MMM dd, yyyy", CultureInfo.InvariantCulture)),
                     Source = Source,
                     Description = row[1],
                     Debit = string.IsNullOrEmpty(row[2]) ? (decimal?)null : decimal.Parse(row[2]),

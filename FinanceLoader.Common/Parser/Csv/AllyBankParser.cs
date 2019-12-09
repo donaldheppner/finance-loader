@@ -25,7 +25,7 @@ namespace FinanceLoader.Common.Parser.Csv
             // 2019-05-22,05:26:58,9400.00,Deposit,Requested transfer from DONALD HEPPNER Ally Bank Transfer
             var row = CsvUtil.ParseLine(line);
 
-            var transactionDate = DateTime.ParseExact(row[0], "yyyyy-MM-dd", CultureInfo.InvariantCulture);
+            var transactionDate = DateTime.ParseExact(row[0], "yyyy-MM-dd", CultureInfo.InvariantCulture);
             var amount = decimal.Parse(row[2]);
             var type = row[3];
 

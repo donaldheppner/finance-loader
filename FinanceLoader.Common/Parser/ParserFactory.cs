@@ -10,7 +10,8 @@ namespace FinanceLoader.Common.Parser
         private static readonly IParser[] Parsers =
         {
             new AggregateCsvParser(),
-            new TransactionParser()
+            new TransactionParser(),
+            new RevolutParser()
         };
 
         /// <summary>

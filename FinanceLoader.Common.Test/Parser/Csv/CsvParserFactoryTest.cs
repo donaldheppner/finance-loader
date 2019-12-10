@@ -13,5 +13,11 @@ namespace FinanceLoader.Common.Test.Parser.Csv
         {
             CsvParserFactory.GetParser(AmericanExpressParserTest.CreditLine, AmericanExpressParserTest.DebitLine).Should().BeOfType<AmericanExpressParser>();
         }
+
+        [TestMethod]
+        public void GetParser_AllyBankParser_Returned()
+        {
+            CsvParserFactory.GetParser(AllyBankParserTest.HeaderLine, AmericanExpressParserTest.CreditLine).Should().BeOfType<AllyBankParser>();
+        }
     }
 }

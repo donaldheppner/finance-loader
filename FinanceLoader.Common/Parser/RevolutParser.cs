@@ -16,7 +16,7 @@ namespace FinanceLoader.Common.Parser
             return lineOne.Equals("Completed Date ; Description ; Paid Out (USD) ; Paid In (USD) ; Exchange Out; Exchange In; Balance (USD); Category; Notes");
         }
 
-        private IEnumerable<TransactionValue> Parse(StreamReader reader, string lineOne)
+        private static IEnumerable<TransactionValue> Parse(StreamReader reader)
         {
             // ignore lineOne, the header line
 
@@ -53,7 +53,7 @@ namespace FinanceLoader.Common.Parser
 
             if(MatchFormat(lineOne))
             {
-                transactions = Parse(reader, lineOne);
+                transactions = Parse(reader);
                 return true;
             }
             else

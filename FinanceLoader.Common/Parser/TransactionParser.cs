@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System.IO;
 using FinanceLoader.Common.Values;
 using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
 
 namespace FinanceLoader.Common.Parser
 {

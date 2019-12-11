@@ -174,14 +174,8 @@ namespace FinanceLoader.Functions
 
                         using (var stream = await file.ReadAsStreamAsync())
                         {
-                            if (await new TransactionOperations(new TraceWriterLog(log)).SaveTransactionFile(stream, fileName))
-                            {
-                                result = CreateResponse(req, HttpStatusCode.Accepted);
-                            }
-                            else
-                            {
-                                result = CreateResponse(req, HttpStatusCode.BadRequest, "Format not supported");
-                            }
+                            await new TransactionOperations(new TraceWriterLog(log)).SaveTransactionFile(stream, fileName);
+                            result = CreateResponse(req, HttpStatusCode.Accepted);
                         }
                     }
                 }

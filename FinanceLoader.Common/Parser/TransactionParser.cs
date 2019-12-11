@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System.IO;
 using FinanceLoader.Common.Values;
 using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
 
 namespace FinanceLoader.Common.Parser
 {
@@ -11,25 +10,19 @@ namespace FinanceLoader.Common.Parser
         public bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)
         {
             var serializer = JsonSerializer.Create();
-            using (var textReader = new StreamReader(data))
-            using (var jsonReader = new JsonTextReader(textReader))
-            {
-                try
-                {
-                    transactions = serializer.Deserialize<List<TransactionValue>>(jsonReader);
-                    return true;
-                }
-                catch (JsonException)
-                {
-                    transactions = null;
-                    return false;
-                }
-            }
-        }
+            var textReader = new StreamReader(data);
+            var jsonReader = new JsonTextReader(textReader);
 
-        public bool IsMatch(string filename)
-        {
-            return filename.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                transactions = serializer.Deserialize<List<TransactionValue>>(jsonReader);
+                return true;
+            }
+            catch (JsonException)
+            {
+                transactions = null;
+                return false;
+            }
         }
     }
 }

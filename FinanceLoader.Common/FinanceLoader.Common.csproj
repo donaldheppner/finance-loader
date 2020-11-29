@@ -79,6 +79,7 @@
     <Compile Include="Parser\Csv\AllyBankParser.cs" />
     <Compile Include="Parser\Csv\CapitalOneCreditCardParser.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardParserFiveColumn.cs" />
+    <Compile Include="Parser\Csv\ChaseCreditCardParserSevenColumn2.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardParserSevenColumn.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardPigParser.cs" />
     <Compile Include="Parser\Csv\ICsvParser.cs" />

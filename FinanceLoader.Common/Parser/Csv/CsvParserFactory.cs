@@ -10,6 +10,7 @@ namespace FinanceLoader.Common.Parser.Csv
             new TdCreditCardParser(),
             new WellsFargoParser(),
             new CapitalOneCreditCardParser(),
+            new ChaseCreditCardParserSevenColumn2(),
             new ChaseCreditCardParserSevenColumn(),
             new ChaseCreditCardParserFiveColumn(),
             new ChaseCreditCardPigParser(),

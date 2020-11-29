@@ -77,6 +77,7 @@
     <Compile Include="JsonUtil.cs" />
     <Compile Include="Parser\AggregateCsvParser.cs" />
     <Compile Include="Parser\Csv\AllyBankParser.cs" />
+    <Compile Include="Parser\Csv\AmericanExpressParser.cs" />
     <Compile Include="Parser\Csv\CapitalOneCreditCardParser.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardParserFiveColumn.cs" />
     <Compile Include="Parser\Csv\ChaseCreditCardParserSevenColumn2.cs" />
@@ -87,6 +88,7 @@
     <Compile Include="Parser\Csv\CsvParserFactory.cs" />
     <Compile Include="Parser\IParser.cs" />
     <Compile Include="Parser\ParserFactory.cs" />
+    <Compile Include="Parser\RevolutParser.cs" />
     <Compile Include="Parser\TransactionParser.cs" />
     <Compile Include="Parser\ParserUtil.cs" />
     <Compile Include="Parser\Csv\PncExportParser.cs" />

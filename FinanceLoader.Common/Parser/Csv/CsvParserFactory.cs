@@ -14,6 +14,8 @@ namespace FinanceLoader.Common.Parser.Csv
             new ChaseCreditCardParserSevenColumn(),
             new ChaseCreditCardParserFiveColumn(),
             new ChaseCreditCardPigParser(),
+            new AmericanExpressParser(),
+            new AllyBankParser(),
             new LegacyDatabaseParser()
         };
 

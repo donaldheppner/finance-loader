@@ -1,61 +1,42 @@
-﻿using System;
+﻿using FinanceLoader.Common.Values;
+using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace FinanceLoader.Common.Parser
 {
-    static class ParserFactory
+    internal static class ParserFactory
     {
         private static readonly IParser[] Parsers =
         {
             new AggregateCsvParser(),
-            new TransactionParser()
+            new TransactionParser(),
+            new RevolutParser()
         };
 
         /// <summary>
-        /// Returns a parser if one is found, otherwise <c>null</c>. Throws an exception if multiple parsers are matched.
+        /// Tries to parse a stream using any available parser
         /// </summary>
-        /// <param name="filename">Match is based on filename (at this point)</param>
-        /// <returns>A parser, or <c>null</c>.</returns>
-        public static bool HasParser(string filename)
+        /// <param name="data">A stream that supports setting position to 0</param>
+        public static bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)
         {
             var result = false;
+            transactions = null;
+
             foreach (var source in Parsers)
             {
-                if (source.IsMatch(filename))
+                data.Position = 0;
+                if (source.TryParse(data, out var t))
                 {
-                    if (!result)
-                    {
-                        result = true;
-                    }
-                    else
-                    {
-                        throw new InvalidOperationException("Data matches multiple parsers");
-                    }
-                }
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Returns a parser if one is found, otherwise <c>null</c>. Throws an exception if multiple parsers are matched.
-        /// </summary>
-        /// <param name="filename">Match is based on filename (at this point)</param>
-        /// <returns>A parser, or <c>null</c>.</returns>
-        public static IParser GetParser(string filename)
-        {
-            IParser result = null;
-            foreach (var source in Parsers)
-            {
-                if (source.IsMatch(filename))
-                {
-                    if (result == null)
-                    {
-                        result = source;
-                    }
-                    else
+                    // since we are trying to parse with all the available parsers, declaring t instead of assigning
+                    // ... transactions directly keeps transactions from being overwritten if the parsing attempt fails
+                    if (result)
                     {
                         throw new Exception("Data matches multiple parsers");
                     }
+
+                    transactions = t;
+                    result = true;
                 }
             }
 

@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Tests (Common.Test)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/FinanceLoader.Common.Test/bin/Debug/net8.0/FinanceLoader.Common.Test.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/FinanceLoader.Common.Test",
+      "stopAtEntry": false,
+      "console": "internalConsole"
+    }
+  ]
+}

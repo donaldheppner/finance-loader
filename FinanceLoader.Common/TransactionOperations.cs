@@ -1,8 +1,7 @@
-﻿using FinanceLoader.Common.Parser;
+using FinanceLoader.Common.Parser;
 using FinanceLoader.Common.Rules;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -27,13 +26,15 @@ namespace FinanceLoader.Common
         {
             _log.Info("Querying transactions");
 
-            var query = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            var query = AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
 
             var conditions = Condition.CreateConditions(queryString);
             var builtInConditions = Condition.CreateBuildInCondition(conditions);
 
             // aggregate built-in conditions, if any, with the existing query
-            query = builtInConditions == null ? query : AzureTableHelper.AggregateCondition(TableOperators.And, query, builtInConditions);
+            query = builtInConditions == null
+                ? query
+                : AzureTableHelper.AggregateCondition(AzureTableHelper.TableOperators.And, query, builtInConditions);
 
             // run the query
             var records = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, query);
@@ -50,7 +51,7 @@ namespace FinanceLoader.Common
         {
             _log.Info("Reading transactions");
 
-            var userCondition = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            var userCondition = AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
             var result = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, userCondition);
 
             return result.Select(r => r.ToValue());
@@ -93,9 +94,9 @@ namespace FinanceLoader.Common
                         }
                     } while (transactionsToLoad.Count < loadBatchSize && enumerator.MoveNext());
 
-                    var tableResults = await AzureTableHelper.InsertOrMerge(TransactionTable.TableName,
+                    var responses = await AzureTableHelper.InsertOrMerge(TransactionTable.TableName,
                         transactionsToLoad.Select(t => TransactionTable.FromValue(userId, t)).ToList());
-                    _log.Info($"{tableResults.Count} results received for {transactionsToLoad.Count} transactions");
+                    _log.Info($"{responses.Count} results received for {transactionsToLoad.Count} transactions");
                 }
             }
 
@@ -129,14 +130,13 @@ namespace FinanceLoader.Common
                     // the file format is NOT supported, write the blob to the transactionsUnsupported collection
                     await WriteBlob(ResourceNames.TransactionsUnsupportedContainer, blobName, stream);
 
-                    _log.Info($"Unsupported transaction blob uploded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
+                    _log.Info($"Unsupported transaction blob uploaded: {ResourceNames.TransactionsUnsupportedContainer}/{blobName}");
 
                     // record the blob reference in the unsupported table
-                    var tableResult = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
-                        new TransactionFileTable(NameIdentifier, blobName,
-                            originalFileName));
+                    var response = await AzureTableHelper.Insert(TransactionFileUnsupportedTable.TableName,
+                        new TransactionFileTable(NameIdentifier, blobName, originalFileName));
 
-                    _log.Info($"Recorded uploaded unsupported transaction file: {tableResult.HttpStatusCode}");
+                    _log.Info($"Recorded uploaded unsupported transaction file: {response.Status}");
 
                     result = false;
                 }
@@ -151,12 +151,11 @@ namespace FinanceLoader.Common
             var transactionRule = TransactionRule.FromValue(rule);
 
             var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
 
-            var enumerator = await transactionRows.GetAsyncEnumeratorAsync();
-            while (await enumerator.MoveNextAsync())
+            await foreach (var row in transactionRows)
             {
-                var transactionValue = enumerator.Current.ToValue();
+                var transactionValue = row.ToValue();
                 if (transactionRule.IsMatch(Transaction.FromValue(transactionValue)))
                 {
                     matchingTransactions.Add(transactionValue);
@@ -178,21 +177,19 @@ namespace FinanceLoader.Common
             var blobName = Guid.NewGuid().ToString("N");
             await WriteBlob(ResourceNames.TransactionsContainer, blobName, stream);
 
-            _log.Info($"Transaction blob uploded: {ResourceNames.TransactionsContainer}/{blobName}");
+            _log.Info($"Transaction blob uploaded: {ResourceNames.TransactionsContainer}/{blobName}");
 
             // record the blob reference in a table
-            var tableResult = await AzureTableHelper.Insert(TransactionFileTable.TableName,
-                new TransactionFileTable(NameIdentifier, blobName,
-                    originalFileName));
+            var response = await AzureTableHelper.Insert(TransactionFileTable.TableName,
+                new TransactionFileTable(NameIdentifier, blobName, originalFileName));
 
-            _log.Info($"Recorded uploaded transaction file: {tableResult.HttpStatusCode}");
+            _log.Info($"Recorded uploaded transaction file: {response.Status}");
 
             // queue a message
             await AzureQueueStorageHelper.QueueMessage(ResourceNames.TransactionFilesQueue,
-                JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier,
-                    blobName, originalFileName)));
+                JsonUtil.ToJsonString(new TransactionFileMessageValue(NameIdentifier, blobName, originalFileName)));
 
-            _log.Info($"Queued message to process transaction: {tableResult.HttpStatusCode}");
+            _log.Info($"Queued message to process transaction: {response.Status}");
         }
 
         private async Task WriteBlob(string containerName, string blobName, Stream stream)

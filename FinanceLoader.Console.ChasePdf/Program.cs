@@ -6,8 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
-using TikaOnDotNet.TextExtraction;
+using UglyToad.PdfPig;
 
 namespace FinanceLoader.Console.ChasePdf
 {
@@ -99,11 +100,15 @@ namespace FinanceLoader.Console.ChasePdf
     {
         private static string ExtractTextFromPdf(Stream data)
         {
-            using (var memoryStream = new MemoryStream())
+            var sb = new StringBuilder();
+            using (var pdf = PdfDocument.Open(data))
             {
-                data.CopyTo(memoryStream);
-                return new TextExtractor().Extract(memoryStream.ToArray()).Text;
+                foreach (var page in pdf.GetPages())
+                {
+                    sb.AppendLine(page.Text);
+                }
             }
+            return sb.ToString();
         }
 
         public bool TryParse(Stream data, out IEnumerable<TransactionValue> transactions)

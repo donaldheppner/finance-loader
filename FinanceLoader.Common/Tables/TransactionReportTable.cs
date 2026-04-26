@@ -1,4 +1,4 @@
-﻿using FinanceLoader.Common.Rules;
+using FinanceLoader.Common.Rules;
 using FinanceLoader.Common.Values;
 
 namespace FinanceLoader.Common.Tables

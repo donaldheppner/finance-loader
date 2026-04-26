@@ -2,6 +2,38 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Web (debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/FinanceLoader.Web/bin/Debug/net8.0/FinanceLoader.Web.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/FinanceLoader.Web",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    },
+    {
+      "name": "Web + Functions (Functions starts in background)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "func-host-start",
+      "program": "${workspaceFolder}/FinanceLoader.Web/bin/Debug/net8.0/FinanceLoader.Web.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/FinanceLoader.Web",
+      "stopAtEntry": false,
+      "console": "internalConsole",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      },
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    },
+    {
       "name": "Debug Tests (Common.Test)",
       "type": "coreclr",
       "request": "launch",

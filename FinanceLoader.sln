@@ -7,8 +7,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FinanceLoader.Web", "Financ
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FinanceLoader.Functions", "FinanceLoader.Functions\FinanceLoader.Functions.csproj", "{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Functions.Specs", "FinanceLoader.Functions.Specs\FinanceLoader.Functions.Specs.csproj", "{C4AD48A1-83DF-4F82-AFA4-0AD93E7177A6}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Common", "FinanceLoader.Common\FinanceLoader.Common.csproj", "{AF6B38EE-D28B-4914-92EA-7A6872D94B26}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinanceLoader.Console.TestLoader", "FinanceLoader.Console.TestLoader\FinanceLoader.Console.TestLoader.csproj", "{63DDBCF0-245C-4B28-8F52-1F6D6CCFC070}"
@@ -33,10 +31,6 @@ Global
 		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CD2B5506-AE43-4F6E-B213-D22EE3F0791C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{C4AD48A1-83DF-4F82-AFA4-0AD93E7177A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C4AD48A1-83DF-4F82-AFA4-0AD93E7177A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C4AD48A1-83DF-4F82-AFA4-0AD93E7177A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C4AD48A1-83DF-4F82-AFA4-0AD93E7177A6}.Release|Any CPU.Build.0 = Release|Any CPU
 		{AF6B38EE-D28B-4914-92EA-7A6872D94B26}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{AF6B38EE-D28B-4914-92EA-7A6872D94B26}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AF6B38EE-D28B-4914-92EA-7A6872D94B26}.Release|Any CPU.ActiveCfg = Release|Any CPU

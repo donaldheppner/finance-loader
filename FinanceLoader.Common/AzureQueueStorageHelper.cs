@@ -1,38 +1,38 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
+using System.Collections.Concurrent;
 using System.Threading.Tasks;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Queue;
+using Azure.Storage.Queues;
 
 namespace FinanceLoader.Common
 {
-    public class AzureQueueStorageHelper
+    public static class AzureQueueStorageHelper
     {
-        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
-        private static readonly SortedSet<string> CreatedQueues = new SortedSet<string>();
+        private static readonly QueueClientOptions ClientOptions =
+            new() { MessageEncoding = QueueMessageEncoding.Base64 };
 
-        private static CloudQueueClient Client => StorageAccount.CreateCloudQueueClient();
+        private static readonly ConcurrentDictionary<string, QueueClient> CreatedQueues = new();
 
-        private static async Task<CloudQueue> GetQueue(string name)
+        private static async Task<QueueClient> GetQueue(string name)
         {
-            var queue = Client.GetQueueReference(name);
+            if (string.IsNullOrEmpty(name)) throw new ArgumentNullException(nameof(name));
 
-            if (!CreatedQueues.Contains(name))
-            {
-                await queue.CreateIfNotExistsAsync();
-                CreatedQueues.Add(name);
-            }
+            if (CreatedQueues.TryGetValue(name, out var cached)) return cached;
 
+            var queue = new QueueClient(
+                Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration),
+                name,
+                ClientOptions);
+            await queue.CreateIfNotExistsAsync();
+            CreatedQueues[name] = queue;
             return queue;
         }
 
         public static async Task QueueMessage(string name, string message)
         {
-            if (string.IsNullOrEmpty(name)) throw new ArgumentNullException(nameof(name));
             if (string.IsNullOrEmpty(message)) throw new ArgumentNullException(nameof(message));
 
             var queue = await GetQueue(name);
-            await queue.AddMessageAsync(new CloudQueueMessage(message));
+            await queue.SendMessageAsync(message);
         }
 
         /// <summary>
@@ -43,7 +43,7 @@ namespace FinanceLoader.Common
             if (message == null) throw new ArgumentNullException(nameof(message));
 
             var queue = await GetQueue(name);
-            await queue.AddMessageAsync(new CloudQueueMessage(JsonUtil.ToJsonString(message)));
+            await queue.SendMessageAsync(JsonUtil.ToJsonString(message));
         }
     }
 }

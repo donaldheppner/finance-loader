@@ -1,37 +1,32 @@
-﻿using System.Linq;
+using System.Linq;
 using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
 
 namespace FinanceLoader.Common.Tables
 {
     /// <summary>
-    ///  Used in merging in value changes
+    /// Used in merging in value changes
     /// </summary>
-    public class TransactionOverrideTable : TableEntity
+    public class TransactionOverrideTable : AbstractTableEntity
     {
         public const string TableName = "Transaction";
 
-        public TransactionOverrideTable()
-        {
-        }
+        public TransactionOverrideTable() { }
 
         public TransactionOverrideTable(string partitionKey, string rowKey, string categoryOverride, string[] tagsOverride) : base(partitionKey, rowKey)
         {
             CategoryOverride = categoryOverride;
-            TagsOverride = tagsOverride == null ? null : JsonUtil.ToJsonString(tagsOverride.Select(t=>t.ToLowerInvariant()));
+            TagsOverride = tagsOverride == null ? null : JsonUtil.ToJsonString(tagsOverride.Select(t => t.ToLowerInvariant()));
         }
 
         public string CategoryOverride { get; set; }
         public string TagsOverride { get; set; }
     }
 
-    public class TransactionTable : TableEntity
+    public class TransactionTable : AbstractTableEntity
     {
         public const string TableName = "Transaction";
 
-        public TransactionTable()
-        {
-        }
+        public TransactionTable() { }
 
         public TransactionTable(string userId, string transactionId) : base(userId, transactionId) { }
 
@@ -77,7 +72,7 @@ namespace FinanceLoader.Common.Tables
                 Balance = (double?)value.Balance,
                 Source = value.Source,
                 CategoryOverride = value.CategoryOverride,
-                TagsOverride = value.TagsOverride == null ? null : JsonUtil.ToJsonString(value.TagsOverride.Select(t=>t.ToLowerInvariant())),
+                TagsOverride = value.TagsOverride == null ? null : JsonUtil.ToJsonString(value.TagsOverride.Select(t => t.ToLowerInvariant())),
                 Raw = value.Raw
             };
         }

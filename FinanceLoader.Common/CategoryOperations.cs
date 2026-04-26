@@ -1,11 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Azure;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Table;
 using Newtonsoft.Json;
 using static FinanceLoader.Common.AuthenticationUtil;
 
@@ -25,11 +24,10 @@ namespace FinanceLoader.Common
             _log.Info($"Creating category: {categoryName}");
 
             // insert or replace can be used safely here since the category name is the rowkey
-            var tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName,
+            var response = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName,
                 new CategoryTable(NameIdentifier, categoryName));
 
-            _log.Info($"Created category: {categoryName} with status code: {tableResult.HttpStatusCode}");
-
+            _log.Info($"Created category: {categoryName} with status code: {response.Status}");
         }
 
         public async Task UpdateCategory(string oldName, string newName)
@@ -39,40 +37,40 @@ namespace FinanceLoader.Common
             try
             {
                 // delete the old category
-                var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, oldName));
-                _log.Verbose($"Category deleted as part of update: {tableResult.HttpStatusCode}");
+                var response = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, oldName));
+                _log.Verbose($"Category deleted as part of update: {response.Status}");
 
                 // create a new category
-                tableResult = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName, new CategoryTable(NameIdentifier, newName));
-                _log.Verbose($"Category created as part of update: {tableResult.HttpStatusCode}");
+                response = await AzureTableHelper.InsertOrReplace(CategoryTable.TableName, new CategoryTable(NameIdentifier, newName));
+                _log.Verbose($"Category created as part of update: {response.Status}");
 
                 // get the rules affected
                 var rules = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName,
-                    TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier),
-                    TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, oldName));
+                    AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier),
+                    AzureTableHelper.GenerateFilterCondition(nameof(RuleTable.Category), AzureTableHelper.QueryComparisons.Equal, oldName));
 
                 foreach (var rule in rules)
                 {
                     _log.Verbose($"Updating rule: {rule.RuleId}");
                     rule.Category = newName;
-                    tableResult = await AzureTableHelper.Merge(RuleTable.TableName, rule);
-                    _log.Verbose($"Updated rule: {rule.RuleId}: ${tableResult.HttpStatusCode}");
+                    response = await AzureTableHelper.Merge(RuleTable.TableName, rule);
+                    _log.Verbose($"Updated rule: {rule.RuleId}: {response.Status}");
                 }
 
                 _log.Info($"Updated category: {oldName} to {newName}");
             }
-            catch (StorageException storageException)
+            catch (RequestFailedException requestFailed)
             {
-                _log.Error($"Could not update category: {oldName}, {storageException.Message}", storageException);
+                _log.Error($"Could not update category: {oldName}, {requestFailed.Message}", requestFailed);
                 throw;
             }
         }
 
         public async Task ImportCategoryAndRulesFile(Stream file)
         {
-            // using hashsets here strips any duplicates from the uploaded set
-            // no ID is used to ensure no functional duplication
-            // NOTE: if two functionally equiavlent rules are uploaded, one with and ID and one without, it will keep the first one encountered
+            // using hashsets here strips any duplicates from the uploaded set.
+            // no ID is used to ensure no functional duplication.
+            // NOTE: if two functionally equivalent rules are uploaded, one with an ID and one without, it will keep the first one encountered.
             var uploadedRules = new HashSet<RuleValue>(new RuleValue.ComparerNoId());
             var uploadedCategories = new HashSet<string>();
             using (var reader = new StreamReader(file))
@@ -87,22 +85,20 @@ namespace FinanceLoader.Common
             }
 
             // deduplicate and load
-            var userConstraint = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey,
-                QueryComparisons.Equal, NameIdentifier);
+            var userConstraint = AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey,
+                AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
 
             // start by getting all existing categories
-            var categoryRows =
-                await AzureTableHelper.Query<CategoryTable>(CategoryTable.TableName, userConstraint);
+            var categoryRows = await AzureTableHelper.Query<CategoryTable>(CategoryTable.TableName, userConstraint);
             var existingCategories = categoryRows.Select(c => c.Name);
 
-            uploadedCategories
-                .ExceptWith(existingCategories); // categories are easy, they are just a name, and that name is the key
+            // categories are easy, they are just a name, and that name is the key
+            uploadedCategories.ExceptWith(existingCategories);
 
             if (uploadedCategories.Count > 0)
             {
                 var categoryInsertResult = await AzureTableHelper.Insert(CategoryTable.TableName,
-                    uploadedCategories.Select(c => new CategoryTable(NameIdentifier, c))
-                        .ToList());
+                    uploadedCategories.Select(c => new CategoryTable(NameIdentifier, c)).ToList());
 
                 _log.Info($"Inserted {categoryInsertResult.Count} unique categories");
             }
@@ -111,8 +107,8 @@ namespace FinanceLoader.Common
                 _log.Info("No unique categories to insert");
             }
 
-            // there are two use-cases for rules: new rules, with no existing ID, and updates to existing rules that have an id
-            // also, we don't want to create duplicate rules if someone is loading something with the same criteria but no id
+            // there are two use-cases for rules: new rules with no existing ID, and updates to existing rules.
+            // also, we don't want to create duplicate rules if someone is loading something with the same criteria but no id.
             var ruleRows = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, userConstraint);
             var existingRules = ruleRows.Select(r => r.ToValue());
 
@@ -143,9 +139,9 @@ namespace FinanceLoader.Common
         {
             _log.Info($"Deleting category: {name}");
 
-            var tableResult = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, name));
+            var response = await AzureTableHelper.Delete(CategoryTable.TableName, new CategoryTable(NameIdentifier, name));
 
-            _log.Info($"Deleted category: {name} with status {tableResult.HttpStatusCode}");
+            _log.Info($"Deleted category: {name} with status {response.Status}");
         }
 
         public async Task<CategoryValue> ReadCategory(string name)
@@ -153,7 +149,7 @@ namespace FinanceLoader.Common
             _log.Info($"Reading category with name {name}");
 
             var category = await AzureTableHelper.Get<CategoryTable>(CategoryTable.TableName, NameIdentifier, name);
-            return category.ToValue();
+            return category?.ToValue();
         }
 
         public async Task<IEnumerable<CategoryValue>> ReadCategories(bool expandRules)
@@ -162,8 +158,8 @@ namespace FinanceLoader.Common
 
             IEnumerable<CategoryValue> result;
 
-            var pkConstraint =
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            var pkConstraint = AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey,
+                AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
             var categoryRows = await AzureTableHelper.Query<CategoryTable>(CategoryTable.TableName, pkConstraint);
 
             if (expandRules)

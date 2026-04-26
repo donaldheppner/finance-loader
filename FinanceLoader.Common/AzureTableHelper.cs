@@ -1,18 +1,36 @@
-﻿using System;
-using System.Collections.Async;
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Table;
+using Azure;
+using Azure.Data.Tables;
 
 namespace FinanceLoader.Common
 {
     public static class AzureTableHelper
     {
-        public const string PartitionKey = nameof(TableEntity.PartitionKey);
-        public const string RowKey = nameof(TableEntity.RowKey);
+        public const string PartitionKey = nameof(ITableEntity.PartitionKey);
+        public const string RowKey = nameof(ITableEntity.RowKey);
+
+        public static class QueryComparisons
+        {
+            public const string Equal = "eq";
+            public const string GreaterThan = "gt";
+            public const string GreaterThanOrEqual = "ge";
+            public const string LessThan = "lt";
+            public const string LessThanOrEqual = "le";
+            public const string NotEqual = "ne";
+        }
+
+        public static class TableOperators
+        {
+            public const string And = "and";
+            public const string Or = "or";
+        }
 
         public static readonly string[] BuiltInOperators = {
             QueryComparisons.Equal,
@@ -38,262 +56,178 @@ namespace FinanceLoader.Common
         };
 
         public static readonly string[] Operators = BuiltInOperators.Concat(StringOperators).ToArray();
-        
-        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
 
-        private static readonly SortedSet<string> CreatedTables = new SortedSet<string>();
+        private static readonly TableServiceClient ServiceClient =
+            new TableServiceClient(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
+
+        private static readonly ConcurrentDictionary<string, TableClient> CreatedTables = new();
 
         public static string NewId => Guid.NewGuid().ToString("N");
 
-        public static string EncodeString(string toEncode)
+        public static string EncodeString(string toEncode) =>
+            Convert.ToBase64String(Encoding.UTF8.GetBytes(toEncode));
+
+        public static string DecodeString(string toDecode) =>
+            Encoding.UTF8.GetString(Convert.FromBase64String(toDecode));
+
+        public static TableServiceClient Client => ServiceClient;
+
+        public static TableClient GetTable(string tableName)
         {
-            return Convert.ToBase64String(Encoding.UTF8.GetBytes(toEncode));
-        }
-
-        public static string DecodeString(string toDecode)
-        {
-            return Encoding.UTF8.GetString(Convert.FromBase64String(toDecode));
-        }
-
-        public static CloudTableClient Client => StorageAccount.CreateCloudTableClient();
-
-        public static CloudTable GetTable(string tableName)
-        {
-            var result = Client.GetTableReference(tableName);
-
-            // avoid calling CreateIfNotExists unnecessarily
-            if (!CreatedTables.Contains(tableName))
+            return CreatedTables.GetOrAdd(tableName, name =>
             {
-                result.CreateIfNotExists(null, new OperationContext());
-                CreatedTables.Add(tableName);
-            }
-
-            return result;
-        }
-
-        public static async Task<List<T>> Query<T>(string tableName,
-            params string[] conditions) where T : class, ITableEntity, new()
-        {
-            return await Query<T>(tableName, (IEnumerable<string>)conditions);
-        }
-
-        /// <summary>
-        /// Aggregates all the results from a table (using the continuation token) before returning.
-        /// </summary>
-        public static async Task<List<T>> Query<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
-        {
-            if (conditions == null) throw new ArgumentNullException(nameof(conditions));
-            var result = new List<T>();
-
-            var table = GetTable(tableName);
-
-            string aggregatedCondition = AggregateCondition(conditionOperator, conditions);
-            if (aggregatedCondition == null) throw new ArgumentException("Query must have at least one condition", nameof(conditions));
-
-            var query = new TableQuery<T>().Where(aggregatedCondition);
-            TableContinuationToken token = null;
-
-            do
-            {
-                var queryResult = await table.ExecuteQuerySegmentedAsync(query, token);
-                token = queryResult.ContinuationToken;
-                result.AddRange(queryResult.Results);
-            } while (token != null);
-
-            return result;
-        }
-
-        /// <summary>
-        /// Streams back results and handles continuation tokens as needed
-        /// </summary>
-        public static IAsyncEnumerable<T> QueryStream<T>(string tableName,
-            params string[] conditions) where T : class, ITableEntity, new()
-        {
-            return QueryStream<T>(tableName, (IEnumerable<string>)conditions);
-        }
-
-        /// <summary>
-        /// Streams back results and handles continuation tokens as needed
-        /// </summary>
-        public static IAsyncEnumerable<T> QueryStream<T>(string tableName, IEnumerable<string> conditions,
-            string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
-        {
-            if (conditions == null) throw new ArgumentNullException(nameof(conditions));
-
-            return new AsyncEnumerable<T>(async yield =>
-            {
-                var table = GetTable(tableName);
-
-                string aggregatedCondition = AggregateCondition(conditionOperator, conditions);
-                if (aggregatedCondition == null)
-                    throw new ArgumentException("Query must have at least one condition", nameof(conditions));
-
-                var query = new TableQuery<T>().Where(aggregatedCondition);
-                TableContinuationToken token = null;
-
-                do
-                {
-                    var queryResult = await table.ExecuteQuerySegmentedAsync(query, token);
-                    token = queryResult.ContinuationToken;
-                    foreach (var item in queryResult.Results)
-                        await yield.ReturnAsync(item);
-                } while (token != null);
+                var client = ServiceClient.GetTableClient(name);
+                client.CreateIfNotExists();
+                return client;
             });
         }
 
-        // TODO: revise to avoid deep parenthetical nesting
-        public static string AggregateCondition(string conditionOperator, params string[] conditions)
+        /// <summary>
+        /// Generates an OData filter clause: <c>field op 'value'</c>. Single quotes in <paramref name="value"/> are escaped.
+        /// </summary>
+        public static string GenerateFilterCondition(string field, string op, string value)
         {
-            return AggregateCondition(conditionOperator, (IEnumerable<string>) conditions);
+            var escaped = value == null ? string.Empty : value.Replace("'", "''");
+            return $"{field} {op} '{escaped}'";
         }
+
+        public static string CombineFilters(string a, string op, string b) => $"({a}) {op} ({b})";
+
+        public static string AggregateCondition(string conditionOperator, params string[] conditions) =>
+            AggregateCondition(conditionOperator, (IEnumerable<string>)conditions);
 
         public static string AggregateCondition(string conditionOperator, IEnumerable<string> conditions)
         {
             string result = null;
-
             foreach (var condition in conditions)
             {
-                result = result == null
-                    ? condition
-                    : TableQuery.CombineFilters(result, conditionOperator, condition);
+                result = result == null ? condition : CombineFilters(result, conditionOperator, condition);
             }
-
             return result;
+        }
+
+        public static async Task<List<T>> Query<T>(string tableName, params string[] conditions) where T : class, ITableEntity, new() =>
+            await Query<T>(tableName, (IEnumerable<string>)conditions);
+
+        /// <summary>
+        /// Aggregates all the results from a table before returning.
+        /// </summary>
+        public static async Task<List<T>> Query<T>(string tableName, IEnumerable<string> conditions, string conditionOperator = TableOperators.And) where T : class, ITableEntity, new()
+        {
+            if (conditions == null) throw new ArgumentNullException(nameof(conditions));
+
+            var aggregated = AggregateCondition(conditionOperator, conditions);
+            if (aggregated == null) throw new ArgumentException("Query must have at least one condition", nameof(conditions));
+
+            var table = GetTable(tableName);
+            var result = new List<T>();
+            await foreach (var entity in table.QueryAsync<T>(filter: aggregated))
+            {
+                result.Add(entity);
+            }
+            return result;
+        }
+
+        public static IAsyncEnumerable<T> QueryStream<T>(string tableName, params string[] conditions) where T : class, ITableEntity, new() =>
+            QueryStream<T>(tableName, (IEnumerable<string>)conditions);
+
+        public static async IAsyncEnumerable<T> QueryStream<T>(string tableName, IEnumerable<string> conditions,
+            string conditionOperator = TableOperators.And,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default) where T : class, ITableEntity, new()
+        {
+            if (conditions == null) throw new ArgumentNullException(nameof(conditions));
+
+            var aggregated = AggregateCondition(conditionOperator, conditions);
+            if (aggregated == null) throw new ArgumentException("Query must have at least one condition", nameof(conditions));
+
+            var table = GetTable(tableName);
+            await foreach (var entity in table.QueryAsync<T>(filter: aggregated, cancellationToken: cancellationToken))
+            {
+                yield return entity;
+            }
         }
 
         public static async Task<T> Get<T>(string tableName, string partitionKey, string rowKey) where T : class, ITableEntity
         {
             var table = GetTable(tableName);
-            var queryResult = await table.ExecuteAsync(TableOperation.Retrieve<T>(partitionKey, rowKey));
-            return queryResult.Result as T;
-        }
-
-        private static void HandleETag<T>(T entity) where T : class, ITableEntity
-        {
-            if (entity.ETag == null) entity.ETag = "*";
-        }
-
-        private static void HandleETags<T>(IEnumerable<T> entity) where T : class, ITableEntity
-        {
-            foreach (var e in entity)
+            try
             {
-                if (e.ETag == null) e.ETag = "*";
+                var response = await table.GetEntityAsync<T>(partitionKey, rowKey);
+                return response.Value;
+            }
+            catch (RequestFailedException e) when (e.Status == 404)
+            {
+                return null;
             }
         }
 
-        public static async Task<TableResult> Insert<T>(string tableName, T entity) where T : class, ITableEntity
-        {
-            HandleETag(entity);
-
-            var table = GetTable(tableName);
-            return await table.ExecuteAsync(TableOperation.Insert(entity));
-        }
+        public static async Task<Response> Insert<T>(string tableName, T entity) where T : class, ITableEntity =>
+            await GetTable(tableName).AddEntityAsync(entity);
 
         /// <summary>
-        /// Inserts entities in batches of 100; all must have the same partition key
+        /// Inserts entities in batches of 100; all must have the same partition key.
         /// </summary>
-        /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> Insert<T>(string tableName, List<T> entities) where T : class, ITableEntity
-        {
-            return await AbstractBatchOperation(tableName, entities, TableOperation.Insert);
-        }
+        public static Task<List<Response>> Insert<T>(string tableName, List<T> entities) where T : class, ITableEntity =>
+            BatchOperation(tableName, entities, TableTransactionActionType.Add);
 
         /// <summary>
-        /// Inserts or Merges entities in batches of 100; all must have the same partition key
+        /// Inserts or merges entities in batches of 100; all must have the same partition key.
         /// </summary>
-        /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> InsertOrMerge<T>(string tableName, List<T> entities) where T : class, ITableEntity
-        {
-            return await AbstractBatchOperation(tableName, entities, TableOperation.InsertOrMerge);
-        }
+        public static Task<List<Response>> InsertOrMerge<T>(string tableName, List<T> entities) where T : class, ITableEntity =>
+            BatchOperation(tableName, entities, TableTransactionActionType.UpsertMerge);
 
         /// <summary>
-        /// Inserts or Replaces entities in batches of 100; all must have the same partition key
+        /// Inserts or replaces entities in batches of 100; all must have the same partition key.
         /// </summary>
-        /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> InsertOrReplace<T>(string tableName, List<T> entities) where T : class, ITableEntity
-        {
-            return await AbstractBatchOperation(tableName, entities, TableOperation.InsertOrReplace);
-        }
+        public static Task<List<Response>> InsertOrReplace<T>(string tableName, List<T> entities) where T : class, ITableEntity =>
+            BatchOperation(tableName, entities, TableTransactionActionType.UpsertReplace);
 
         /// <summary>
-        /// Deletes entities in batches of 100; all must have the same partition key
+        /// Deletes entities in batches of 100; all must have the same partition key.
         /// </summary>
-        /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> Delete<T>(string tableName, List<T> entities) where T : class, ITableEntity
-        {
-            return await AbstractBatchOperation(tableName, entities, TableOperation.Delete);
-        }
+        public static Task<List<Response>> Delete<T>(string tableName, List<T> entities) where T : class, ITableEntity =>
+            BatchOperation(tableName, entities, TableTransactionActionType.Delete);
 
-        /// <summary>
-        /// Batches the specified operation
-        /// </summary>
-        /// <returns>All the table results (for each entity)</returns>
-        public static async Task<List<TableResult>> AbstractBatchOperation<T>(string tableName, List<T> entities, Func<T, TableOperation> operation) where T : class, ITableEntity
+        private static async Task<List<Response>> BatchOperation<T>(string tableName, List<T> entities, TableTransactionActionType action) where T : class, ITableEntity
         {
-            HandleETags(entities);
-
             const int batchSize = 100;
-
-            var results = new List<TableResult>();
-            var table = GetTable(tableName);
+            var results = new List<Response>();
+            if (entities.Count == 0) return results;
 
             // ensure all entities have the same partition key
-            if (entities.Count > 0)
+            var key = entities[0].PartitionKey;
+            foreach (var entity in entities)
             {
-                string key = entities[0].PartitionKey;
-                foreach (var entity in entities)
+                if (entity.PartitionKey != key)
                 {
-                    if (entity.PartitionKey != key) throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
+                    throw new ArgumentException("Not all entities have the same partition key", nameof(entities));
                 }
             }
 
-            int index = 0;
-            while (index < entities.Count)
-            {
-                var batch = new TableBatchOperation();
-                foreach (var entity in entities.Skip(index).Take(batchSize))
-                {
-                    batch.Add(operation(entity));
-                    index++;
-                }
+            var table = GetTable(tableName);
 
-                results.AddRange(await table.ExecuteBatchAsync(batch));
+            for (var i = 0; i < entities.Count; i += batchSize)
+            {
+                var slice = entities.Skip(i).Take(batchSize)
+                    .Select(e => new TableTransactionAction(action, e));
+
+                var response = await table.SubmitTransactionAsync(slice);
+                results.AddRange(response.Value);
             }
 
             return results;
         }
 
-        public static async Task<TableResult> Merge<T>(string tableName, T entity) where T : class, ITableEntity
-        {
-            HandleETag(entity);
+        public static async Task<Response> Merge<T>(string tableName, T entity) where T : class, ITableEntity =>
+            await GetTable(tableName).UpdateEntityAsync(entity, ETag.All, TableUpdateMode.Merge);
 
-            var table = GetTable(tableName);
-            return await table.ExecuteAsync(TableOperation.Merge(entity));
-        }
+        public static async Task<Response> InsertOrReplace<T>(string tableName, T entity) where T : class, ITableEntity =>
+            await GetTable(tableName).UpsertEntityAsync(entity, TableUpdateMode.Replace);
 
-        public static async Task<TableResult> InsertOrReplace<T>(string tableName, T entity) where T : class, ITableEntity
-        {
-            HandleETag(entity);
+        public static async Task<Response> Replace<T>(string tableName, T entity) where T : class, ITableEntity =>
+            await GetTable(tableName).UpdateEntityAsync(entity, ETag.All, TableUpdateMode.Replace);
 
-            var table = GetTable(tableName);
-            return await table.ExecuteAsync(TableOperation.InsertOrReplace(entity));
-        }
-
-        public static async Task<TableResult> Replace<T>(string tableName, T entity) where T : class, ITableEntity
-        {
-            HandleETag(entity);
-
-            var table = GetTable(tableName);
-            return await table.ExecuteAsync(TableOperation.Replace(entity));
-        }
-
-        public static async Task<TableResult> Delete<T>(string tableName, T entity) where T : class, ITableEntity
-        {
-            HandleETag(entity);
-
-            var table = GetTable(tableName);
-            return await table.ExecuteAsync(TableOperation.Delete(entity));
-        }
+        public static async Task<Response> Delete<T>(string tableName, T entity) where T : class, ITableEntity =>
+            await GetTable(tableName).DeleteEntityAsync(entity.PartitionKey, entity.RowKey, ETag.All);
     }
 }

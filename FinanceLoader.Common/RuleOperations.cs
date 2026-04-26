@@ -1,10 +1,9 @@
-﻿using FinanceLoader.Common.Tables;
-using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using FinanceLoader.Common.Tables;
+using FinanceLoader.Common.Values;
 using static FinanceLoader.Common.AuthenticationUtil;
 
 namespace FinanceLoader.Common
@@ -49,7 +48,7 @@ namespace FinanceLoader.Common
             _log.Info($"Reading rule with id: {id}");
 
             var result = await AzureTableHelper.Get<RuleTable>(RuleTable.TableName, NameIdentifier, id);
-            return result.ToValue();
+            return result?.ToValue();
         }
 
         public async Task<IEnumerable<RuleValue>> ReadRules(string category)
@@ -58,12 +57,12 @@ namespace FinanceLoader.Common
 
             var conditions = new List<string>
             {
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier)
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier)
             };
 
             if (!string.IsNullOrEmpty(category))
             {
-                conditions.Add(TableQuery.GenerateFilterCondition(nameof(RuleTable.Category), QueryComparisons.Equal, category));
+                conditions.Add(AzureTableHelper.GenerateFilterCondition(nameof(RuleTable.Category), AzureTableHelper.QueryComparisons.Equal, category));
             }
 
             var result = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, conditions);
@@ -85,10 +84,10 @@ namespace FinanceLoader.Common
 
             _log.Info($"Creating rule: {rule.RuleId} for category: {rule.Category}");
 
-            var tableResult = await AzureTableHelper.Insert(RuleTable.TableName,
+            var response = await AzureTableHelper.Insert(RuleTable.TableName,
                 RuleTable.FromValue(NameIdentifier, rule));
 
-            _log.Info($"Created rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
+            _log.Info($"Created rule: {rule.RuleId} with status code: {response.Status}");
 
             return rule;
         }
@@ -110,17 +109,16 @@ namespace FinanceLoader.Common
 
             _log.Info($"Updating rule: {rule.RuleId}");
             var ruleTable = RuleTable.FromValue(NameIdentifier, rule);
-            ruleTable.ETag = "*";
-            var tableResult = await AzureTableHelper.Replace(RuleTable.TableName, ruleTable);
+            var response = await AzureTableHelper.Replace(RuleTable.TableName, ruleTable);
 
-            _log.Info($"Updated rule: {rule.RuleId} with status code: {tableResult.HttpStatusCode}");
+            _log.Info($"Updated rule: {rule.RuleId} with status code: {response.Status}");
         }
 
         public async Task DeleteRule(string id)
         {
             _log.Info("Deleting a rule");
 
-            await AzureTableHelper.Delete(RuleTable.TableName, new RuleTable(NameIdentifier, id) { ETag = "*" });
+            await AzureTableHelper.Delete(RuleTable.TableName, new RuleTable(NameIdentifier, id));
 
             _log.Info("Deleted rule: " + id);
         }

@@ -1,6 +1,5 @@
 ﻿using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -101,7 +100,7 @@ namespace FinanceLoader.Common
             return String.Join(" ", Left, Operator, Right);
         }
 
-        public static string CreateBuildInCondition(IEnumerable<Condition> conditions) => AzureTableHelper.AggregateCondition(TableOperators.And, conditions.Where(c => c.IsBuiltInOperator).Select(c => c.ToString()));
+        public static string CreateBuildInCondition(IEnumerable<Condition> conditions) => AzureTableHelper.AggregateCondition(AzureTableHelper.TableOperators.And, conditions.Where(c => c.IsBuiltInOperator).Select(c => c.ToString()));
 
         public static List<Condition> CreateConditions(string queryString)
         {

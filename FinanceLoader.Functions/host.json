@@ -1,12 +1,15 @@
 {
-    "logger": {
-        "categoryFilter": {
-            "defaultLevel": "Verbose",
-            "categoryLevels": {
-                "Host": "Error",
-                "Function": "Verbose",
-                "Host.Aggregator": "Information"
-            }
-        }
+  "version": "2.0",
+  "logging": {
+    "applicationInsights": {
+      "samplingSettings": {
+        "isEnabled": true,
+        "excludedTypes": "Request"
+      }
+    },
+    "logLevel": {
+      "default": "Information",
+      "Function": "Information"
     }
+  }
 }

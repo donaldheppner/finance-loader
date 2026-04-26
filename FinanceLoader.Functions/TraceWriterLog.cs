@@ -1,41 +1,34 @@
-﻿using System;
+using System;
 using FinanceLoader.Common;
-using Microsoft.Azure.WebJobs.Host;
+using Microsoft.Extensions.Logging;
 
 namespace FinanceLoader.Functions
 {
-    class TraceWriterLog : ILog
+    /// <summary>
+    /// Adapts an <see cref="ILogger"/> to the <see cref="ILog"/> interface used by the Common library.
+    /// Originally wrapped Functions v1 <c>TraceWriter</c>; renamed contents but kept type name to minimize churn.
+    /// </summary>
+    internal class TraceWriterLog : ILog
     {
-        private readonly TraceWriter _writer;
+        private readonly ILogger _logger;
 
-        public TraceWriterLog(TraceWriter writer)
+        public TraceWriterLog(ILogger logger)
         {
-            _writer = writer;
+            _logger = logger;
         }
 
-        public void Error(string message, Exception ex = null, string source = null)
-        {
-            _writer.Error(message, ex, source);
-        }
+        public void Error(string message, Exception ex = null, string source = null) =>
+            _logger.LogError(ex, "{Message}", message);
 
-        public void Flush()
-        {
-            _writer.Flush();
-        }
+        public void Flush() { }
 
-        public void Info(string message, string source = null)
-        {
-            _writer.Info(message, source);
-        }
+        public void Info(string message, string source = null) =>
+            _logger.LogInformation("{Message}", message);
 
-        public void Verbose(string message, string source = null)
-        {
-            _writer.Verbose(message, source);
-        }
+        public void Verbose(string message, string source = null) =>
+            _logger.LogDebug("{Message}", message);
 
-        public void Warning(string message, string source = null)
-        {
-            _writer.Warning(message, source);
-        }
+        public void Warning(string message, string source = null) =>
+            _logger.LogWarning("{Message}", message);
     }
 }

@@ -1,128 +1,123 @@
 using System;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
+using Azure;
 using FinanceLoader.Common;
 using FinanceLoader.Common.Values;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
-using Microsoft.Azure.WebJobs.Host;
-using Microsoft.WindowsAzure.Storage;
-
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
 using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
 {
-    public static class RuleFunctions
+    public class RuleFunctions
     {
         private const string AllowedMethods = "GET, PUT, POST, DELETE, OPTIONS";
 
-        [FunctionName("RulesPreFlight")]
-        public static HttpResponseMessage PreFlight(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "rule/{*any}")] HttpRequestMessage req,
-            TraceWriter log)
+        private readonly ILogger<RuleFunctions> _logger;
+
+        public RuleFunctions(ILogger<RuleFunctions> logger)
         {
-            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
+            _logger = logger;
         }
 
-        [FunctionName("ReadRule")]
-        public static async Task<HttpResponseMessage> ReadRule([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule/{id}")]HttpRequestMessage req,
-            TraceWriter log, string id)
+        [Function("RulesPreFlight")]
+        public IActionResult PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "rule/{*any}")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
-
-            var rule = await new RuleOperations(new TraceWriterLog(log)).ReadRule(id);
-
-            return CreateResponse(req, HttpStatusCode.OK, rule);
+            return CreateResponse(req, 200, allowedMethods: AllowedMethods);
         }
 
-        [FunctionName("ReadRules")]
-        public static async Task<HttpResponseMessage> ReadRules([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule")]HttpRequestMessage req,
-            TraceWriter log)
+        [Function("ReadRule")]
+        public async Task<IActionResult> ReadRule(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule/{id}")] HttpRequest req,
+            string id)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
-            var category = req.GetQueryNameValuePairs().FirstOrDefault(q => string.Compare(q.Key, "category", StringComparison.OrdinalIgnoreCase) == 0).Value;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            log.Info($"Reading rules for category {category}");
-
-            var rules = await new RuleOperations(new TraceWriterLog(log)).ReadRules(category);
-
-            return CreateResponse(req, HttpStatusCode.OK, rules);
+            var rule = await new RuleOperations(new TraceWriterLog(_logger)).ReadRule(id);
+            return CreateResponse(req, 200, rule);
         }
 
-        [FunctionName("CreateRule")]
-        public static async Task<HttpResponseMessage> CreateRule([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")]HttpRequestMessage req, TraceWriter log)
+        [Function("ReadRules")]
+        public async Task<IActionResult> ReadRules(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rule")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
-            HttpResponseMessage result;
-            var rule = await req.Content.ReadAsAsync<RuleValue>();
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
+
+            var category = req.Query.TryGetValue("category", out var values) ? values.ToString() : null;
+            _logger.LogInformation("Reading rules for category {Category}", category);
+
+            var rules = await new RuleOperations(new TraceWriterLog(_logger)).ReadRules(category);
+            return CreateResponse(req, 200, rules);
+        }
+
+        [Function("CreateRule")]
+        public async Task<IActionResult> CreateRule(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "rule")] HttpRequest req)
+        {
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
+
+            var rule = await ReadJsonAsync<RuleValue>(req);
             try
             {
-                var createdRule = await new RuleOperations(new TraceWriterLog(log)).CreateRule(rule);
-                result = CreateResponse(req, HttpStatusCode.Created, createdRule);
+                var createdRule = await new RuleOperations(new TraceWriterLog(_logger)).CreateRule(rule);
+                return CreateResponse(req, 201, createdRule);
             }
-            catch (StorageException storageException)
+            catch (RequestFailedException requestFailed)
             {
-                result = CreateResponse(req, storageException.RequestInformation.HttpStatusCode);
-                log.Error($"Could not create rule: {rule.RuleId}, {storageException.Message}", storageException);
+                _logger.LogError(requestFailed, "Could not create rule: {RuleId}", rule?.RuleId);
+                return CreateResponse(req, requestFailed.Status);
             }
             catch (ArgumentException argumentException)
             {
-                result = CreateResponse(req, HttpStatusCode.BadRequest, argumentException.Message);
+                return CreateResponse(req, 400, argumentException.Message);
             }
-
-            return result;
         }
 
-        [FunctionName("UpdateRule")]
-        public static async Task<HttpResponseMessage> UpdateRule([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "rule/{id}")]HttpRequestMessage req, TraceWriter log, string id)
+        [Function("UpdateRule")]
+        public async Task<IActionResult> UpdateRule(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "rule/{id}")] HttpRequest req,
+            string id)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            HttpResponseMessage result;
-
-            var rule = await req.Content.ReadAsAsync<RuleValue>();
-
+            var rule = await ReadJsonAsync<RuleValue>(req);
             try
             {
-                await new RuleOperations(new TraceWriterLog(log)).UpdateRule(rule);
-                result = CreateResponse(req, HttpStatusCode.Accepted, rule);
+                await new RuleOperations(new TraceWriterLog(_logger)).UpdateRule(rule);
+                return CreateResponse(req, 202, rule);
             }
-            catch (StorageException storageException)
+            catch (RequestFailedException requestFailed)
             {
-                result = CreateResponse(req, storageException.RequestInformation.HttpStatusCode);
-                log.Error($"Could not update rule: {rule.RuleId}, {storageException.Message}",
-                    storageException);
+                _logger.LogError(requestFailed, "Could not update rule: {RuleId}", rule?.RuleId);
+                return CreateResponse(req, requestFailed.Status);
             }
             catch (ArgumentException argumentException)
             {
-                result = CreateResponse(req, HttpStatusCode.BadRequest, argumentException.Message);
+                return CreateResponse(req, 400, argumentException.Message);
             }
-
-            return result;
         }
 
-        [FunctionName("DeleteRule")]
-        public static async Task<HttpResponseMessage> DeleteRule([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "rule/{id}")]HttpRequestMessage req, TraceWriter log, string id)
+        [Function("DeleteRule")]
+        public async Task<IActionResult> DeleteRule(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "rule/{id}")] HttpRequest req,
+            string id)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            log.Info("Deleting a rule");
-            HttpResponseMessage result;
-
+            _logger.LogInformation("Deleting a rule");
             try
             {
-                await new RuleOperations(new TraceWriterLog(log)).DeleteRule(id);
-                result = CreateResponse(req, HttpStatusCode.Accepted);
+                await new RuleOperations(new TraceWriterLog(_logger)).DeleteRule(id);
+                return CreateResponse(req, 202);
             }
-            catch (StorageException storageException)
+            catch (RequestFailedException requestFailed)
             {
-                log.Error("Could not delete rule: " + id + ", " + storageException.Message, storageException);
-                result = CreateResponse(req, storageException.RequestInformation.HttpStatusCode);
+                _logger.LogError(requestFailed, "Could not delete rule: {RuleId}", id);
+                return CreateResponse(req, requestFailed.Status);
             }
-
-            return result;
         }
     }
 }

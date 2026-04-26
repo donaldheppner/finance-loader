@@ -1,47 +1,69 @@
-﻿using System;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
+using System;
+using System.IO;
+using System.Threading.Tasks;
 using FinanceLoader.Common;
-using Microsoft.Azure.WebJobs.Host;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace FinanceLoader.Functions
 {
     public static class FunctionsUtil
     {
-        public static HttpResponseMessage CreateResponse(HttpRequestMessage request, HttpStatusCode code, object payload = null, string allowedMethods = null)
+        /// <summary>
+        /// Adds CORS headers to the response based on the request's Origin header.
+        /// </summary>
+        public static void ApplyCors(HttpRequest request, HttpResponse response, string allowedMethods = null)
         {
             var allowedOrigin = Environment.GetEnvironmentVariable("Origin");
-            var response = payload == null ? request.CreateResponse(code) : request.CreateResponse(code, payload);
+            if (!request.Headers.ContainsKey("Origin")) return;
 
-            if(request.Headers.TryGetValues("Origin", out var origin))
+            response.Headers["Access-Control-Allow-Credentials"] = "true";
+            response.Headers["Access-Control-Allow-Origin"] = allowedOrigin;
+            response.Headers["Access-Control-Allow-Methods"] = allowedMethods ?? request.Method;
+            response.Headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type";
+        }
+
+        public static IActionResult CreateResponse(HttpRequest request, int statusCode, object payload = null, string allowedMethods = null)
+        {
+            ApplyCors(request, request.HttpContext.Response, allowedMethods);
+
+            if (payload == null)
             {
-                response.Headers.Add("Access-Control-Allow-Credentials", "true");
-                response.Headers.Add("Access-Control-Allow-Origin", allowedOrigin);
-                response.Headers.Add("Access-Control-Allow-Methods", allowedMethods ?? request.Method.Method);
-                response.Headers.Add("Access-Control-Allow-Headers", "Authorization, Content-Type");
+                return new StatusCodeResult(statusCode);
             }
 
-            return response;
+            if (payload is string s)
+            {
+                return new ContentResult { Content = s, StatusCode = statusCode };
+            }
+
+            return new ObjectResult(payload) { StatusCode = statusCode };
         }
 
-        public static HttpResponseMessage CreateResponse(HttpRequestMessage request, int code, object payload = null, string allowedMethods = null)
-        {
-            return CreateResponse(request, (HttpStatusCode) code, payload, allowedMethods);
-        }
-
-        public static bool IsNotAuthenticated(HttpRequestMessage request, TraceWriter log, out HttpResponseMessage response)
+        /// <summary>
+        /// TODO: production auth needs to read EasyAuth headers (X-MS-CLIENT-PRINCIPAL) and set Thread.CurrentPrincipal.
+        /// In dev mode (Production=false), <see cref="AuthenticationUtil"/> returns a mock principal so this works as-is.
+        /// </summary>
+        public static bool IsNotAuthenticated(HttpRequest request, ILogger log, out IActionResult response)
         {
             if (!AuthenticationUtil.IsAuthenticated)
             {
-                log.Warning($"Not authenticated for: {request.RequestUri}");
-                response = request.CreateResponse(HttpStatusCode.Unauthorized);
+                log.LogWarning("Not authenticated for: {Path}", request.Path);
+                response = CreateResponse(request, 401);
                 return true;
             }
-            else
+
+            response = null;
+            return false;
+        }
+
+        public static async Task<T> ReadJsonAsync<T>(HttpRequest request) where T : class
+        {
+            using (var reader = new StreamReader(request.Body))
             {
-                response = null;
-                return false;
+                var body = await reader.ReadToEndAsync();
+                return JsonUtil.FromJsonString<T>(body);
             }
         }
     }

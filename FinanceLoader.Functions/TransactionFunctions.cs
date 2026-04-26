@@ -1,54 +1,26 @@
-using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using FinanceLoader.Common;
 using FinanceLoader.Common.Values;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
-using Microsoft.Azure.WebJobs.Host;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Threading.Tasks;
 using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
 {
-    public static class TransactionFunctions
+    public class TransactionFunctions
     {
         private const string AllowedMethods = "GET, PUT, POST, OPTIONS";
+        private const long MaxUploadBytes = 5 * 1024 * 1024;
 
-        [FunctionName("TransactionsPreFlight")]
-        public static HttpResponseMessage PreFlight(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "transaction/{*any}")] HttpRequestMessage req,
-            TraceWriter log)
+        private readonly ILogger<TransactionFunctions> _logger;
+
+        public TransactionFunctions(ILogger<TransactionFunctions> logger)
         {
-            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
-        }
-
-        #region Transaction CRUD
-
-        [FunctionName("ReadTransactions")]
-        public static async Task<HttpResponseMessage> ReadTransactions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
-        {
-            if (IsNotAuthenticated(req, log, out var res))
-            {
-                return res;
-            }
-
-            IEnumerable<TransactionValue> result;
-            var operations = new TransactionOperations(new TraceWriterLog(log));
-
-            var queryParameters = req.GetQueryNameValuePairs().ToDictionary(q => q.Key, q => q.Value);
-            if (queryParameters.TryGetValue("query", out var query))
-            {
-                result = await operations.QueryTransactions(query);
-            }
-            else
-            {
-                result = await operations.ReadTransactions();
-            }
-
-            return CreateResponse(req, HttpStatusCode.OK, result);
+            _logger = logger;
         }
 
         public class TransactionOverrideValue
@@ -60,19 +32,43 @@ namespace FinanceLoader.Functions
             public string[] TagsOverride { get; set; }
         }
 
-        [FunctionName("UpdateTransaction")]
-        public static async Task<HttpResponseMessage> UpdateTransaction([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "transaction/{id}")]HttpRequestMessage req, TraceWriter log, string id)
+        [Function("TransactionsPreFlight")]
+        public IActionResult PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "transaction/{*any}")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res))
-            {
-                return res;
-            }
+            return CreateResponse(req, 200, allowedMethods: AllowedMethods);
+        }
 
-            var overrides = await req.Content.ReadAsAsync<TransactionOverrideValue>();
+        #region Transaction CRUD
 
-            await new TransactionOperations(new TraceWriterLog(log)).UpdateTransaction(id, overrides.CategoryOverride, overrides.TagsOverride);
+        [Function("ReadTransactions")]
+        public async Task<IActionResult> ReadTransactions(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "transaction")] HttpRequest req)
+        {
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            return CreateResponse(req, HttpStatusCode.OK);
+            var operations = new TransactionOperations(new TraceWriterLog(_logger));
+
+            var result = req.Query.TryGetValue("query", out var query)
+                ? await operations.QueryTransactions(query.ToString())
+                : await operations.ReadTransactions();
+
+            return CreateResponse(req, 200, result);
+        }
+
+        [Function("UpdateTransaction")]
+        public async Task<IActionResult> UpdateTransaction(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "transaction/{id}")] HttpRequest req,
+            string id)
+        {
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
+
+            var overrides = await ReadJsonAsync<TransactionOverrideValue>(req);
+
+            await new TransactionOperations(new TraceWriterLog(_logger))
+                .UpdateTransaction(id, overrides.CategoryOverride, overrides.TagsOverride);
+
+            return CreateResponse(req, 200);
         }
 
         #endregion
@@ -80,57 +76,51 @@ namespace FinanceLoader.Functions
         /// <summary>
         /// Takes transactions from the queue, deduplicates them, and loads them into the transactions table
         /// </summary>
-        [FunctionName("ProcessTransactions")]
-        public static async Task ProcessTransactions([QueueTrigger(ResourceNames.TransactionRecordsQueue, Connection = ResourceNames.StorageConfiguration)]string myQueueItem, TraceWriter log)
+        [Function("ProcessTransactions")]
+        public async Task ProcessTransactions(
+            [QueueTrigger(ResourceNames.TransactionRecordsQueue, Connection = ResourceNames.StorageConfiguration)] string myQueueItem)
         {
-            log.Info("Deduplicating and loading transactions");
+            _logger.LogInformation("Deduplicating and loading transactions");
 
             var userTransactionValues = JsonUtil.FromJsonString<UserTransactionsValue>(myQueueItem);
             var userId = userTransactionValues.UserId;
 
-            await new TransactionOperations(new TraceWriterLog(log)).LoadTransactions(userId, userTransactionValues.Transactions);
+            await new TransactionOperations(new TraceWriterLog(_logger))
+                .LoadTransactions(userId, userTransactionValues.Transactions);
         }
 
         /// <summary>
         /// Queue Transactions (Queue Trigger from saved file queue) Puts raw records in queue
         /// </summary>
-        [FunctionName("QueueTransactions")]
-        public static async Task QueueTransactions([QueueTrigger(ResourceNames.TransactionFilesQueue, Connection = ResourceNames.StorageConfiguration)]string transactionFileMessage, TraceWriter log)
+        [Function("QueueTransactions")]
+        public async Task QueueTransactions(
+            [QueueTrigger(ResourceNames.TransactionFilesQueue, Connection = ResourceNames.StorageConfiguration)] string transactionFileMessage)
         {
-            log.Info($"Processing transaction file from queue: {transactionFileMessage}");
+            _logger.LogInformation("Processing transaction file from queue: {Message}", transactionFileMessage);
 
             var message = JsonUtil.FromJsonString<TransactionFileMessageValue>(transactionFileMessage);
 
-            await new TransactionOperations(new TraceWriterLog(log)).LoadTransactions(message.UserId, message.BlobName, message.OriginalFileName);
+            await new TransactionOperations(new TraceWriterLog(_logger))
+                .LoadTransactions(message.UserId, message.BlobName, message.OriginalFileName);
         }
 
         #region Test Rule
 
-        [FunctionName("TestRule")]
-        public static async Task<HttpResponseMessage> TestRule(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction/testRule")] HttpRequestMessage req,
-            TraceWriter log)
+        [Function("TestRule")]
+        public async Task<IActionResult> TestRule(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction/testRule")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res))
-            {
-                return res;
-            }
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            HttpResponseMessage result;
-
-            var rule = await req.Content.ReadAsAsync<RuleValue>();
+            var rule = await ReadJsonAsync<RuleValue>(req);
 
             if (RuleOperations.IsValid(rule, out var errorMessage))
             {
-                var matchingTransactions = await new TransactionOperations(new TraceWriterLog(log)).FindMatchingTransactions(rule);
-                result = CreateResponse(req, HttpStatusCode.OK, matchingTransactions);
-            }
-            else
-            {
-                result = CreateResponse(req, HttpStatusCode.BadRequest, errorMessage);
+                var matchingTransactions = await new TransactionOperations(new TraceWriterLog(_logger)).FindMatchingTransactions(rule);
+                return CreateResponse(req, 200, matchingTransactions);
             }
 
-            return result;
+            return CreateResponse(req, 400, errorMessage);
         }
 
         #endregion
@@ -138,54 +128,41 @@ namespace FinanceLoader.Functions
         /// <summary>
         /// Currently just saves the file and queues a message.
         /// </summary>
-        [FunctionName("SaveTransactionFile")]
-        public static async Task<HttpResponseMessage> SaveTransactionFile([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction")]HttpRequestMessage req, TraceWriter log)
+        [Function("SaveTransactionFile")]
+        public async Task<IActionResult> SaveTransactionFile(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "transaction")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res))
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
+
+            _logger.LogInformation("Saving transaction upload");
+
+            if (!req.HasFormContentType)
             {
-                return res;
+                return CreateResponse(req, 400, "Only mime multipart requests accepted");
             }
 
-            log.Info("Saving transaction upload");
-
-            HttpResponseMessage result;
-
-            if (req.Content.IsMimeMultipartContent())
+            var form = await req.ReadFormAsync();
+            var file = form.Files.FirstOrDefault();
+            if (file == null)
             {
-                var provider = new MultipartMemoryStreamProvider();
-                await req.Content.ReadAsMultipartAsync(provider);
-
-                if (provider.Contents.Count == 0)
-                {
-                    result = CreateResponse(req, HttpStatusCode.BadRequest, "No content found in request");
-                }
-                else
-                {
-                    var file = provider.Contents.First();
-                    if (file.Headers.ContentLength > 5 * 1024 * 1024)
-                    {
-                        result = CreateResponse(req, HttpStatusCode.BadRequest, "File too large");
-                        log.Info("File is too large");
-                    }
-                    else
-                    {
-                        var fileName = file.Headers.ContentDisposition.FileName.Trim('\"', '\'', ' ');
-                        log.Info($"Filename is: {fileName}");
-
-                        using (var stream = await file.ReadAsStreamAsync())
-                        {
-                            await new TransactionOperations(new TraceWriterLog(log)).SaveTransactionFile(stream, fileName);
-                            result = CreateResponse(req, HttpStatusCode.Accepted);
-                        }
-                    }
-                }
-            }
-            else
-            {
-                result = CreateResponse(req, HttpStatusCode.BadRequest, "Only mime multipart requests accepted");
+                return CreateResponse(req, 400, "No content found in request");
             }
 
-            return result;
+            if (file.Length > MaxUploadBytes)
+            {
+                _logger.LogInformation("File is too large");
+                return CreateResponse(req, 400, "File too large");
+            }
+
+            var fileName = file.FileName?.Trim('"', '\'', ' ');
+            _logger.LogInformation("Filename is: {FileName}", fileName);
+
+            using (var stream = file.OpenReadStream())
+            {
+                await new TransactionOperations(new TraceWriterLog(_logger)).SaveTransactionFile(stream, fileName);
+            }
+
+            return CreateResponse(req, 202);
         }
     }
 }

@@ -6,29 +6,16 @@
     <AssemblyName>FinanceLoader.Common</AssemblyName>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
-    <!--
-      Files excluded pending modernization of the Azure storage layer.
-      They depend on the legacy Microsoft.WindowsAzure.Storage SDK (replaced by
-      Azure.Data.Tables / Azure.Storage.Blobs / Azure.Storage.Queues).
-      These files compile under the legacy .NET Framework 4.6.1 build only.
-    -->
-    <Compile Remove="AzureBlockBlobHelper.cs" />
-    <Compile Remove="AzureQueueStorageHelper.cs" />
-    <Compile Remove="AzureTableHelper.cs" />
-    <Compile Remove="Condition.cs" />
-    <Compile Remove="CategoryOperations.cs" />
-    <Compile Remove="ReportOperations.cs" />
-    <Compile Remove="RuleOperations.cs" />
-    <Compile Remove="TransactionOperations.cs" />
-    <Compile Remove="Tables\**\*.cs" />
     <Compile Remove="Properties\AssemblyInfo.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Data.Tables" Version="12.10.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.24.0" />
+    <PackageReference Include="Azure.Storage.Queues" Version="12.22.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 

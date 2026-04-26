@@ -1,14 +1,11 @@
-﻿using FinanceLoader.Common.Rules;
+using FinanceLoader.Common.Rules;
 using FinanceLoader.Common.Tables;
 using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
-using System.Collections.Async;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using static FinanceLoader.Common.AuthenticationUtil;
-
 
 namespace FinanceLoader.Common
 {
@@ -26,7 +23,7 @@ namespace FinanceLoader.Common
             _log.Info("Getting the report.");
 
             var reportTransactions = await AzureTableHelper.Query<TransactionReportTable>(TransactionReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
 
             return reportTransactions.Select(r => r.ToValue());
         }
@@ -35,13 +32,15 @@ namespace FinanceLoader.Common
         {
             _log.Info("Querying report transactions");
 
-            var query = TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            var query = AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
 
             var conditions = Condition.CreateConditions(queryString);
             var builtInConditions = Condition.CreateBuildInCondition(conditions);
 
             // aggregate built-in conditions, if any, with the existing query
-            query = builtInConditions == null ? query : AzureTableHelper.AggregateCondition(TableOperators.And, query, builtInConditions);
+            query = builtInConditions == null
+                ? query
+                : AzureTableHelper.AggregateCondition(AzureTableHelper.TableOperators.And, query, builtInConditions);
 
             // run the query
             var records = await AzureTableHelper.Query<TransactionReportTable>(TransactionReportTable.TableName, query);
@@ -54,7 +53,7 @@ namespace FinanceLoader.Common
 
         public async Task<string> DownloadReport()
         {
-            _log.Info($"Downloading the report");
+            _log.Info("Downloading the report");
 
             var report = await GetReport();
             var result = new StringBuilder();
@@ -80,7 +79,7 @@ namespace FinanceLoader.Common
             _log.Info("Getting the rules that conflicted for a given report");
 
             var conflicts = await AzureTableHelper.Query<RuleConflictReportTable>(RuleConflictReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
 
             // create conditions based on unique ids
             var uniqueRuleIds = new HashSet<string>();
@@ -92,23 +91,24 @@ namespace FinanceLoader.Common
                 {
                     if (uniqueRuleIds.Add(ruleId))
                     {
-                        ruleConditions.Add(TableQuery.GenerateFilterCondition(AzureTableHelper.RowKey, QueryComparisons.Equal, ruleId));
+                        ruleConditions.Add(AzureTableHelper.GenerateFilterCondition(AzureTableHelper.RowKey, AzureTableHelper.QueryComparisons.Equal, ruleId));
                     }
                 }
-                transactionConditions.Add(TableQuery.GenerateFilterCondition(AzureTableHelper.RowKey, QueryComparisons.Equal, conflict.TransactionId));
+                transactionConditions.Add(AzureTableHelper.GenerateFilterCondition(AzureTableHelper.RowKey, AzureTableHelper.QueryComparisons.Equal, conflict.TransactionId));
             }
 
             const int conditionBlockSize = 15;
+
             // get the transactions, in batches of 15
-            string transactionsPkCondition =
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            var transactionsPkCondition =
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
             var transactions = new Dictionary<string, TransactionValue>();
             for (var i = 0; i < transactionConditions.Count; i += conditionBlockSize)
             {
                 // OR together all the transaction ID conditions
-                var condition = AzureTableHelper.AggregateCondition(TableOperators.Or, transactionConditions.Skip(i).Take(conditionBlockSize));
+                var condition = AzureTableHelper.AggregateCondition(AzureTableHelper.TableOperators.Or, transactionConditions.Skip(i).Take(conditionBlockSize));
                 // AND with the PK condition
-                condition = TableQuery.CombineFilters(transactionsPkCondition, TableOperators.And, condition);
+                condition = AzureTableHelper.CombineFilters(transactionsPkCondition, AzureTableHelper.TableOperators.And, condition);
 
                 var rows = await AzureTableHelper.Query<TransactionTable>(TransactionTable.TableName, condition);
                 foreach (var row in rows)
@@ -118,15 +118,15 @@ namespace FinanceLoader.Common
             }
 
             // get the rules, in batches of 15
-            string rulesPkCondition =
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier);
+            var rulesPkCondition =
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier);
             var rules = new List<RuleValue>();
             for (var i = 0; i < ruleConditions.Count; i += conditionBlockSize)
             {
                 // OR together all the rule ID conditions
-                var condition = AzureTableHelper.AggregateCondition(TableOperators.Or, ruleConditions.Skip(i).Take(conditionBlockSize));
+                var condition = AzureTableHelper.AggregateCondition(AzureTableHelper.TableOperators.Or, ruleConditions.Skip(i).Take(conditionBlockSize));
                 // AND with the PK condition
-                condition = TableQuery.CombineFilters(rulesPkCondition, TableOperators.And, condition);
+                condition = AzureTableHelper.CombineFilters(rulesPkCondition, AzureTableHelper.TableOperators.And, condition);
 
                 var rows = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName, condition);
                 rules.AddRange(rows.Select(r => r.ToValue()));
@@ -153,7 +153,7 @@ namespace FinanceLoader.Common
         //  b) query/stream all transactions
         //  c) apply the rules to the transaction
         //   c-1) record how many transactions apply to each rule
-        //   c-2) record which ruled applied to what transaction
+        //   c-2) record which rule applied to what transaction
         //   c-2a) including rule conflicts
         //  d) aggregate updates (most of the time most transactions won't be updated)
         //  e) update transactions
@@ -164,7 +164,7 @@ namespace FinanceLoader.Common
             // 2) run rules:
             //  a) load all the rules in memory
             var ruleRows = await AzureTableHelper.Query<RuleTable>(RuleTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
 
             var rules = ruleRows.Select(r => r.ToValue()).Select(TransactionRule.FromValue).ToList();
 
@@ -178,14 +178,14 @@ namespace FinanceLoader.Common
             var batch = new List<TransactionReportTable>();
 
             var transactionRows = AzureTableHelper.QueryStream<TransactionTable>(TransactionTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal, NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
 
-            async Task ProcessTransaction(TransactionTable row)
+            await foreach (var row in transactionRows)
             {
                 var transaction = Transaction.FromValue(row.ToValue());
                 //  c) apply the rules to the transaction
                 //   c-1) record how many transactions apply to each rule
-                //   c-2) record which ruled applied to what transaction
+                //   c-2) record which rule applied to what transaction
                 var appliedRules = transaction.ApplyRules(rules);
 
                 if (appliedRules.Count == 1)
@@ -214,8 +214,6 @@ namespace FinanceLoader.Common
                 }
             }
 
-            await transactionRows.ForEachAsync(ProcessTransaction);
-
             // save last batch
             if (batch.Count > 0)
             {
@@ -225,17 +223,15 @@ namespace FinanceLoader.Common
             // save rule counts
             // ... clear out the previous rule counts
             var oldRuleReports = await AzureTableHelper.Query<RuleReportTable>(RuleReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal,
-                    NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
             await AzureTableHelper.Delete(RuleReportTable.TableName, oldRuleReports);
             // ... create new rule counts
             var ruleReports = ruleCount.Select(rc => new RuleReportTable(NameIdentifier, rc.Key) { Count = rc.Value }).ToList();
             await AzureTableHelper.Insert(RuleReportTable.TableName, ruleReports);
 
-            // ... clear out the previous rule counts
+            // ... clear out the previous rule conflicts
             var oldRuleConflicts = await AzureTableHelper.Query<RuleConflictReportTable>(RuleConflictReportTable.TableName,
-                TableQuery.GenerateFilterCondition(AzureTableHelper.PartitionKey, QueryComparisons.Equal,
-                    NameIdentifier));
+                AzureTableHelper.GenerateFilterCondition(AzureTableHelper.PartitionKey, AzureTableHelper.QueryComparisons.Equal, NameIdentifier));
             await AzureTableHelper.Delete(RuleConflictReportTable.TableName, oldRuleConflicts);
 
             // save rule conflicts

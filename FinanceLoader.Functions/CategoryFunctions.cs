@@ -1,162 +1,157 @@
-using System;
 using System.Linq;
-using System.Net;
-using System.Net.Http;
 using System.Threading.Tasks;
+using Azure;
 using FinanceLoader.Common;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
-using Microsoft.Azure.WebJobs.Host;
-using Microsoft.WindowsAzure.Storage;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
 using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
 {
-    public static class CategoryFunctions
+    public class CategoryFunctions
     {
         private const string AllowedMethods = "GET, PUT, POST, DELETE, OPTIONS";
 
-        /// <summary>
-        /// Used to parse the category name as a post* parameter
-        /// </summary>
+        private readonly ILogger<CategoryFunctions> _logger;
+
+        public CategoryFunctions(ILogger<CategoryFunctions> logger)
+        {
+            _logger = logger;
+        }
+
         public class CategoryName
         {
             public string Name { get; set; }
         }
 
-        [FunctionName("CategoriesPreFlight")]
-        public static HttpResponseMessage PreFlight(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "category/{*any}")] HttpRequestMessage req,
-            TraceWriter log)
+        [Function("CategoriesPreFlight")]
+        public IActionResult PreFlight(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "category/{*any}")] HttpRequest req)
         {
-            return CreateResponse(req, HttpStatusCode.OK, allowedMethods: AllowedMethods);
+            return CreateResponse(req, 200, allowedMethods: AllowedMethods);
         }
 
-        [FunctionName("UpdateCategory")]
-        public static async Task<HttpResponseMessage> UpdateCategory(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "category/{name}")] HttpRequestMessage req,
-            TraceWriter log, string name)
+        [Function("UpdateCategory")]
+        public async Task<IActionResult> UpdateCategory(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "category/{name}")] HttpRequest req,
+            string name)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            // read the new category name from the request
-            var categoryName = await req.Content.ReadAsAsync<CategoryName>();
-            var newCategory = categoryName.Name;
+            var categoryName = await ReadJsonAsync<CategoryName>(req);
+            var newCategory = categoryName?.Name;
             if (string.IsNullOrEmpty(newCategory))
             {
-                return CreateResponse(req, HttpStatusCode.BadRequest, "new category name required");
+                return CreateResponse(req, 400, "new category name required");
             }
 
             try
             {
-                await new CategoryOperations(new TraceWriterLog(log)).UpdateCategory(categoryName.Name, newCategory);
-                return CreateResponse(req, HttpStatusCode.Accepted);
+                await new CategoryOperations(new TraceWriterLog(_logger)).UpdateCategory(name, newCategory);
+                return CreateResponse(req, 202);
             }
-            catch (StorageException storageException)
+            catch (RequestFailedException requestFailed)
             {
-                return CreateResponse(req, (HttpStatusCode)storageException.RequestInformation.HttpStatusCode, storageException.Message);
+                return CreateResponse(req, requestFailed.Status, requestFailed.Message);
             }
         }
 
-        [FunctionName("CreateCategory")]
-        public static async Task<HttpResponseMessage> CreateCategory([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "category")]HttpRequestMessage req, TraceWriter log)
+        [Function("CreateCategory")]
+        public async Task<IActionResult> CreateCategory(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "category")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            HttpResponseMessage result;
-
-            if (req.Content.IsMimeMultipartContent())
+            if (req.HasFormContentType)
             {
-                // handle file upload
-                result = await ImportCategoriesAndRules(req, log);
-            }
-            else
-            {
-                var categoryName = await req.Content.ReadAsAsync<CategoryName>();
-
-                try
-                {
-                    await new CategoryOperations(new TraceWriterLog(log)).CreateCategory(categoryName.Name);
-                    result = CreateResponse(req, HttpStatusCode.Created, new Uri(req.RequestUri, categoryName.Name).AbsoluteUri);
-                }
-                catch (StorageException storageException)
-                {
-                    log.Error($"Could not create category: {categoryName}, {storageException.Message}",
-                        storageException);
-                    result = CreateResponse(req, (HttpStatusCode)storageException.RequestInformation.HttpStatusCode);
-                }
+                return await ImportCategoriesAndRules(req);
             }
 
-            return result;
+            var categoryName = await ReadJsonAsync<CategoryName>(req);
+
+            try
+            {
+                await new CategoryOperations(new TraceWriterLog(_logger)).CreateCategory(categoryName.Name);
+                return CreateResponse(req, 201, $"{req.Scheme}://{req.Host}{req.Path}/{categoryName.Name}");
+            }
+            catch (RequestFailedException requestFailed)
+            {
+                _logger.LogError(requestFailed, "Could not create category: {Category}", categoryName?.Name);
+                return CreateResponse(req, requestFailed.Status);
+            }
         }
 
         /// <summary>
-        /// Handles import requests, when files are posted to the categories endpoint
+        /// Handles import requests when JSON files are posted to the categories endpoint
         /// </summary>
-        private static async Task<HttpResponseMessage> ImportCategoriesAndRules(HttpRequestMessage req, TraceWriter log)
+        private async Task<IActionResult> ImportCategoriesAndRules(HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            _logger.LogInformation("Importing categories and rules");
 
-            log.Info("Importing categories and rules");
-
-            var provider = new MultipartMemoryStreamProvider();
-            await req.Content.ReadAsMultipartAsync(provider);
-
-            // get the files
-            foreach (var file in provider.Contents.Where(f => f.Headers.ContentType.MediaType.Contains("json")))
+            var form = await req.ReadFormAsync();
+            foreach (var file in form.Files.Where(f => f.ContentType?.Contains("json") == true))
             {
-                using (var stream = await file.ReadAsStreamAsync())
+                using (var stream = file.OpenReadStream())
                 {
-                    await new CategoryOperations(new TraceWriterLog(log)).ImportCategoryAndRulesFile(stream);
+                    await new CategoryOperations(new TraceWriterLog(_logger)).ImportCategoryAndRulesFile(stream);
                 }
             }
 
-            return CreateResponse(req, HttpStatusCode.Accepted);
+            return CreateResponse(req, 202);
         }
 
-        [FunctionName("DeleteCategory")]
-        public static async Task<HttpResponseMessage> DeleteCategory([HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "category/{name}")]HttpRequestMessage req, TraceWriter log, string name)
+        [Function("DeleteCategory")]
+        public async Task<IActionResult> DeleteCategory(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "category/{name}")] HttpRequest req,
+            string name)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
             int statusCode;
             try
             {
-                await new CategoryOperations(new TraceWriterLog(log)).DeleteCategory(name);
-                statusCode = (int)HttpStatusCode.OK;
+                await new CategoryOperations(new TraceWriterLog(_logger)).DeleteCategory(name);
+                statusCode = 200;
             }
-            catch (StorageException storageException)
+            catch (RequestFailedException requestFailed)
             {
-                statusCode = storageException.RequestInformation.HttpStatusCode;
+                statusCode = requestFailed.Status;
             }
 
             return CreateResponse(req, statusCode);
         }
 
-        [FunctionName("ReadCategories")]
-        public static async Task<HttpResponseMessage> ReadCategories([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "category")]HttpRequestMessage req, TraceWriter log)
+        [Function("ReadCategories")]
+        public async Task<IActionResult> ReadCategories(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "category")] HttpRequest req)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            bool expandRules = req.GetQueryNameValuePairs().Any(p => p.Key == "$expand" && p.Value == "rules");
+            var expandRules = req.Query.TryGetValue("$expand", out var expand) &&
+                              expand.ToString().Equals("rules", System.StringComparison.OrdinalIgnoreCase);
 
-            var result = await new CategoryOperations(new TraceWriterLog(log)).ReadCategories(expandRules);
+            var result = await new CategoryOperations(new TraceWriterLog(_logger)).ReadCategories(expandRules);
 
-            // creating JSON content forces Chrome to download as JSON
-            var response = CreateResponse(req, HttpStatusCode.OK);
-            response.Content = JsonUtil.ToJsonContent(result);
-
-            return response;
+            ApplyCors(req, req.HttpContext.Response);
+            return new ContentResult
+            {
+                Content = JsonUtil.ToJsonString(result),
+                ContentType = "application/json",
+                StatusCode = 200
+            };
         }
 
-        [FunctionName("ReadCategory")]
-        public static async Task<HttpResponseMessage> ReadCategory([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "category/{name}")]HttpRequestMessage req, TraceWriter log, string name)
+        [Function("ReadCategory")]
+        public async Task<IActionResult> ReadCategory(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "category/{name}")] HttpRequest req,
+            string name)
         {
-            if (IsNotAuthenticated(req, log, out var res)) return res;
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            var category = await new CategoryOperations(new TraceWriterLog(log)).ReadCategory(name);
-
-            return CreateResponse(req, HttpStatusCode.OK, category);
+            var category = await new CategoryOperations(new TraceWriterLog(_logger)).ReadCategory(name);
+            return CreateResponse(req, 200, category);
         }
     }
 }

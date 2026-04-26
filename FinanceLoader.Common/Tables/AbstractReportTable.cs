@@ -1,8 +1,6 @@
-﻿using Microsoft.WindowsAzure.Storage.Table;
-
 namespace FinanceLoader.Common.Tables
 {
-    public abstract class AbstractReportTable : TableEntity
+    public abstract class AbstractReportTable : AbstractTableEntity
     {
         protected AbstractReportTable() { }
 

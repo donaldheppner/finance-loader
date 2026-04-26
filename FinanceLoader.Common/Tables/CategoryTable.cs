@@ -1,9 +1,8 @@
-﻿using FinanceLoader.Common.Values;
-using Microsoft.WindowsAzure.Storage.Table;
+using FinanceLoader.Common.Values;
 
 namespace FinanceLoader.Common.Tables
 {
-    public class CategoryTable : TableEntity
+    public class CategoryTable : AbstractTableEntity
     {
         public const string TableName = "Category";
 

@@ -1,4 +1,4 @@
-﻿namespace FinanceLoader.Common.Tables
+namespace FinanceLoader.Common.Tables
 {
     /// <summary>
     /// Stores how many times a rule was run for a given report

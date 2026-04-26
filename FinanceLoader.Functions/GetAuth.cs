@@ -1,43 +1,41 @@
 using System;
-using System.Net;
-using System.Net.Http;
 using System.Security.Claims;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
-using Microsoft.Azure.WebJobs.Host;
-
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
 using static FinanceLoader.Common.AuthenticationUtil;
 using static FinanceLoader.Functions.FunctionsUtil;
 
 namespace FinanceLoader.Functions
 {
-    public static class GetAuth
+    public class GetAuth
     {
-        [FunctionName("GetAuth")]
-        public static HttpResponseMessage Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post", Route = null)]HttpRequestMessage req, TraceWriter log)
+        private readonly ILogger<GetAuth> _logger;
+
+        public GetAuth(ILogger<GetAuth> logger)
         {
-            if (FunctionsUtil.IsNotAuthenticated(req, log, out var res)) return res;
+            _logger = logger;
+        }
 
-            log.Info("Returning authentication information");
-            log.Info("Value of 'Production': " + Environment.GetEnvironmentVariable("Production"));
+        [Function("GetAuth")]
+        public IActionResult Run([HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequest req)
+        {
+            if (IsNotAuthenticated(req, _logger, out var res)) return res;
 
-            HttpResponseMessage result;
+            _logger.LogInformation("Returning authentication information");
+            _logger.LogInformation("Value of 'Production': {Production}", Environment.GetEnvironmentVariable("Production"));
 
             var currentPrincipal = CurrentPrincipal;
 
             if (!currentPrincipal.Identity.IsAuthenticated)
             {
-                log.Info("Principal is not authenticated");
-                result = CreateResponse(req, HttpStatusCode.OK, "Not authenticated");
-            }
-            else
-            {
-                var content = "Nice to meet you: " + currentPrincipal.Identity.Name + " (also known as: " + currentPrincipal.FindFirst(ClaimTypes.NameIdentifier).Value + ")";
-
-                result = CreateResponse(req, HttpStatusCode.OK, content);
+                _logger.LogInformation("Principal is not authenticated");
+                return CreateResponse(req, 200, "Not authenticated");
             }
 
-            return result;
+            var content = "Nice to meet you: " + currentPrincipal.Identity.Name + " (also known as: " + currentPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value + ")";
+            return CreateResponse(req, 200, content);
         }
     }
 }

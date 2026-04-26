@@ -1,57 +1,50 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Threading.Tasks;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Blob;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 
 namespace FinanceLoader.Common
 {
     public static class AzureBlockBlobHelper
     {
-        private static readonly CloudStorageAccount StorageAccount = CloudStorageAccount.Parse(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
-        private static readonly SortedSet<string> CreatedContainers = new SortedSet<string>();
+        private static readonly BlobServiceClient ServiceClient =
+            new BlobServiceClient(Environment.GetEnvironmentVariable(ResourceNames.StorageConfiguration));
 
-        private static CloudBlobClient Client => StorageAccount.CreateCloudBlobClient();
+        private static readonly ConcurrentDictionary<string, BlobContainerClient> CreatedContainers = new();
 
-        private static async Task<CloudBlobContainer> GetContainer(string name)
+        private static async Task<BlobContainerClient> GetContainer(string name)
         {
-            if (string.IsNullOrEmpty(name)) { throw new ArgumentException("name must not be empty", nameof(name)); }
+            if (string.IsNullOrEmpty(name)) throw new ArgumentException("name must not be empty", nameof(name));
 
-            var result = Client.GetContainerReference(name);
-            if (!CreatedContainers.Contains(name))
-            {
-                if (await result.CreateIfNotExistsAsync())
-                {
-                    BlobContainerPermissions permissions =
-                        new BlobContainerPermissions { PublicAccess = BlobContainerPublicAccessType.Off };
-                    await result.SetPermissionsAsync(permissions);
-                }
-                CreatedContainers.Add(name);
-            }
+            if (CreatedContainers.TryGetValue(name, out var cached)) return cached;
 
-            return result;
+            var container = ServiceClient.GetBlobContainerClient(name);
+            await container.CreateIfNotExistsAsync(PublicAccessType.None);
+            CreatedContainers[name] = container;
+            return container;
         }
 
         public static async Task<Stream> GetWriteStream(string containerName, string blobName)
         {
             var container = await GetContainer(containerName);
-            var blob = container.GetBlockBlobReference(blobName);
-            return await blob.OpenWriteAsync();
+            var blob = container.GetBlobClient(blobName);
+            return await blob.OpenWriteAsync(overwrite: true);
         }
 
         public static async Task<Stream> GetReadStream(string containerName, string blobName)
         {
             var container = await GetContainer(containerName);
-            var blob = container.GetBlockBlobReference(blobName);
+            var blob = container.GetBlobClient(blobName);
             return await blob.OpenReadAsync();
         }
 
         public static async Task DownloadToStream(Stream target, string containerName, string blobName)
         {
             var container = await GetContainer(containerName);
-            var blob = container.GetBlockBlobReference(blobName);
-            await blob.DownloadToStreamAsync(target);
+            var blob = container.GetBlobClient(blobName);
+            await blob.DownloadToAsync(target);
         }
     }
 }
